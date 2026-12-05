@@ -746,7 +746,7 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>項目代碼與內容</th><th>已評主治數</th><th>主治眾數 (Mode)</th><th>主治平均</th><th>住院醫師自評</th></tr>
+              <tr><th>類別</th><th>項目（86項）</th><th>已評主治數</th><th>主治眾數 (Mode)</th><th>主治平均</th><th>住院醫師自評 (114.12.30)</th></tr>
             </thead>
             <tbody id="secMsModeBody"></tbody>
           </table>
@@ -858,100 +858,41 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 // 2. CLINICAL CURRICULUM DEFINITIONS (EPA & MILESTONE)
 // =========================================================
 const EPA_PROCEDURES = [
-  { id: 'EPA01', name: 'EPA 1：顱內壓監測器置放／腦室外引流術 (ICP / EVD)' },
-  { id: 'EPA02', name: 'EPA 2：急診開顱血塊清除術 (EDH / SDH / ICH)' },
-  { id: 'EPA03', name: 'EPA 3：慢性硬腦膜下出血鑽孔引流術 (CSDH Burr Hole)' },
-  { id: 'EPA04', name: 'EPA 4：腦室腹腔引流手術 (VP Shunt)' },
-  { id: 'EPA05', name: 'EPA 5：顯微開顱腦腫瘤切除術 (Craniotomy for Tumor)' },
-  { id: 'EPA06', name: 'EPA 6：腰椎椎板切除／椎間盤減壓手術' },
-  { id: 'EPA07', name: 'EPA 7：脊椎內固定與骨融合手術 (Spinal Fusion)' },
-  { id: 'EPA08', name: 'EPA 8：腦血管顯微／血管內介入手術 (Vascular / EVT)' },
-  { id: 'EPA09', name: 'EPA 9：神經外科加護病房急重症處置與交班' },
-  { id: 'OTHER', name: '其他手術或臨床處置（自行填寫）' }
+  { id: 'EPA02', name: '[2] 腦室腹腔分流術 (R3)' },
+  { id: 'EPA03', name: '[3] 硬腦膜外血腫清除術 (R3)' },
+  { id: 'EPA04', name: '[4] 腰椎椎弓切除術 (R3)' },
+  { id: 'EPA05', name: '[5] 急性硬腦膜下血腫清除術 (R4)' },
+  { id: 'EPA06', name: '[6] 腦內血腫清除術 (R4)' },
+  { id: 'EPA07', name: '[7] 腰椎椎間盤切除術 (R4)' },
+  { id: 'EPA08', name: '[8] 脊椎原發性腫瘤或轉移性腫瘤切除術 (R5)' },
+  { id: 'EPA09', name: '[9] 脊椎後位固定融合術 (R5)' },
+  { id: 'EPA10', name: '[10] 立體定位手術 (R5)' },
+  { id: 'EPA11', name: '[11] 淺部腦腫瘤切除術 (R5)' },
+  { id: 'EPA12', name: '[12] 顱內血管瘤夾閉手術 (R6)' },
+  { id: 'EPA13', name: '[13] 脊髓脊椎管內腫瘤切除術 (R6)' },
+  { id: 'EPA14', name: '[14] 前位頸椎椎間盤切除併骨板固定融合術 (R6)' },
+  { id: 'OTHER', name: '[1] 其它 (R3-R6，自行填寫)' }
 ];
 
 const EPA_DIMENSIONS = [
-  { key: 'preop', title: '1. 術前評估與影像判讀', desc: '病史詢問、神經學檢查、CT/MRI 判讀及手術適應症掌握' },
-  { key: 'prep', title: '2. 擺位、無菌鋪單與手術計畫', desc: '頭架固定、導航設定、切口規劃與解剖定位準確度' },
-  { key: 'tech', title: '3. 顯微與外科器械操作技巧', desc: '開顱鑽孔安全、組織剝離、止血控制與神經結構保護' },
-  { key: 'crisis', title: '4. 術中應變與團隊溝通', desc: '面對出血／腦腫脹之冷靜處置及與麻醉、護理團隊配合' },
-  { key: 'postop', title: '5. 術後照護與併發症預防', desc: '術後醫囑、引流管照護及家屬病情說明' }
+  { key: 'mk', title: '[1] 醫學知識', desc: '手術適應症、手術解剖認知及方法的描述（1劣 2差 3可 4良 5優 / NA未評）' },
+  { key: 'pc', title: '[2] 病人照護', desc: '完整解釋術前、術後照顧重點給病人或醫護人員' },
+  { key: 'ics1', title: '[3-1] 人際關係與溝通技巧（病情與同意書）', desc: '解釋病情、同意書簽立' },
+  { key: 'ics2', title: '[3-2] 人際關係與溝通技巧（專業溝通）', desc: '良好的專業溝通給病人' },
+  { key: 'pbli', title: '[4] 臨床工作中的學習與改善', desc: '主動反思、文獻應用與臨床改善' },
+  { key: 'sbp', title: '[5] 制度下的臨床工作', desc: '醫療資源協調、病人安全與制度配合' },
+  { key: 'tech1', title: '[6-1] 專科技術操作技巧（遵循範本）', desc: '手術法遵循範本教材' },
+  { key: 'tech2', title: '[6-2] 專科技術操作技巧（臨床技巧重點）', desc: '完整記錄臨床技巧重點' },
+  { key: 'tech3', title: '[6-3] 專科技術操作技巧（整體技術）', desc: '整體技術操作技巧' },
+  { key: 'prof', title: '[7] 專業素養（整體評量）', desc: '整體專業素養表現' }
 ];
 
-const MILESTONE_DOMAINS = [
-  {
-    code: 'PC',
-    name: 'PC 病人照護 (Patient Care)',
-    items: [
-      { id: 'PC1', title: 'PC1：腦腫瘤病人術前評估、手術操作與術後照護' },
-      { id: 'PC2', title: 'PC2：腦血管疾病／血管內治療之評估與處置' },
-      { id: 'PC3', title: 'PC3：脊椎退化、腫瘤與外傷手術照護' },
-      { id: 'PC4', title: 'PC4：頭部外傷與顱內壓升高急症處置' },
-      { id: 'PC5', title: 'PC5：功能性神經外科、癲癇與疼痛處置' },
-      { id: 'PC6', title: 'PC6：小兒神經外科與水腦症處置' },
-      { id: 'PC7', title: 'PC7：神經外科重症加護照護 (NSICU)' },
-      { id: 'PC8', title: 'PC8：門診追蹤與常規侵襲性檢查操作' }
-    ]
-  },
-  {
-    code: 'MK',
-    name: 'MK 醫學知識 (Medical Knowledge)',
-    items: [
-      { id: 'MK1', title: 'MK1：神經解剖學與神經生理學臨床應用' },
-      { id: 'MK2', title: 'MK2：神經放射影像 (CT/MRI/Angiography) 判讀能力' },
-      { id: 'MK3', title: 'MK3：神經腫瘤與神經病理學核心知識' },
-      { id: 'MK4', title: 'MK4：腦血管與神經重症實證醫學知識' },
-      { id: 'MK5', title: 'MK5：脊椎生物力學與神經電生理監測 (IONM) 知識' }
-    ]
-  },
-  {
-    code: 'SBP',
-    name: 'SBP 制度下之臨床工作 (Systems-Based Practice)',
-    items: [
-      { id: 'SBP1', title: 'SBP1：病人安全與醫療品質異常事件通報／改善' },
-      { id: 'SBP2', title: 'SBP2：跨團隊照護協作與轉診／交班安全' },
-      { id: 'SBP3', title: 'SBP3：醫療資源運用、健保規範與成本效益意識' }
-    ]
-  },
-  {
-    code: 'PBLI',
-    name: 'PBLI 從工作中學習與成長 (Practice-Based Learning)',
-    items: [
-      { id: 'PBLI1', title: 'PBLI1：實證醫學文獻評讀 (Journal Reading) 與臨床應用' },
-      { id: 'PBLI2', title: 'PBLI2：反思 M&M 併發症並主動制定自我精進計畫' },
-      { id: 'PBLI3', title: 'PBLI3：臨床研究設計、論文撰寫與指導學弟妹' }
-    ]
-  },
-  {
-    code: 'PROF',
-    name: 'PROF 專業素養 (Professionalism)',
-    items: [
-      { id: 'PROF1', title: 'PROF1：醫學倫理、知情同意與同理心' },
-      { id: 'PROF2', title: 'PROF2：臨床責任感、準時出席會議與值班紀律' },
-      { id: 'PROF3', title: 'PROF3：自身身心健康管理與抗壓調節' }
-    ]
-  },
-  {
-    code: 'ICS',
-    name: 'ICS 人際與溝通技巧 (Interpersonal & Communication)',
-    items: [
-      { id: 'ICS1', title: 'ICS1：與病人及家屬進行困難病情／手術風險溝通' },
-      { id: 'ICS2', title: 'ICS2：與護理、麻醉及跨科部醫療團隊有效溝通' },
-      { id: 'ICS3', title: 'ICS3：病歷記載完整性與手術紀錄撰寫品質' }
-    ]
-  }
-];
+const MILESTONE_DOMAINS = [{"code": "D1", "name": "A. General Performance", "items": [{"id": "M01", "title": "1. Professionalism", "section": "A. General Performance", "is_proc": false}, {"id": "M02", "title": "2.system-based practice", "section": "A. General Performance", "is_proc": false}, {"id": "M03", "title": "3.practice-based learning and improvement", "section": "A. General Performance", "is_proc": false}, {"id": "M04", "title": "4.interpersonal and communication skills", "section": "A. General Performance", "is_proc": false}]}, {"code": "D2", "name": "B. Medical Knowledge", "items": [{"id": "M05", "title": "1. Medical knowledge in head injury", "section": "B. Medical Knowledge", "is_proc": false}, {"id": "M06", "title": "2.Medical knowledge in spinal disease", "section": "B. Medical Knowledge", "is_proc": false}, {"id": "M07", "title": "3.Medical knowledge in brain tumor", "section": "B. Medical Knowledge", "is_proc": false}, {"id": "M08", "title": "4.Medical knowledge in vascular disease", "section": "B. Medical Knowledge", "is_proc": false}, {"id": "M09", "title": "5.Medical knowledge in critical care", "section": "B. Medical Knowledge", "is_proc": false}]}, {"code": "D3", "name": "C. Patient Care", "items": [{"id": "M10", "title": "1. Care in general neurosurgical patinets", "section": "C. Patient Care", "is_proc": false}, {"id": "M11", "title": "2. Care inhead injury patients", "section": "C. Patient Care", "is_proc": false}, {"id": "M12", "title": "3. Care inspinal neurosurgical patinets", "section": "C. Patient Care", "is_proc": false}, {"id": "M13", "title": "4.  Care in brain tumor patients", "section": "C. Patient Care", "is_proc": false}, {"id": "M14", "title": "5.  Care in vascular neurosurgical patinets", "section": "C. Patient Care", "is_proc": false}, {"id": "M15", "title": "6. Critical care in neurosurgical patients", "section": "C. Patient Care", "is_proc": false}, {"id": "M16", "title": "7. Neuorsurgical consultation", "section": "C. Patient Care", "is_proc": false}]}, {"code": "D4", "name": "D(1) Head Trauma; Hematoma; Abscess", "items": [{"id": "M17", "title": "1. Subetmporal decompresson,Unilateral", "section": "D(1) Head Trauma; Hematoma; Abscess", "is_proc": true}, {"id": "M18", "title": "2.Subtemporal decompression,Bilateral", "section": "D(1) Head Trauma; Hematoma; Abscess", "is_proc": true}, {"id": "M19", "title": "3.Depressed fracture of skull", "section": "D(1) Head Trauma; Hematoma; Abscess", "is_proc": true}, {"id": "M20", "title": "4.Burr hole for memostatis,drainage orventricular puncture", "section": "D(1) Head Trauma; Hematoma; Abscess", "is_proc": true}, {"id": "M21", "title": "5.Craniestomy", "section": "D(1) Head Trauma; Hematoma; Abscess", "is_proc": true}, {"id": "M22", "title": "6.Cranioplasty", "section": "D(1) Head Trauma; Hematoma; Abscess", "is_proc": true}, {"id": "M23", "title": "7.Removal of epidural hematoma", "section": "D(1) Head Trauma; Hematoma; Abscess", "is_proc": true}, {"id": "M24", "title": "8.Removal of acute subaural mematoma", "section": "D(1) Head Trauma; Hematoma; Abscess", "is_proc": true}, {"id": "M25", "title": "9.Removal of chronic subdural mematoma", "section": "D(1) Head Trauma; Hematoma; Abscess", "is_proc": true}, {"id": "M26", "title": "10.Removal of intracerebral mematoma", "section": "D(1) Head Trauma; Hematoma; Abscess", "is_proc": true}, {"id": "M27", "title": "11. Scalp timor excision", "section": "D(1) Head Trauma; Hematoma; Abscess", "is_proc": true}, {"id": "M28", "title": "12.V-P shunt", "section": "D(1) Head Trauma; Hematoma; Abscess", "is_proc": true}, {"id": "M29", "title": "13. V-A shunt", "section": "D(1) Head Trauma; Hematoma; Abscess", "is_proc": true}, {"id": "M30", "title": "14. External ventricular drainage", "section": "D(1) Head Trauma; Hematoma; Abscess", "is_proc": true}, {"id": "M31", "title": "15.Omaya reservoir implantation", "section": "D(1) Head Trauma; Hematoma; Abscess", "is_proc": true}, {"id": "M32", "title": "16. Lumbar-peritoneal shunt", "section": "D(1) Head Trauma; Hematoma; Abscess", "is_proc": true}, {"id": "M33", "title": "17. Exteranl limbar cisternal drainage", "section": "D(1) Head Trauma; Hematoma; Abscess", "is_proc": true}, {"id": "M34", "title": "18. Revision of CSFshunt", "section": "D(1) Head Trauma; Hematoma; Abscess", "is_proc": true}, {"id": "M35", "title": "19. REPAIR OF MENINGOCELE OR ENCEPHALOCELE", "section": "D(1) Head Trauma; Hematoma; Abscess", "is_proc": true}, {"id": "M36", "title": "20.ICP monitoring", "section": "D(1) Head Trauma; Hematoma; Abscess", "is_proc": true}]}, {"code": "D5", "name": "D(2) Vascular Surgery", "items": [{"id": "M37", "title": "1.Microvascular  decompression", "section": "D(2) Vascular Surgery", "is_proc": true}, {"id": "M38", "title": "2.Caroted embolzation", "section": "D(2) Vascular Surgery", "is_proc": true}, {"id": "M39", "title": "3.Carotid artery ligation", "section": "D(2) Vascular Surgery", "is_proc": true}, {"id": "M40", "title": "4.EC-IC by-pass", "section": "D(2) Vascular Surgery", "is_proc": true}, {"id": "M41", "title": "5.Craniestomy for vascular lesions-aneurysms", "section": "D(2) Vascular Surgery", "is_proc": true}, {"id": "M42", "title": "6.Aterio-venous malformations-superficial", "section": "D(2) Vascular Surgery", "is_proc": true}, {"id": "M43", "title": "7. Ariterio-venous malformaitons-deep", "section": "D(2) Vascular Surgery", "is_proc": true}]}, {"code": "D6", "name": "D(3) Endovascular Intervention Procedures", "items": [{"id": "M44", "title": "1.Common carotid artery angiography", "section": "D(3) Endovascular Intervention Procedures", "is_proc": true}, {"id": "M45", "title": "2. P.T.A (PERCUTANEOUS TRANS-LUMINAL ANGIOGRAPHY)", "section": "D(3) Endovascular Intervention Procedures", "is_proc": true}, {"id": "M46", "title": "3. T.A.E (trans-arterial embolization)", "section": "D(3) Endovascular Intervention Procedures", "is_proc": true}, {"id": "M47", "title": "4. Stenting for head and neck vessel", "section": "D(3) Endovascular Intervention Procedures", "is_proc": true}, {"id": "M48", "title": "5. Vertebral angiography", "section": "D(3) Endovascular Intervention Procedures", "is_proc": true}, {"id": "M49", "title": "6.Spinal angiography", "section": "D(3) Endovascular Intervention Procedures", "is_proc": true}, {"id": "M50", "title": "7. Thoracic and abdominal aortography", "section": "D(3) Endovascular Intervention Procedures", "is_proc": true}, {"id": "M51", "title": "8. Revasculization and thrombloysis", "section": "D(3) Endovascular Intervention Procedures", "is_proc": true}]}, {"code": "D7", "name": "D(4) Brain Tumor Surgery", "items": [{"id": "M52", "title": "1. Brain tumor excision", "section": "D(4) Brain Tumor Surgery", "is_proc": true}, {"id": "M53", "title": "2. Tgranssphenoid remorval of pituitary adenoma", "section": "D(4) Brain Tumor Surgery", "is_proc": true}, {"id": "M54", "title": "3. Skull base tumor surgery", "section": "D(4) Brain Tumor Surgery", "is_proc": true}, {"id": "M55", "title": "4.Stereotatxic radiosurgery", "section": "D(4) Brain Tumor Surgery", "is_proc": true}, {"id": "M56", "title": "5.Stereotatxic procedure-biopsy", "section": "D(4) Brain Tumor Surgery", "is_proc": true}, {"id": "M57", "title": "6.Stereotatxic procedure-aspiration", "section": "D(4) Brain Tumor Surgery", "is_proc": true}, {"id": "M58", "title": "7.Stereotaxic procedure-implantation for radio-isotope", "section": "D(4) Brain Tumor Surgery", "is_proc": true}, {"id": "M59", "title": "8.Brain biopsy", "section": "D(4) Brain Tumor Surgery", "is_proc": true}, {"id": "M60", "title": "9.Awake craniotomy", "section": "D(4) Brain Tumor Surgery", "is_proc": true}, {"id": "M61", "title": "10.Intracranial endoscopic surgery", "section": "D(4) Brain Tumor Surgery", "is_proc": true}]}, {"code": "D8", "name": "D(5) Spinal Surgery", "items": [{"id": "M62", "title": "1.Laminectomy ofr decompression", "section": "D(5) Spinal Surgery", "is_proc": true}, {"id": "M63", "title": "2.Diskectomy-Cervical", "section": "D(5) Spinal Surgery", "is_proc": true}, {"id": "M64", "title": "3.Diskectomy-Thoracic", "section": "D(5) Spinal Surgery", "is_proc": true}, {"id": "M65", "title": "4.Diskectomy-Lumbar", "section": "D(5) Spinal Surgery", "is_proc": true}, {"id": "M66", "title": "5.Laminoplasty", "section": "D(5) Spinal Surgery", "is_proc": true}, {"id": "M67", "title": "6. Benign intraspinal tumor excision", "section": "D(5) Spinal Surgery", "is_proc": true}, {"id": "M68", "title": "7.Malignant intraspinal tumor excision", "section": "D(5) Spinal Surgery", "is_proc": true}, {"id": "M69", "title": "9. Intraspinal intramedullary tmor excision", "section": "D(5) Spinal Surgery", "is_proc": true}, {"id": "M70", "title": "10. Anterior spinal fusion without spinal instrumentaion", "section": "D(5) Spinal Surgery", "is_proc": true}, {"id": "M71", "title": "11. Anterior spianl fusion with spinal instrumentaion", "section": "D(5) Spinal Surgery", "is_proc": true}, {"id": "M72", "title": "12.Posterior spinal fusion wihout spinal instrmentation", "section": "D(5) Spinal Surgery", "is_proc": true}, {"id": "M73", "title": "13.Posterior spinal fusion with spinal instrumentation", "section": "D(5) Spinal Surgery", "is_proc": true}, {"id": "M74", "title": "14. Excision of intraspinal AVM", "section": "D(5) Spinal Surgery", "is_proc": true}, {"id": "M75", "title": "15. Vertebroplasty", "section": "D(5) Spinal Surgery", "is_proc": true}, {"id": "M76", "title": "16. Cranion-cervical junctionsurgery", "section": "D(5) Spinal Surgery", "is_proc": true}]}, {"code": "D9", "name": "D(6) Pediatric Neurosurgery", "items": [{"id": "M77", "title": "1. Repair of meningocele or encephalocele", "section": "D(6) Pediatric Neurosurgery", "is_proc": true}, {"id": "M78", "title": "2. Operation for craniosynostosis", "section": "D(6) Pediatric Neurosurgery", "is_proc": true}, {"id": "M79", "title": "3. Pediatric endoscopic surgery", "section": "D(6) Pediatric Neurosurgery", "is_proc": true}]}, {"code": "D10", "name": "D(7) Peripheral Neuropathy & Functional Neurosurgery", "items": [{"id": "M80", "title": "1. Decompressio of medium or ular nerve at wrist", "section": "D(7) Peripheral Neuropathy & Functional Neurosurgery", "is_proc": true}, {"id": "M81", "title": "2. Dorsal sympathectomy", "section": "D(7) Peripheral Neuropathy & Functional Neurosurgery", "is_proc": true}, {"id": "M82", "title": "3. Brain lobectomy for epilespy", "section": "D(7) Peripheral Neuropathy & Functional Neurosurgery", "is_proc": true}, {"id": "M83", "title": "4. Radiofrequtency coagulation", "section": "D(7) Peripheral Neuropathy & Functional Neurosurgery", "is_proc": true}, {"id": "M84", "title": "5. Stereotaxic procedure-functional disroder", "section": "D(7) Peripheral Neuropathy & Functional Neurosurgery", "is_proc": true}, {"id": "M85", "title": "6. Transthoracic endoscopic sympathectiomy", "section": "D(7) Peripheral Neuropathy & Functional Neurosurgery", "is_proc": true}, {"id": "M86", "title": "7. Fcial nerve decompression", "section": "D(7) Peripheral Neuropathy & Functional Neurosurgery", "is_proc": true}]}];
 
 const ALL_MS_ITEMS = MILESTONE_DOMAINS.flatMap(d => d.items);
 
-// Default 114.12.30 (2025-12-30) Baseline Self-Evaluation Seeds by Resident Level
-const DEFAULT_SELF_114_12_30 = {
-  R01: 4, // R6 董文儒
-  R02: 4, // R6 陳思吟
-  R03: 3, // R5 錢均郡
-  R04: 3, // R4 王祥安
-  R05: 2  // R3 曾至誠
-};
+// Exact 114.12.30 (2025-12-30) 86-item self-evaluation data from NS-MILSTONE Excel
+const DEFAULT_SELF_114_12_30 = {"R01": {"M01": 4, "M02": 5, "M03": 4, "M04": 4, "M05": 4, "M06": 4, "M07": 3, "M08": 3, "M09": 4, "M10": 4, "M11": 4, "M12": 4, "M13": 3, "M14": 3, "M15": 4, "M16": 4, "M17": "未評", "M18": "未評", "M19": "未評", "M20": 4, "M21": 4, "M22": 4, "M23": "未評", "M24": "未評", "M25": 5, "M26": "未評", "M27": 5, "M28": 5, "M29": "未評", "M30": 5, "M31": 5, "M32": "未評", "M33": "未評", "M34": "未評", "M35": "未評", "M36": 5, "M37": "未評", "M38": "未評", "M39": "未評", "M40": "未評", "M41": "未評", "M42": "未評", "M43": "未評", "M44": "未評", "M45": "未評", "M46": "未評", "M47": "未評", "M48": "未評", "M49": "未評", "M50": "未評", "M51": "未評", "M52": 3, "M53": 2, "M54": 2, "M55": "未評", "M56": "未評", "M57": "未評", "M58": "未評", "M59": "未評", "M60": "未評", "M61": 2, "M62": 4, "M63": 3, "M64": "未評", "M65": 3, "M66": 3, "M67": "未評", "M68": "未評", "M69": "未評", "M70": 4, "M71": 4, "M72": 5, "M73": 4, "M74": "未評", "M75": "未評", "M76": "未評", "M77": "未評", "M78": "未評", "M79": "未評", "M80": "未評", "M81": "未評", "M82": "未評", "M83": "未評", "M84": "未評", "M85": "未評", "M86": "未評"}, "R02": {"M01": 4, "M02": 5, "M03": 3, "M04": 5, "M05": 4, "M06": 4, "M07": 3, "M08": 3, "M09": 4, "M10": 4, "M11": 3, "M12": 3, "M13": 3, "M14": 2, "M15": 4, "M16": 4, "M17": "未評", "M18": "未評", "M19": "未評", "M20": 4, "M21": 3, "M22": 4, "M23": 3, "M24": 3, "M25": 4, "M26": 3, "M27": "未評", "M28": 4, "M29": "未評", "M30": 4, "M31": "未評", "M32": "未評", "M33": 5, "M34": "未評", "M35": "未評", "M36": 4, "M37": "未評", "M38": "未評", "M39": "未評", "M40": "未評", "M41": "未評", "M42": "未評", "M43": "未評", "M44": "未評", "M45": "未評", "M46": "未評", "M47": "未評", "M48": "未評", "M49": "未評", "M50": "未評", "M51": "未評", "M52": 3, "M53": 2, "M54": 2, "M55": "未評", "M56": "未評", "M57": "未評", "M58": "未評", "M59": 3, "M60": "未評", "M61": "未評", "M62": 3, "M63": 2, "M64": 2, "M65": 4, "M66": 3, "M67": 2, "M68": "未評", "M69": "未評", "M70": 2, "M71": 2, "M72": 3, "M73": 4, "M74": "未評", "M75": "未評", "M76": "未評", "M77": "未評", "M78": "未評", "M79": "未評", "M80": "未評", "M81": "未評", "M82": "未評", "M83": "未評", "M84": "未評", "M85": "未評", "M86": "未評"}, "R03": {"M01": 3, "M02": 3, "M03": 2, "M04": 3, "M05": 3, "M06": 3, "M07": 2, "M08": 2, "M09": 3, "M10": 3, "M11": 3, "M12": 2, "M13": 2, "M14": 2, "M15": 3, "M16": 3, "M17": "未評", "M18": "未評", "M19": "未評", "M20": 5, "M21": 3, "M22": 3, "M23": 3, "M24": 4, "M25": 4, "M26": "未評", "M27": "未評", "M28": 3, "M29": "未評", "M30": 4, "M31": 3, "M32": "未評", "M33": "未評", "M34": 2, "M35": 2, "M36": 4, "M37": "未評", "M38": "未評", "M39": "未評", "M40": "未評", "M41": "未評", "M42": "未評", "M43": "未評", "M44": "未評", "M45": "未評", "M46": "未評", "M47": "未評", "M48": "未評", "M49": "未評", "M50": "未評", "M51": "未評", "M52": 2, "M53": "未評", "M54": "未評", "M55": "未評", "M56": "未評", "M57": "未評", "M58": "未評", "M59": "未評", "M60": "未評", "M61": "未評", "M62": 3, "M63": 2, "M64": "未評", "M65": 2, "M66": "未評", "M67": "未評", "M68": "未評", "M69": "未評", "M70": 2, "M71": 2, "M72": 3, "M73": 3, "M74": "未評", "M75": "未評", "M76": "未評", "M77": "未評", "M78": "未評", "M79": "未評", "M80": "未評", "M81": "未評", "M82": "未評", "M83": "未評", "M84": "未評", "M85": "未評", "M86": "未評"}, "R04": {"M01": 3, "M02": 2, "M03": 3, "M04": 3, "M05": 3, "M06": 3, "M07": 2, "M08": 2, "M09": 3, "M10": 2, "M11": 2, "M12": 2, "M13": 2, "M14": 2, "M15": 2, "M16": 2, "M17": "未評", "M18": "未評", "M19": "未評", "M20": "未評", "M21": "未評", "M22": "未評", "M23": "未評", "M24": "未評", "M25": 2, "M26": "未評", "M27": "未評", "M28": "未評", "M29": "未評", "M30": "未評", "M31": "未評", "M32": "未評", "M33": "未評", "M34": "未評", "M35": "未評", "M36": 2, "M37": "未評", "M38": "未評", "M39": "未評", "M40": "未評", "M41": "未評", "M42": "未評", "M43": "未評", "M44": "未評", "M45": "未評", "M46": "未評", "M47": "未評", "M48": "未評", "M49": "未評", "M50": "未評", "M51": "未評", "M52": "未評", "M53": "未評", "M54": "未評", "M55": "未評", "M56": "未評", "M57": "未評", "M58": "未評", "M59": "未評", "M60": "未評", "M61": "未評", "M62": "未評", "M63": "未評", "M64": "未評", "M65": "未評", "M66": "未評", "M67": "未評", "M68": "未評", "M69": "未評", "M70": "未評", "M71": "未評", "M72": "未評", "M73": "未評", "M74": "未評", "M75": "未評", "M76": "未評", "M77": "未評", "M78": "未評", "M79": "未評", "M80": "未評", "M81": "未評", "M82": "未評", "M83": "未評", "M84": "未評", "M85": "未評", "M86": "未評"}, "R05": {"M01": 2, "M02": 4, "M03": 3, "M04": 4, "M05": 2, "M06": 2, "M07": 1, "M08": 1, "M09": 2, "M10": 2, "M11": 2, "M12": 2, "M13": 1, "M14": 1, "M15": "未評", "M16": 1, "M17": "未評", "M18": "未評", "M19": "未評", "M20": "未評", "M21": "未評", "M22": "未評", "M23": "未評", "M24": "未評", "M25": "未評", "M26": "未評", "M27": "未評", "M28": "未評", "M29": "未評", "M30": "未評", "M31": "未評", "M32": "未評", "M33": "未評", "M34": "未評", "M35": "未評", "M36": "未評", "M37": "未評", "M38": "未評", "M39": "未評", "M40": "未評", "M41": "未評", "M42": "未評", "M43": "未評", "M44": "未評", "M45": "未評", "M46": "未評", "M47": "未評", "M48": "未評", "M49": "未評", "M50": "未評", "M51": "未評", "M52": "未評", "M53": "未評", "M54": "未評", "M55": "未評", "M56": "未評", "M57": "未評", "M58": "未評", "M59": "未評", "M60": "未評", "M61": "未評", "M62": "未評", "M63": "未評", "M64": "未評", "M65": "未評", "M66": "未評", "M67": "未評", "M68": "未評", "M69": "未評", "M70": "未評", "M71": "未評", "M72": "未評", "M73": "未評", "M74": "未評", "M75": "未評", "M76": "未評", "M77": "未評", "M78": "未評", "M79": "未評", "M80": "未評", "M81": "未評", "M82": "未評", "M83": "未評", "M84": "未評", "M85": "未評", "M86": "未評"}};
 
 // =========================================================
 // 3. STATE
@@ -1016,26 +957,28 @@ async function loadAllData() {
 
 async function ensure114SelfSeeds() {
   const residents = staffUsers.filter(u => u.role === 'res');
-  const existingIds = new Set(msSelfEvals.map(s => s.resident_id));
-  const toInsert = [];
+  const toUpsert = [];
   for (const r of residents) {
-    if (!existingIds.has(r.id) && DEFAULT_SELF_114_12_30[r.id]) {
-      const baseVal = DEFAULT_SELF_114_12_30[r.id];
-      const scores = {};
-      ALL_MS_ITEMS.forEach(item => { scores[item.id] = baseVal; });
-      toInsert.push({
+    const existing = msSelfEvals.find(s => s.resident_id === r.id);
+    const hasExact86 = existing && existing.scores && existing.scores['M01'] !== undefined;
+    if (!hasExact86 && DEFAULT_SELF_114_12_30[r.id]) {
+      toUpsert.push({
         resident_id: r.id,
         eval_date: '2025-12-30',
-        scores,
-        as_counts: {},
+        scores: DEFAULT_SELF_114_12_30[r.id],
+        as_counts: existing?.as_counts || {},
         status: 'submitted'
       });
     }
   }
-  if (toInsert.length > 0) {
-    const { data, error } = await sb.from('milestone_self_evaluations').upsert(toInsert).select();
+  if (toUpsert.length > 0) {
+    const { data, error } = await sb.from('milestone_self_evaluations').upsert(toUpsert).select();
     if (!error && data) {
-      msSelfEvals = [...msSelfEvals, ...data];
+      data.forEach(saved => {
+        const idx = msSelfEvals.findIndex(s => s.resident_id === saved.resident_id);
+        if (idx >= 0) msSelfEvals[idx] = saved;
+        else msSelfEvals.push(saved);
+      });
     }
   }
 }
@@ -1327,6 +1270,7 @@ function loadVsMilestoneForSelected() {
   const existing = msEvals.find(m => m.attending_id === currentUser.id && m.resident_id === resId);
   document.getElementById('vsMsDate').value = existing?.eval_date || todayStr();
   currentVsMsScores = { ...(existing?.scores || {}) };
+  currentVsMsAs = JSON.parse(JSON.stringify(existing?.as_counts || {}));
 
   const badge = document.getElementById('vsMsStatusBadge');
   if (!existing || existing.status === 'empty') {
@@ -1339,7 +1283,7 @@ function loadVsMilestoneForSelected() {
     badge.className = 'badge badge-success';
     badge.textContent = '已送出';
   }
-  renderMilestoneForm('vsMsContainer', currentVsMsScores, 'setVsMsScore', resId);
+  renderMilestoneForm('vsMsContainer', currentVsMsScores, 'setVsMsScore', resId, currentVsMsAs, 'setVsMsAs');
   updateMsProgress('vsMsProgressText', 'vsMsProgressBar', currentVsMsScores);
 }
 
@@ -1348,17 +1292,21 @@ function toggleSelfRef() {
   loadVsMilestoneForSelected();
 }
 
+function setVsMsAs(itemId, field, val) {
+  if (!currentVsMsAs[itemId]) currentVsMsAs[itemId] = {};
+  currentVsMsAs[itemId][field] = val;
+}
 function setVsMsScore(itemId, val) {
   currentVsMsScores[itemId] = val;
   const resId = document.getElementById('vsResidentSelect').value;
-  renderMilestoneForm('vsMsContainer', currentVsMsScores, 'setVsMsScore', resId);
+  renderMilestoneForm('vsMsContainer', currentVsMsScores, 'setVsMsScore', resId, currentVsMsAs, 'setVsMsAs');
   updateMsProgress('vsMsProgressText', 'vsMsProgressBar', currentVsMsScores);
 }
 
 async function saveVsMilestone(status) {
   const resId = document.getElementById('vsResidentSelect').value;
   if (!resId) return;
-  const asCounts = { as_total: Object.values(currentVsMsScores).filter(v => v === 'AS').length };
+  const asCounts = currentVsMsAs;
   const payload = {
     id: `MS_${currentUser.id}_${resId}`,
     attending_id: currentUser.id,
@@ -1386,7 +1334,11 @@ async function saveVsMilestone(status) {
   showToast(status === 'submitted' ? 'Milestone 評核已送出' : '已儲存 Milestone 草稿');
 }
 
-function renderMilestoneForm(containerId, scoresObj, fnName, resIdForRef = null) {
+const ROMAN_LEVELS = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V' };
+let currentVsMsAs = {};
+let currentResMsAs = {};
+
+function renderMilestoneForm(containerId, scoresObj, fnName, resIdForRef = null, asObj = null, asFnName = null) {
   const selfRec = resIdForRef ? msSelfEvals.find(s => s.resident_id === resIdForRef) : null;
   const wrap = document.getElementById(containerId);
   const openStates = {};
@@ -1399,22 +1351,34 @@ function renderMilestoneForm(containerId, scoresObj, fnName, resIdForRef = null)
     const filledCount = dom.items.filter(it => scoresObj[it.id] !== undefined).length;
     const itemsHtml = dom.items.map(it => {
       const val = scoresObj[it.id];
-      const selfVal = (showSelfRefInVs && selfRec?.scores?.[it.id] !== undefined)
-        ? `<span class="badge badge-accent">自評：${selfRec.scores[it.id] === 'AS' ? 'AS' : 'Lv.' + selfRec.scores[it.id]}</span>`
+      const selfV = selfRec?.scores?.[it.id];
+      const selfVal = (showSelfRefInVs && selfV !== undefined)
+        ? `<span class="badge badge-accent">自評：${selfV === '未評' || selfV === 'AS' ? '未評' : 'Lv.' + (ROMAN_LEVELS[selfV] || selfV)}</span>`
         : '';
-      const opts = [1, 2, 3, 4, 5, 'AS'].map(opt => {
+      const opts = [1, 2, 3, 4, 5, '未評'].map(opt => {
         const isSel = val === opt;
-        const cls = isSel ? (opt === 'AS' ? 'selected-as' : 'selected') : '';
-        const label = opt === 'AS' ? 'AS' : `Lv.${opt}`;
+        const cls = isSel ? (opt === '未評' ? 'selected-as' : 'selected') : '';
+        const label = opt === '未評' ? '未評' : ROMAN_LEVELS[opt];
         const arg = typeof opt === 'string' ? `'${opt}'` : opt;
         return `<button type="button" class="scale-btn ${cls}" onclick="${fnName}('${it.id}', ${arg})">${label}</button>`;
       }).join('');
+      const asInputs = (it.is_proc && asObj && asFnName) ? `
+        <div class="flex-gap mt-2" style="font-size:12px;color:#475569">
+          <span>手術經驗欄：</span>
+          <label style="margin:0;display:inline-flex;align-items:center;gap:4px">A (Assistant)
+            <input type="number" min="0" style="width:64px;padding:4px 6px" value="${asObj[it.id]?.A ?? ''}" onchange="${asFnName}('${it.id}','A',this.value)" />
+          </label>
+          <label style="margin:0;display:inline-flex;align-items:center;gap:4px">S (Supervised)
+            <input type="number" min="0" style="width:64px;padding:4px 6px" value="${asObj[it.id]?.S ?? ''}" onchange="${asFnName}('${it.id}','S',this.value)" />
+          </label>
+        </div>` : '';
       return `
         <div class="eval-row">
           <div class="eval-row-head">
-            <div class="eval-row-title">${it.title} ${selfVal}</div>
+            <div class="eval-row-title"><span class="badge badge-muted">${it.id}</span> ${it.title} ${selfVal}</div>
             <div class="scale-group">${opts}</div>
           </div>
+          ${asInputs}
         </div>
       `;
     }).join('');
@@ -1448,6 +1412,7 @@ function initResView() {
   const existing = msSelfEvals.find(s => s.resident_id === currentUser.id);
   document.getElementById('resSelfDate').value = existing?.eval_date || '2025-12-30';
   currentResMsScores = { ...(existing?.scores || {}) };
+  currentResMsAs = JSON.parse(JSON.stringify(existing?.as_counts || {}));
 
   const badge = document.getElementById('resSelfBadge');
   if (!existing) {
@@ -1461,18 +1426,22 @@ function initResView() {
     badge.textContent = `已送出 (${existing.eval_date})`;
   }
 
-  renderMilestoneForm('resMsContainer', currentResMsScores, 'setResMsScore', null);
+  renderMilestoneForm('resMsContainer', currentResMsScores, 'setResMsScore', null, currentResMsAs, 'setResMsAs');
   updateMsProgress('resProgressText', 'resProgressBar', currentResMsScores);
 }
 
+function setResMsAs(itemId, field, val) {
+  if (!currentResMsAs[itemId]) currentResMsAs[itemId] = {};
+  currentResMsAs[itemId][field] = val;
+}
 function setResMsScore(itemId, val) {
   currentResMsScores[itemId] = val;
-  renderMilestoneForm('resMsContainer', currentResMsScores, 'setResMsScore', null);
+  renderMilestoneForm('resMsContainer', currentResMsScores, 'setResMsScore', null, currentResMsAs, 'setResMsAs');
   updateMsProgress('resProgressText', 'resProgressBar', currentResMsScores);
 }
 
 async function saveResSelf(status) {
-  const asCounts = { as_total: Object.values(currentResMsScores).filter(v => v === 'AS').length };
+  const asCounts = currentResMsAs;
   const payload = {
     resident_id: currentUser.id,
     eval_date: document.getElementById('resSelfDate').value || todayStr(),
@@ -1624,17 +1593,18 @@ function renderSecSummary() {
         `;
       }).join('');
 
-  // Milestone Mode Table
+  // Milestone Mode Table (with 類別 + 項目 columns)
   const msBody = document.getElementById('secMsModeBody');
   msBody.innerHTML = ALL_MS_ITEMS.map(it => {
     const vals = resMsList.map(m => m.scores?.[it.id]).filter(v => typeof v === 'number');
     const mode = calcMode(vals);
     const avg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2) : '-';
     const selfV = selfRec?.scores?.[it.id];
-    const selfTxt = selfV === undefined ? '-' : (selfV === 'AS' ? 'AS' : `Lv.${selfV}`);
+    const selfTxt = selfV === undefined ? '-' : (typeof selfV === 'number' ? `Lv.${ROMAN_LEVELS[selfV] || selfV} (${selfV})` : selfV);
     return `
       <tr>
-        <td>${it.title}</td>
+        <td><span class="badge badge-muted">${it.section}</span></td>
+        <td><strong>${it.id}</strong> ${it.title}</td>
         <td>${vals.length}</td>
         <td><strong>${mode === '-' ? '-' : 'Lv.' + mode}</strong></td>
         <td>${avg}</td>
@@ -1812,7 +1782,7 @@ function exportEpaCsv() {
 
 function exportMilestoneModeCsv() {
   const resList = staffUsers.filter(u => u.role === 'res');
-  const headers = ['住院醫師', '職級', 'Milestone項目', '已評主治人數', '主治眾數(Mode)', '主治平均', '住院醫師自評'];
+  const headers = ['住院醫師', '職級', '類別', '項目代碼', 'Milestone項目', '已評主治人數', '主治眾數(Mode)', '主治平均', '住院醫師自評'];
   const rows = [];
   resList.forEach(r => {
     const msList = msEvals.filter(m => m.resident_id === r.id && m.status === 'submitted');
@@ -1822,7 +1792,7 @@ function exportMilestoneModeCsv() {
       const mode = calcMode(vals);
       const avg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2) : '-';
       const selfV = self?.scores?.[it.id] ?? '-';
-      rows.push([r.name, r.level || '', it.title, vals.length, mode, avg, selfV].map(csvEscape).join(','));
+      rows.push([r.name, r.level || '', it.section, it.id, it.title, vals.length, mode, avg, selfV].map(csvEscape).join(','));
     });
   });
   const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
