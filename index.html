@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="神外評核系統" />
@@ -17,438 +17,403 @@
       --primary-bg: #eef5fc;
       --accent: #0d9488;
       --accent-bg: #e6f7f5;
-      --warn: #d97706;
+      --warn: #b45309;
       --warn-bg: #fef3c7;
       --danger: #dc2626;
       --danger-bg: #fee2e2;
-      --success: #16a34a;
+      --success: #15803d;
       --success-bg: #dcfce7;
       --bg: #f4f7fb;
       --card: #ffffff;
       --text: #1e293b;
       --muted: #64748b;
       --border: #e2e8f0;
-      --radius: 12px;
+      --radius: 14px;
       --shadow: 0 2px 10px rgba(15, 76, 129, 0.07);
+      --hdr-h: 60px;
+      --lv1: #ef4444; --lv2: #f97316; --lv3: #eab308; --lv4: #22c55e; --lv5: #0ea5e9;
+      --lv1-bg: #fee2e2; --lv2-bg: #ffedd5; --lv3-bg: #fef9c3; --lv4-bg: #dcfce7; --lv5-bg: #e0f2fe;
+      --lv1-tx: #b91c1c; --lv2-tx: #c2410c; --lv3-tx: #854d0e; --lv4-tx: #166534; --lv5-tx: #075985;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      padding-bottom: 48px;
+      padding-bottom: 40px;
+      font-size: 15px;
     }
-    /* Header */
+    /* ---------- Header ---------- */
     .topbar {
       background: linear-gradient(135deg, #0b3a63 0%, #0f4c81 60%, #0d7a72 100%);
       color: #fff;
-      padding: 14px 20px;
+      padding: 8px 16px;
+      padding-top: calc(8px + env(safe-area-inset-top));
       position: sticky;
       top: 0;
-      z-index: 50;
-      box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+      z-index: 60;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.14);
     }
     .topbar-inner {
-      max-width: 1200px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
+      max-width: 1200px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-badge {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
+      flex: none; width: 38px; height: 38px; border-radius: 10px;
       background: rgba(255,255,255,0.18);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 16px;
-      letter-spacing: 0.5px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px;
     }
-    .brand h1 {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-    }
-    .brand p {
-      margin: 0;
-      font-size: 12px;
-      opacity: 0.85;
-    }
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand p { margin: 0; font-size: 11.5px; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex: none; }
     .sync-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.15);
-      font-size: 12px;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.15); font-size: 12px; white-space: nowrap;
     }
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #4ade80;
-    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
     .dot.offline { background: #f87171; }
     .dot.syncing { background: #facc15; animation: pulse 1s infinite; }
     @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
-
-    /* Container & Cards */
-    .container {
-      max-width: 1200px;
-      margin: 20px auto;
-      padding: 0 16px;
+    .user-chip {
+      display: none; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,0.22);
+      font-size: 12.5px; font-weight: 700; white-space: nowrap; max-width: 150px; overflow: hidden; text-overflow: ellipsis;
     }
+    .user-chip.show { display: inline-flex; }
+
+    /* ---------- Layout ---------- */
+    .container { max-width: 1200px; margin: 16px auto; padding: 0 14px; }
     .card {
-      background: var(--card);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
-      padding: 20px;
-      margin-bottom: 18px;
+      background: var(--card); border-radius: var(--radius);
+      box-shadow: var(--shadow); border: 1px solid var(--border);
+      padding: 18px; margin-bottom: 16px;
     }
     .card-title {
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--primary);
-      margin: 0 0 14px 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+      font-size: 17px; font-weight: 800; color: var(--primary);
+      margin: 0 0 12px 0; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
     }
+    .card-sub { font-size: 12.5px; color: var(--muted); font-weight: 500; }
+    .section-label {
+      font-size: 13px; font-weight: 800; color: var(--primary);
+      margin: 18px 0 8px; padding-left: 9px; border-left: 4px solid var(--accent);
+    }
+    .grid { display: grid; gap: 14px; }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .mt-2 { margin-top: 8px; } .mt-3 { margin-top: 14px; } .mb-2 { margin-bottom: 8px; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .flex-gap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    /* Buttons & Inputs */
+    /* ---------- Buttons & inputs (touch friendly) ---------- */
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 9px 16px;
-      border-radius: 8px;
-      border: 1px solid transparent;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      font-family: inherit;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 44px; padding: 9px 18px; border-radius: 10px;
+      border: 1px solid transparent; font-size: 15px; font-weight: 700;
+      cursor: pointer; transition: all 0.15s ease; font-family: inherit;
     }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover:not(:disabled) { background: var(--primary-light); }
     .btn-accent { background: var(--accent); color: #fff; }
     .btn-accent:hover:not(:disabled) { background: #0f766e; }
-    .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
-    .btn-outline:hover:not(:disabled) { background: #f8fafc; border-color: #cbd5e1; }
-    .btn-ghost { background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.25); }
+    .btn-outline { background: #fff; border-color: #cbd5e1; color: var(--text); }
+    .btn-outline:hover:not(:disabled) { background: #f8fafc; border-color: #94a3b8; }
+    .btn-ghost { background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.28); }
     .btn-ghost:hover { background: rgba(255,255,255,0.26); }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-danger:hover:not(:disabled) { background: #b91c1c; }
-    .btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 6px; }
-
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      color: #334155;
-      margin-bottom: 5px;
-    }
-    input[type="text"], input[type="password"], input[type="date"], input[type="number"], select, textarea {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 14px;
-      font-family: inherit;
-      color: var(--text);
-      background: #fff;
+    .btn-sm { min-height: 38px; padding: 6px 12px; font-size: 13.5px; border-radius: 8px; }
+    .topbar .btn-sm { min-height: 36px; }
+    label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    input[type="text"], input[type="password"], input[type="date"], input[type="number"], input[type="search"], select, textarea {
+      width: 100%; min-height: 46px; padding: 10px 12px;
+      border: 1px solid #cbd5e1; border-radius: 10px;
+      font-size: 16px; font-family: inherit; color: var(--text); background: #fff;
       transition: border-color 0.15s;
     }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.12);
+    input:focus, select:focus, textarea:focus, button:focus-visible {
+      outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.18);
     }
-    textarea { min-height: 82px; resize: vertical; }
+    textarea { min-height: 96px; resize: vertical; }
+    .inline-select { width: auto; min-width: 180px; }
 
-    .grid { display: grid; gap: 14px; }
-    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
-    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
-
-    /* Tabs */
+    /* ---------- Tabs (sticky) ---------- */
     .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 18px;
-      overflow-x: auto;
-      padding-bottom: 4px;
+      display: flex; gap: 8px; padding: 8px 0 10px; margin-bottom: 8px;
+      overflow-x: auto; position: sticky; top: var(--hdr-h); z-index: 40;
+      background: linear-gradient(var(--bg) 82%, rgba(244,247,251,0));
+      scrollbar-width: none;
     }
+    .tabs::-webkit-scrollbar { display: none; }
     .tab-btn {
-      padding: 10px 18px;
-      border-radius: 10px;
-      background: #fff;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.15s;
+      flex: 1 0 auto; min-height: 46px; padding: 10px 16px; border-radius: 12px;
+      background: #fff; border: 1px solid var(--border); color: var(--muted);
+      font-weight: 800; font-size: 14.5px; cursor: pointer; white-space: nowrap; transition: all 0.15s;
+      font-family: inherit;
     }
-    .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-      box-shadow: 0 2px 8px rgba(15, 76, 129, 0.22);
-    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 2px 8px rgba(15, 76, 129, 0.25); }
 
-    /* Login Box */
-    .login-wrap {
-      max-width: 460px;
-      margin: 36px auto;
-    }
-    .role-pills {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 16px;
-    }
+    /* ---------- Login ---------- */
+    .login-wrap { max-width: 480px; margin: 28px auto; }
+    .role-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
     .role-pill {
-      padding: 10px 8px;
-      border-radius: 10px;
-      border: 1.5px solid var(--border);
-      background: #f8fafc;
-      text-align: center;
-      font-weight: 700;
-      font-size: 13.5px;
-      cursor: pointer;
-      color: var(--muted);
+      min-height: 52px; display: flex; align-items: center; justify-content: center;
+      padding: 8px; border-radius: 12px; border: 2px solid var(--border);
+      background: #f8fafc; text-align: center; font-weight: 800; font-size: 14.5px;
+      cursor: pointer; color: var(--muted);
     }
-    .role-pill.active {
-      border-color: var(--primary);
-      background: var(--primary-bg);
-      color: var(--primary);
-    }
+    .role-pill.active { border-color: var(--primary); background: var(--primary-bg); color: var(--primary); }
 
-    /* Badges & Status */
+    /* ---------- Badges ---------- */
     .badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
+      display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; white-space: nowrap;
     }
     .badge-success { background: var(--success-bg); color: var(--success); }
     .badge-warn { background: var(--warn-bg); color: var(--warn); }
     .badge-muted { background: #e2e8f0; color: #475569; }
     .badge-primary { background: var(--primary-bg); color: var(--primary); }
-    .badge-accent { background: var(--accent-bg); color: var(--accent); }
+    .badge-accent { background: var(--accent-bg); color: #0f766e; }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+    /* Level chips (color-coded Lv1-5) */
+    .lv { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; padding: 2px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+    .lv-1 { background: var(--lv1-bg); color: var(--lv1-tx); }
+    .lv-2 { background: var(--lv2-bg); color: var(--lv2-tx); }
+    .lv-3 { background: var(--lv3-bg); color: var(--lv3-tx); }
+    .lv-4 { background: var(--lv4-bg); color: var(--lv4-tx); }
+    .lv-5 { background: var(--lv5-bg); color: var(--lv5-tx); }
+    .lv-none { background: #f1f5f9; color: #94a3b8; font-weight: 600; }
 
-    /* Rating Buttons */
-    .scale-group {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    /* ---------- Rating buttons ---------- */
+    .scale-group { display: flex; gap: 6px; flex-wrap: wrap; }
     .scale-btn {
-      min-width: 42px;
-      padding: 7px 10px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      color: #334155;
-      transition: all 0.12s;
+      min-width: 48px; min-height: 46px; padding: 6px 10px; border-radius: 10px;
+      border: 1.5px solid #cbd5e1; background: #fff; font-weight: 800; font-size: 15px;
+      cursor: pointer; color: #334155; transition: all 0.12s; font-family: inherit;
+      display: inline-flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15;
     }
+    .scale-btn small { font-size: 10.5px; font-weight: 600; opacity: 0.8; }
     .scale-btn:hover { border-color: var(--primary); background: var(--primary-bg); }
-    .scale-btn.selected {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .scale-btn.selected-as {
-      background: var(--muted);
-      color: #fff;
-      border-color: var(--muted);
-    }
+    .scale-btn.selected { color: #fff; border-color: transparent; }
+    .scale-btn.selected.v1 { background: var(--lv1); } .scale-btn.selected.v2 { background: var(--lv2); }
+    .scale-btn.selected.v3 { background: var(--lv3); color: #422006; } .scale-btn.selected.v4 { background: var(--lv4); }
+    .scale-btn.selected.v5 { background: var(--lv5); }
+    .scale-btn.selected-as { background: #64748b; color: #fff; border-color: #64748b; }
+    .scale-btn.selected:hover, .scale-btn.selected-as:hover { filter: brightness(0.95); }
+    .scale-fill { flex: 1 1 0; min-width: 0; }
+    .scale-group.fill { flex-wrap: nowrap; }
+    .scale-group.fill .scale-btn { flex: 1 1 0; min-width: 0; }
 
-    /* EPA Item Row */
-    .eval-row {
-      padding: 12px 14px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-bottom: 10px;
-      background: #fafcff;
+    /* Overall entrustment cards */
+    .entrust-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .entrust-card {
+      border: 2px solid var(--border); border-radius: 12px; padding: 10px 6px; text-align: center;
+      background: #fff; cursor: pointer; font-family: inherit; min-height: 84px;
+      display: flex; flex-direction: column; justify-content: center; gap: 2px;
     }
-    .eval-row-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
-    }
-    .eval-row-title { font-weight: 700; font-size: 14px; }
+    .entrust-card b { font-size: 17px; }
+    .entrust-card span { font-size: 11.5px; color: var(--muted); line-height: 1.3; }
+    .entrust-card.selected { color: #fff; border-color: transparent; }
+    .entrust-card.selected span { color: rgba(255,255,255,0.92); }
+    .entrust-card.selected.v1 { background: var(--lv1); } .entrust-card.selected.v2 { background: var(--lv2); }
+    .entrust-card.selected.v3 { background: #ca8a04; } .entrust-card.selected.v4 { background: #16a34a; }
+    .entrust-card.selected.v5 { background: var(--lv5); }
+
+    /* EPA rows */
+    .eval-row { padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; background: #fafcff; }
+    .eval-row-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .eval-row-title { font-weight: 800; font-size: 14.5px; }
     .eval-row-sub { font-size: 12.5px; color: var(--muted); }
+    .dim-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; }
+    @media (max-width: 640px) { .dim-row { grid-template-columns: 1fr; } .scale-group.fill-m { flex-wrap: nowrap; } .scale-group.fill-m .scale-btn { flex: 1 1 0; min-width: 0; } }
 
-    /* Milestone Accordion */
-    .ms-domain {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-bottom: 12px;
-      overflow: hidden;
-      background: #fff;
+    /* ---------- Milestone ---------- */
+    .progress-track { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .progress-track.sm { height: 6px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: width 0.25s; }
+    .ms-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 10px 0; }
+    .ms-sum-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .ms-sum-box .t { font-size: 12.5px; color: var(--muted); font-weight: 700; display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .ms-sum-box .t b { color: var(--text); font-size: 14px; }
+    .toolbar {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+      padding: 10px; background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; margin: 10px 0;
     }
+    .toolbar .search { flex: 1 1 200px; min-width: 160px; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1.5px solid #cbd5e1;
+      background: #fff; font-weight: 700; font-size: 13.5px; cursor: pointer; color: #475569; font-family: inherit;
+    }
+    .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12.5px; color: #475569; margin: 6px 0 4px; align-items: center; }
+    .legend .sw { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+    .ms-group-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      margin: 18px 0 8px; padding: 10px 12px; border-radius: 12px; background: var(--primary-bg); border-left: 5px solid var(--primary);
+    }
+    .ms-group-head.proc { background: var(--accent-bg); border-left-color: var(--accent); }
+    .ms-group-head b { font-size: 15px; color: var(--primary); }
+    .ms-group-head.proc b { color: #0f766e; }
+    .ms-domain { border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; overflow: hidden; background: #fff; }
     .ms-domain-header {
-      padding: 12px 16px;
-      background: #f8fafc;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 14.5px;
-      color: var(--primary);
-      border-bottom: 1px solid transparent;
+      padding: 12px 14px; min-height: 52px; background: #f8fafc; display: flex; align-items: center;
+      justify-content: space-between; gap: 10px; cursor: pointer; font-weight: 800; font-size: 14.5px; color: var(--primary);
+      border-bottom: 1px solid transparent; user-select: none;
     }
+    .ms-domain-header .caret { display: inline-block; transition: transform 0.15s; margin-right: 6px; color: var(--muted); }
+    .ms-domain.open .caret { transform: rotate(90deg); }
     .ms-domain.open .ms-domain-header { border-bottom-color: var(--border); }
-    .ms-domain-body { display: none; padding: 12px 14px; }
+    .ms-domain-body { display: none; padding: 10px 12px; }
     .ms-domain.open .ms-domain-body { display: block; }
+    .ms-item { padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; background: #fff; scroll-margin-top: calc(var(--hdr-h) + 70px); }
+    .ms-item.unfilled { border-left: 4px solid #f59e0b; background: #fffdf5; }
+    .ms-item.highlight { animation: flash 1.4s ease; }
+    @keyframes flash { 0%,60% { box-shadow: 0 0 0 4px rgba(15,76,129,.35);} 100% { box-shadow: none; } }
+    .ms-item-title { font-weight: 700; font-size: 14px; margin-bottom: 8px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+    .ms-item-title .code { font-size: 12px; }
+    .ms-item .scale-group { flex-wrap: nowrap; }
+    .ms-item .scale-btn { flex: 1 1 0; min-width: 0; padding: 4px; }
+    .ms-item .scale-btn.na { flex: 1.4 1 0; font-size: 13.5px; }
+    .as-box { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; font-size: 12.5px; color: #475569; align-items: center; }
+    .as-box label { margin: 0; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .as-box input { width: 80px !important; min-height: 40px !important; padding: 4px 8px !important; }
+    .empty-note { padding: 18px; text-align: center; color: var(--muted); background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; }
 
-    /* Tables */
-    .table-wrap { overflow-x: auto; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
+    /* ---------- Sticky action bar ---------- */
+    .actionbar {
+      position: sticky; bottom: 0; z-index: 30; margin: 18px -18px -18px; padding: 10px 18px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(255,255,255,0.97); border-top: 1px solid var(--border);
+      border-radius: 0 0 var(--radius) var(--radius); box-shadow: 0 -6px 16px rgba(15, 76, 129, 0.10);
+      display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap;
     }
-    th, td {
-      padding: 10px 10px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      vertical-align: middle;
-    }
-    th {
-      background: #f8fafc;
-      font-weight: 700;
-      color: #334155;
-      white-space: nowrap;
-    }
-    tr:hover td { background: #fafcff; }
+    .actionbar .info { font-size: 12.5px; color: #475569; min-width: 0; flex: 1 1 180px; }
+    .actionbar .info b { color: var(--text); }
+    .actionbar .btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; flex: 1 1 auto; }
+    .save-status { display: block; font-weight: 700; margin-top: 1px; }
+    .save-status.ok { color: var(--success); } .save-status.err { color: var(--danger); } .save-status.busy { color: var(--warn); }
 
-    /* Progress Bar */
-    .progress-track {
-      height: 8px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--primary), var(--accent));
-      transition: width 0.25s;
-    }
+    /* ---------- Tables ---------- */
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 10px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th { background: #f1f5f9; font-weight: 800; color: #334155; white-space: nowrap; position: sticky; top: 0; z-index: 1; }
+    th.sortable { cursor: pointer; user-select: none; }
+    th.sortable:hover { background: #e2e8f0; }
+    th .arr { color: var(--primary); font-size: 11px; margin-left: 3px; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tbody tr:hover td { background: #fafcff; }
+    tr.clickable { cursor: pointer; }
+    .nw { white-space: nowrap; }
+    .cell-title { min-width: 220px; }
+    .cell-text { min-width: 200px; max-width: 360px; white-space: normal; }
+    .table-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+    .table-tools .search { flex: 1 1 200px; }
+    .mini-dist { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: #e2e8f0; min-width: 90px; }
+    .mini-dist i { display: block; height: 100%; }
+    .mini-dist i.v1 { background: var(--lv1); } .mini-dist i.v2 { background: var(--lv2); } .mini-dist i.v3 { background: var(--lv3); }
+    .mini-dist i.v4 { background: var(--lv4); } .mini-dist i.v5 { background: var(--lv5); }
+    .matrix td, .matrix th { text-align: center; }
+    .matrix td:first-child, .matrix th:first-child { text-align: left; position: sticky; left: 0; background: #fff; z-index: 2; box-shadow: 1px 0 0 var(--border); }
+    .matrix th:first-child { background: #f1f5f9; z-index: 3; }
+    .mcell { display: flex; flex-direction: column; gap: 4px; align-items: center; }
 
-    /* Modal & Toast */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 100;
-      padding: 16px;
-    }
+    /* ---------- Dashboard ---------- */
+    .filter-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; }
+    .stat-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    .stat-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px; box-shadow: var(--shadow); border-top: 4px solid var(--primary); }
+    .stat-card.accent { border-top-color: var(--accent); } .stat-card.warn { border-top-color: #f59e0b; } .stat-card.violet { border-top-color: #7c3aed; }
+    .stat-card .k { font-size: 12.5px; color: var(--muted); font-weight: 700; }
+    .stat-card .v { font-size: 28px; font-weight: 800; line-height: 1.2; margin: 2px 0; color: var(--text); }
+    .stat-card .v small { font-size: 14px; color: var(--muted); font-weight: 700; margin-left: 2px; }
+    .stat-card .s { font-size: 12px; color: var(--muted); }
+    .bar-row { display: grid; grid-template-columns: 132px minmax(0, 1fr) auto; gap: 8px; align-items: center; margin: 7px 0; font-size: 13px; }
+    .bar-row .lbl { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-track { height: 18px; background: #eef2f7; border-radius: 9px; overflow: hidden; position: relative; }
+    .bar-fill { height: 100%; border-radius: 9px; background: var(--primary); min-width: 2px; }
+    .bar-row .val { font-weight: 800; min-width: 74px; text-align: right; font-variant-numeric: tabular-nums; font-size: 12.5px; }
+    .chart-svg { width: 100%; height: auto; display: block; }
+    .attn { background: var(--warn-bg); border: 1px solid #fcd34d; color: #78350f; border-radius: 12px; padding: 10px 14px; font-size: 13.5px; margin-bottom: 16px; }
+    .radar-wrap { display: flex; justify-content: center; align-items: center; padding: 4px; }
+    .radar-wrap svg { width: 100%; max-width: 340px; height: auto; }
+    .cmp-bar { display: grid; grid-template-columns: minmax(110px, 190px) 1fr; gap: 10px; align-items: center; margin: 9px 0; font-size: 13px; }
+    .cmp-bar .nm { font-weight: 700; line-height: 1.3; word-break: break-word; }
+    .filter-body.collapsed { display: none; }
+    .cmp-bar .tracks { display: flex; flex-direction: column; gap: 4px; }
+    .cmp-bar .tr { height: 12px; background: #eef2f7; border-radius: 6px; position: relative; }
+    .cmp-bar .tr i { display: block; height: 100%; border-radius: 6px; }
+    .cmp-bar .tr em { position: absolute; right: 6px; top: -3px; font-style: normal; font-size: 11px; font-weight: 800; color: #334155; }
+    .gap-up { color: var(--success); font-weight: 800; } .gap-down { color: var(--danger); font-weight: 800; }
+
+    /* ---------- Modal & Toast ---------- */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
     .modal-backdrop.show { display: flex; }
-    .modal-box {
-      background: #fff;
-      border-radius: 14px;
-      max-width: 440px;
-      width: 100%;
-      padding: 22px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.22);
-    }
+    .modal-box { background: #fff; border-radius: 16px; max-width: 440px; width: 100%; padding: 22px; box-shadow: 0 12px 32px rgba(0,0,0,0.22); }
     .toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: #0f172a;
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 13.5px;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.25s;
-      z-index: 200;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #0f172a; color: #fff; padding: 12px 20px; border-radius: 999px;
+      font-size: 14.5px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.25s;
+      z-index: 200; box-shadow: 0 6px 20px rgba(0,0,0,0.25); max-width: 92vw; text-align: center;
     }
+    .toast.ok { background: #166534; } .toast.error { background: #b91c1c; }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    .hidden { display: none !important; }
-    .muted { color: var(--muted); font-size: 13px; }
-    .mt-2 { margin-top: 8px; }
-    .mt-3 { margin-top: 14px; }
-    .mb-2 { margin-bottom: 8px; }
-    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .flex-gap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-    /* Radar SVG container */
-    .radar-wrap {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 8px;
+    /* ---------- Responsive ---------- */
+    @media (max-width: 900px) {
+      .stat-cards { grid-template-columns: repeat(2, 1fr); }
     }
+    @media (max-width: 640px) {
+      body { font-size: 14.5px; }
+      .container { padding: 0 10px; margin-top: 10px; }
+      .card { padding: 14px; border-radius: 12px; }
+      .actionbar { margin: 14px -14px -14px; padding-left: 14px; padding-right: 14px; }
+      .brand p, .sync-pill span#syncText, .btn .lbl-long, .user-chip { display: none !important; }
+      .ms-summary { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+      .ms-sum-box { padding: 8px; } .ms-sum-box .t { flex-direction: column; gap: 0; font-size: 11.5px; }
+      .filter-toggle-label { display: inline; }
+      .brand h1 { font-size: 14px; }
+      .sync-pill { padding: 8px; }
+      .entrust-card span { font-size: 10.5px; }
+      .entrust-card { padding: 8px 2px; }
+      .stat-card .v { font-size: 24px; }
+      .bar-row { grid-template-columns: 96px minmax(0,1fr) auto; }
+      .ms-item .scale-btn { font-size: 14px; }
+      .actionbar .btns .btn { flex: 1 1 auto; padding: 9px 10px; font-size: 14px; }
+    }
+    @media print { .topbar, .tabs, .actionbar, .btn { display: none !important; } }
   </style>
 </head>
 <body>
 
-<header class="topbar">
+<header class="topbar" id="topbar">
   <div class="topbar-inner">
     <div class="brand">
       <div class="brand-badge">NS</div>
-      <div>
-        <h1>嘉義長庚神經外科｜EPA &amp; Milestone 評核系統</h1>
-        <p>Chiayi Chang Gung Neurosurgery Residency Evaluation</p>
+      <div style="min-width:0">
+        <h1>神經外科 EPA &amp; Milestone 評核</h1>
+        <p>嘉義長庚神經外科｜住院醫師評核系統</p>
       </div>
     </div>
     <div class="top-actions">
-      <div class="sync-pill" id="syncStatus">
+      <span class="user-chip" id="userChip"></span>
+      <div class="sync-pill" id="syncStatus" aria-live="polite">
         <span class="dot" id="syncDot"></span>
         <span id="syncText">連線中...</span>
       </div>
-      <button class="btn btn-ghost btn-sm hidden" id="btnRefreshAll" onclick="refreshAllData()">↻ 重新同步</button>
-      <button class="btn btn-ghost btn-sm hidden" id="btnOpenPwd" onclick="openPwdModal()">修改密碼</button>
-      <button class="btn btn-ghost btn-sm hidden" id="btnLogout" onclick="logout()">登出</button>
+      <button class="btn btn-ghost btn-sm hidden" id="btnRefreshAll" onclick="refreshAllData()" title="重新同步">↻<span class="lbl-long"> 重新同步</span></button>
+      <button class="btn btn-ghost btn-sm hidden" id="btnOpenPwd" onclick="openPwdModal()" title="修改密碼">🔑<span class="lbl-long"> 修改密碼</span></button>
+      <button class="btn btn-ghost btn-sm hidden" id="btnLogout" onclick="logout()" title="登出">⎋<span class="lbl-long"> 登出</span></button>
     </div>
   </div>
 </header>
@@ -472,10 +437,13 @@
       </div>
       <div class="mb-2">
         <label for="loginPinInput">登入密碼（PIN）</label>
-        <input type="password" id="loginPinInput" placeholder="請輸入密碼（醫師預設 1234 / 秘書 8888）" onkeydown="if(event.key==='Enter') handleLogin()" />
+        <input type="password" id="loginPinInput" autocomplete="current-password" placeholder="請輸入密碼（醫師預設 1234 / 秘書 8888）" onkeydown="if(event.key==='Enter') handleLogin()" />
       </div>
       <div class="mt-3">
-        <button class="btn btn-primary" style="width:100%" onclick="handleLogin()">登入系統</button>
+        <button class="btn btn-primary" style="width:100%;min-height:50px;font-size:16px" onclick="handleLogin()">登入系統</button>
+      </div>
+      <div id="loginRetry" class="mt-3 hidden">
+        <button class="btn btn-outline" style="width:100%" onclick="refreshAllData()">↻ 名單載入失敗？按此重新同步</button>
       </div>
       <p class="muted mt-3" style="margin-bottom:0">
         提醒：系統僅記錄教學評核分數與回饋，請勿於評語欄位輸入病人姓名或病歷號等醫療個資。
@@ -485,20 +453,20 @@
 
   <!-- ATTENDING VIEW -->
   <section id="vsView" class="hidden">
-    <div class="card flex-between">
-      <div>
-        <strong id="vsWelcome" style="font-size:16px"></strong>
+    <div class="card flex-between" style="padding:12px 16px">
+      <div style="min-width:0">
+        <strong id="vsWelcome" style="font-size:17px"></strong>
         <div class="muted" id="vsSubInfo"></div>
       </div>
-      <div class="flex-gap">
-        <label style="margin:0;white-space:nowrap">受評住院醫師：</label>
-        <select id="vsResidentSelect" style="width:auto;min-width:190px" onchange="onVsResidentChange()"></select>
+      <div style="flex:1 1 260px;max-width:380px">
+        <label for="vsResidentSelect" style="margin-bottom:3px">受評住院醫師</label>
+        <select id="vsResidentSelect" onchange="onVsResidentChange()"></select>
       </div>
     </div>
 
-    <div class="tabs">
-      <button class="tab-btn active" id="tabBtnEpa" onclick="switchVsTab('epa')">EPA 可信賴專業活動評核</button>
-      <button class="tab-btn" id="tabBtnMs" onclick="switchVsTab('ms')">Milestone 里程碑評核</button>
+    <div class="tabs" id="vsTabs">
+      <button class="tab-btn active" id="tabBtnEpa" onclick="switchVsTab('epa')">EPA 評核</button>
+      <button class="tab-btn" id="tabBtnMs" onclick="switchVsTab('ms')">Milestone 里程碑</button>
       <button class="tab-btn" id="tabBtnHistory" onclick="switchVsTab('history')">我的評核紀錄</button>
     </div>
 
@@ -509,6 +477,8 @@
         <span class="badge badge-accent" id="epaEditBadge">新增評核</span>
       </div>
       <input type="hidden" id="epaEditId" value="" />
+
+      <div class="section-label" style="margin-top:4px">① 基本資料</div>
       <div class="grid grid-3">
         <div>
           <label for="epaDate">評核日期</label>
@@ -528,22 +498,16 @@
         <input type="text" id="epaOtherProc" placeholder="請輸入具體手術或臨床處置名稱" />
       </div>
 
-      <div class="mt-3">
-        <label>整體信賴等級（Entrustment Level 1–5）</label>
-        <div class="eval-row">
-          <div class="eval-row-sub mb-2">
-            Lv.1 僅觀察｜Lv.2 直接督導（手把手）｜Lv.3 間接督導（主治在旁／隨時支援）｜Lv.4 可獨立執行（事後確認）｜Lv.5 可指導他人
-          </div>
-          <div class="scale-group" id="epaOverallScale"></div>
-        </div>
-      </div>
+      <div class="section-label">② 整體信賴等級（Entrustment Level 1–5）</div>
+      <div class="entrust-grid" id="epaOverallScale"></div>
 
-      <div class="mt-3">
-        <label>分項核心表現評分（1 = 需大幅加強 ～ 5 = 表現卓越）</label>
-        <div id="epaDimensionsList"></div>
+      <div class="section-label">③ 分項核心表現評分
+        <span class="card-sub" style="margin-left:6px">1 劣 ～ 5 優　｜　目前分項平均 <b id="epaDimAvg">-</b></span>
       </div>
+      <div id="epaDimensionsList"></div>
 
-      <div class="grid grid-2 mt-3">
+      <div class="section-label">④ 質性回饋</div>
+      <div class="grid grid-2">
         <div>
           <label for="epaGood">表現優良之處（正向回饋）</label>
           <textarea id="epaGood" placeholder="請具體描述住院醫師本次表現良好之處（勿含病人個資）"></textarea>
@@ -554,29 +518,33 @@
         </div>
       </div>
 
-      <div class="grid grid-4 mt-3">
+      <div class="section-label">⑤ 滿意度與時間</div>
+      <div class="grid grid-4">
         <div>
           <label for="epaSatTrainee">評核者對學員滿意度 (1-10)</label>
-          <input type="number" id="epaSatTrainee" min="1" max="10" value="8" />
+          <input type="number" inputmode="numeric" id="epaSatTrainee" min="1" max="10" value="8" />
         </div>
         <div>
           <label for="epaSatTeacher">教學互動滿意度 (1-10)</label>
-          <input type="number" id="epaSatTeacher" min="1" max="10" value="8" />
+          <input type="number" inputmode="numeric" id="epaSatTeacher" min="1" max="10" value="8" />
         </div>
         <div>
           <label for="epaTimeEval">觀察評核時間 (分鐘)</label>
-          <input type="number" id="epaTimeEval" min="0" value="15" />
+          <input type="number" inputmode="numeric" id="epaTimeEval" min="0" value="15" />
         </div>
         <div>
           <label for="epaTimeFb">雙向回饋時間 (分鐘)</label>
-          <input type="number" id="epaTimeFb" min="0" value="5" />
+          <input type="number" inputmode="numeric" id="epaTimeFb" min="0" value="5" />
         </div>
       </div>
 
-      <div class="flex-gap mt-3" style="justify-content:flex-end">
-        <button class="btn btn-outline" onclick="resetEpaForm()">清空重填</button>
-        <button class="btn btn-outline" onclick="saveEpa('draft')">儲存草稿</button>
-        <button class="btn btn-primary" onclick="saveEpa('submitted')">正式送出 EPA</button>
+      <div class="actionbar">
+        <div class="info">受評：<b id="epaBarResident">-</b><span class="save-status" data-save-status></span></div>
+        <div class="btns">
+          <button class="btn btn-outline" onclick="resetEpaForm()">清空重填</button>
+          <button class="btn btn-outline btn-save" onclick="saveEpa('draft')">儲存草稿</button>
+          <button class="btn btn-primary btn-save" onclick="saveEpa('submitted')">正式送出 EPA</button>
+        </div>
       </div>
     </div>
 
@@ -584,28 +552,28 @@
     <div id="vsTabMs" class="card hidden">
       <div class="card-title">
         <span>神經外科 Milestone 里程碑評核</span>
-        <div class="flex-gap">
-          <span class="badge badge-muted" id="vsMsStatusBadge">尚未填寫</span>
-          <button class="btn btn-outline btn-sm" onclick="toggleSelfRef()">顯示/隱藏住院醫師自評參考</button>
-        </div>
+        <span class="badge badge-muted" id="vsMsStatusBadge">尚未填寫</span>
       </div>
-      <div class="grid grid-2 mb-2">
+      <div class="grid grid-2">
         <div>
           <label for="vsMsDate">評核日期</label>
           <input type="date" id="vsMsDate" />
         </div>
         <div>
-          <label>填答進度（<span id="vsMsProgressText">0 / 0</span>）</label>
-          <div class="progress-track mt-2"><div class="progress-fill" id="vsMsProgressBar" style="width:0%"></div></div>
+          <label>受評住院醫師</label>
+          <div style="min-height:46px;display:flex;align-items:center;font-weight:800;font-size:16px;color:var(--primary)" id="vsMsResidentName">-</div>
         </div>
       </div>
-      <p class="muted">
-        評分標準：<strong>Lv.1</strong> 初階新手 ｜ <strong>Lv.2</strong> 需密切指導 ｜ <strong>Lv.3</strong> 具核心能力（間接督導） ｜ <strong>Lv.4</strong> 完訓獨立執業目標 ｜ <strong>Lv.5</strong> 資深專家典範 ｜ <strong>AS</strong> 尚未有機會觀察
-      </p>
+      <div id="vsMsSummary"></div>
+      <div id="vsMsTools"></div>
       <div id="vsMsContainer"></div>
-      <div class="flex-gap mt-3" style="justify-content:flex-end">
-        <button class="btn btn-outline" onclick="saveVsMilestone('draft')">儲存草稿</button>
-        <button class="btn btn-primary" onclick="saveVsMilestone('submitted')">正式送出 Milestone</button>
+      <div class="actionbar">
+        <div class="info" id="vsMsBarInfo"><span class="msbar-txt"></span><span class="save-status" data-save-status></span></div>
+        <div class="btns">
+          <button class="btn btn-outline" onclick="jumpNextUnfilled('vs')">↓ 下一個未填</button>
+          <button class="btn btn-outline btn-save" onclick="saveVsMilestone('draft')">儲存草稿</button>
+          <button class="btn btn-primary btn-save" onclick="saveVsMilestone('submitted')">正式送出</button>
+        </div>
       </div>
     </div>
 
@@ -613,148 +581,223 @@
     <div id="vsTabHistory" class="card hidden">
       <div class="card-title">
         <span>我已填寫的 EPA 評核紀錄</span>
+        <span class="card-sub" id="vsHistCount"></span>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>日期</th>
-              <th>住院醫師</th>
-              <th>EPA 項目</th>
-              <th>信賴等級</th>
-              <th>狀態</th>
-              <th>操作</th>
-            </tr>
-          </thead>
-          <tbody id="vsEpaHistoryBody"></tbody>
-        </table>
+      <div class="table-tools">
+        <select id="histRes" class="inline-select" onchange="renderVsHistory()"></select>
+        <select id="histStatus" class="inline-select" onchange="renderVsHistory()">
+          <option value="">全部狀態</option>
+          <option value="submitted">已送出</option>
+          <option value="draft">草稿</option>
+        </select>
+        <span class="card-sub">點欄位標題可排序</span>
       </div>
+      <div class="table-wrap" id="tblVsHistWrap"></div>
     </div>
   </section>
 
   <!-- RESIDENT VIEW -->
   <section id="resView" class="hidden">
-    <div class="card flex-between">
+    <div class="card flex-between" style="padding:12px 16px">
       <div>
-        <strong id="resWelcome" style="font-size:16px"></strong>
+        <strong id="resWelcome" style="font-size:17px"></strong>
         <div class="muted" id="resSubInfo"></div>
       </div>
-      <div class="flex-gap">
-        <span class="badge badge-accent" id="resSelfBadge">自評狀態</span>
-      </div>
+      <span class="badge badge-accent" id="resSelfBadge">自評狀態</span>
     </div>
 
     <div class="card">
       <div class="card-title">
-        <span>我的 Milestone 里程碑自評（含 114.12.30 基準資料）</span>
-        <span class="muted" id="resProgressText">0 / 0</span>
+        <span>我的 Milestone 里程碑自評</span>
+        <span class="card-sub">含 114.12.30 基準資料</span>
       </div>
-      <div class="grid grid-2 mb-2">
-        <div>
-          <label for="resSelfDate">自評日期</label>
-          <input type="date" id="resSelfDate" />
-        </div>
-        <div>
-          <label>完成進度</label>
-          <div class="progress-track mt-2"><div class="progress-fill" id="resProgressBar" style="width:0%"></div></div>
-        </div>
+      <div style="max-width:320px">
+        <label for="resSelfDate">自評日期</label>
+        <input type="date" id="resSelfDate" />
       </div>
+      <div id="resMsSummary"></div>
+      <div id="resMsTools"></div>
       <div id="resMsContainer"></div>
-      <div class="flex-gap mt-3" style="justify-content:flex-end">
-        <button class="btn btn-outline" onclick="saveResSelf('draft')">儲存自評草稿</button>
-        <button class="btn btn-primary" onclick="saveResSelf('submitted')">送出自評結果</button>
+      <div class="actionbar">
+        <div class="info" id="resMsBarInfo"><span class="msbar-txt"></span><span class="save-status" data-save-status></span></div>
+        <div class="btns">
+          <button class="btn btn-outline" onclick="jumpNextUnfilled('res')">↓ 下一個未填</button>
+          <button class="btn btn-outline btn-save" onclick="saveResSelf('draft')">儲存自評草稿</button>
+          <button class="btn btn-primary btn-save" onclick="saveResSelf('submitted')">送出自評結果</button>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- SECRETARY VIEW -->
   <section id="secView" class="hidden">
-    <div class="card flex-between">
+    <div class="card flex-between" style="padding:12px 16px">
       <div>
-        <strong style="font-size:16px">科秘書管理後台（SEC01）</strong>
-        <div class="muted">嘉義長庚神經外科｜全科評核進度監控、眾數彙總與人員管理</div>
+        <strong style="font-size:17px">科秘書管理後台</strong>
+        <div class="muted">嘉義長庚神經外科｜全科評核進度監控、統計彙總與人員管理</div>
       </div>
       <div class="flex-gap">
-        <button class="btn btn-accent btn-sm" onclick="exportEpaCsv()">⬇ 匯出 EPA 明細 CSV</button>
-        <button class="btn btn-primary btn-sm" onclick="exportMilestoneModeCsv()">⬇ 匯出 Milestone 眾數 CSV</button>
-        <button class="btn btn-outline btn-sm" onclick="exportFullJson()">⬇ 備份完整 JSON</button>
+        <button class="btn btn-accent btn-sm" onclick="exportEpaCsv()">⬇ EPA 明細 CSV</button>
+        <button class="btn btn-primary btn-sm" onclick="exportMilestoneModeCsv()">⬇ Milestone 眾數 CSV</button>
+        <button class="btn btn-outline btn-sm" onclick="exportFullJson()">⬇ 備份 JSON</button>
       </div>
     </div>
 
-    <div class="tabs">
-      <button class="tab-btn active" id="secTabBtnMatrix" onclick="switchSecTab('matrix')">10×5 評核進度矩陣</button>
-      <button class="tab-btn" id="secTabBtnSummary" onclick="switchSecTab('summary')">EPA &amp; Milestone 眾數彙總</button>
-      <button class="tab-btn" id="secTabBtnStaff" onclick="switchSecTab('staff')">主治／住院醫師名單管理</button>
+    <div class="tabs" id="secTabs">
+      <button class="tab-btn active" id="secTabBtnDash" onclick="switchSecTab('dash')">📊 統計總覽</button>
+      <button class="tab-btn" id="secTabBtnMatrix" onclick="switchSecTab('matrix')">進度矩陣</button>
+      <button class="tab-btn" id="secTabBtnSummary" onclick="switchSecTab('summary')">住院醫師彙總</button>
+      <button class="tab-btn" id="secTabBtnItems" onclick="switchSecTab('items')">項目統計</button>
+      <button class="tab-btn" id="secTabBtnStaff" onclick="switchSecTab('staff')">人員管理</button>
     </div>
 
-    <!-- SEC TAB 1: MATRIX -->
-    <div id="secTabMatrix" class="card">
+    <!-- shared filter bar (dash + items) -->
+    <div class="card" id="secFilterCard" style="padding:12px 14px">
+      <div class="flex-between" style="margin-bottom:6px">
+        <b style="color:var(--primary)">篩選條件 <span class="card-sub" id="filterSummary"></span></b>
+        <button class="btn btn-outline btn-sm" id="filterToggle" onclick="toggleFilterBody()">收合 ▴</button>
+      </div>
+      <div id="filterBody" class="filter-body">
+      <div class="filter-bar">
+        <div><label for="fRes">住院醫師</label><select id="fRes" onchange="onDashFilter()"></select></div>
+        <div><label for="fVs">主治醫師</label><select id="fVs" onchange="onDashFilter()"></select></div>
+        <div><label for="fFrom">日期（起）</label><input type="date" id="fFrom" onchange="onDashFilter()" /></div>
+        <div><label for="fTo">日期（迄）</label><input type="date" id="fTo" onchange="onDashFilter()" /></div>
+        <div><label for="fStatus">資料狀態</label>
+          <select id="fStatus" onchange="onDashFilter()">
+            <option value="submitted">僅已送出</option>
+            <option value="all">含草稿</option>
+          </select>
+        </div>
+      </div>
+      <div class="chips mt-2">
+        <button class="chip" onclick="setDashRange(30)">近 30 天</button>
+        <button class="chip" onclick="setDashRange(90)">近 90 天</button>
+        <button class="chip" onclick="setDashRange(365)">近 1 年</button>
+        <button class="chip" onclick="setDashRange(0)">全部期間</button>
+        <button class="chip" onclick="resetDashFilter()">重設篩選</button>
+      </div>
+      </div>
+    </div>
+
+    <!-- SEC TAB: DASHBOARD -->
+    <div id="secTabDash">
+      <div id="dashAttn"></div>
+      <div class="stat-cards" id="dashCards"></div>
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-title"><span>EPA 信賴等級分布</span><span class="card-sub" id="dashDistSub"></span></div>
+          <div id="dashDist"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>EPA 月趨勢</span><span class="card-sub">長條＝筆數｜折線＝平均等級</span></div>
+          <div id="dashTrend"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>各住院醫師 EPA 筆數</span><span class="card-sub">右側為平均等級</span></div>
+          <div id="dashResBars"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>各主治醫師 評核量</span><span class="card-sub">EPA 筆數</span></div>
+          <div id="dashVsBars"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <span>住院醫師進度總表</span>
+          <button class="btn btn-outline btn-sm" onclick="exportTbl('tblRes','住院醫師進度')">⬇ 匯出此表 CSV</button>
+        </div>
+        <p class="muted" style="margin-top:-6px">點欄位標題排序；點列可跳到該住院醫師的詳細彙總。</p>
+        <div class="table-wrap" id="tblResWrap"></div>
+      </div>
+    </div>
+
+    <!-- SEC TAB: MATRIX -->
+    <div id="secTabMatrix" class="card hidden">
       <div class="card-title">
         <span>主治醫師 × 住院醫師 評核完成度矩陣</span>
-        <span class="muted">格式：EPA 筆數 ／ Milestone 狀態</span>
+        <span class="card-sub">格式：EPA 已送出筆數 ／ Milestone 狀態</span>
+      </div>
+      <div class="legend">
+        <span><span class="sw" style="background:#16a34a"></span>已完成</span>
+        <span><span class="sw" style="background:#f59e0b"></span>草稿</span>
+        <span><span class="sw" style="background:#cbd5e1"></span>未填</span>
       </div>
       <div class="table-wrap">
-        <table id="secMatrixTable"></table>
+        <table id="secMatrixTable" class="matrix"></table>
       </div>
     </div>
 
-    <!-- SEC TAB 2: SUMMARY -->
+    <!-- SEC TAB: SUMMARY (per resident) -->
     <div id="secTabSummary" class="hidden">
-      <div class="card flex-between">
-        <div class="flex-gap">
-          <label style="margin:0">檢視住院醫師：</label>
-          <select id="secResSelect" style="width:auto;min-width:200px" onchange="renderSecSummary()"></select>
+      <div class="card flex-between" style="padding:12px 14px">
+        <div style="flex:1 1 240px;max-width:360px">
+          <label for="secResSelect">檢視住院醫師</label>
+          <select id="secResSelect" onchange="renderSecSummary()"></select>
         </div>
         <div class="muted" id="secResStats"></div>
       </div>
-
+      <div class="stat-cards" id="sumCards"></div>
       <div class="grid grid-2">
         <div class="card">
           <div class="card-title"><span>EPA 核心能力雷達圖（平均信賴等級）</span></div>
           <div class="radar-wrap" id="secEpaRadar"></div>
         </div>
         <div class="card">
-          <div class="card-title"><span>EPA 各項目眾數與統計</span></div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>EPA 項目</th><th>評核次數</th><th>眾數 (Mode)</th><th>平均</th></tr>
-              </thead>
-              <tbody id="secEpaModeBody"></tbody>
-            </table>
-          </div>
+          <div class="card-title"><span>Milestone 各類別：主治平均 vs 自評</span></div>
+          <div id="sumDomainCmp"></div>
         </div>
       </div>
-
+      <div class="card">
+        <div class="card-title"><span>EPA 各項目眾數與統計</span></div>
+        <div class="table-wrap" id="tblSumEpaWrap"></div>
+      </div>
       <div class="card">
         <div class="card-title"><span>EPA 教學評語與明細彙整</span></div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>日期</th><th>主治醫師</th><th>項目</th><th>信賴等級</th><th>優良回饋</th><th>改進建議</th></tr>
-            </thead>
-            <tbody id="secEpaDetailBody"></tbody>
-          </table>
-        </div>
+        <div class="table-wrap" id="tblSumDetWrap"></div>
       </div>
-
       <div class="card">
         <div class="card-title">
           <span>Milestone 眾數彙總 vs. 住院醫師自評</span>
-          <span class="muted">僅採計已送出（submitted）之主治醫師評核</span>
+          <span class="card-sub">僅採計已送出（submitted）之主治醫師評核</span>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>類別</th><th>項目（86項）</th><th>已評主治數</th><th>主治眾數 (Mode)</th><th>主治平均</th><th>住院醫師自評 (114.12.30)</th></tr>
-            </thead>
-            <tbody id="secMsModeBody"></tbody>
-          </table>
+        <div class="table-tools">
+          <input type="search" id="sumMsQ" class="search" placeholder="搜尋項目（代碼／名稱）" oninput="renderSecSummary()" />
+          <select id="sumMsSec" class="inline-select" onchange="renderSecSummary()"></select>
+          <button class="btn btn-outline btn-sm" onclick="exportTbl('tblSumMs','Milestone彙總')">⬇ CSV</button>
         </div>
+        <div class="table-wrap" id="tblSumMsWrap"></div>
       </div>
     </div>
 
-    <!-- SEC TAB 3: STAFF MANAGEMENT -->
+    <!-- SEC TAB: ITEMS -->
+    <div id="secTabItems" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>EPA 各項目統計（全體）</span>
+          <button class="btn btn-outline btn-sm" onclick="exportTbl('tblItemEpa','EPA項目統計')">⬇ CSV</button>
+        </div>
+        <div class="table-wrap" id="tblItemEpaWrap"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <span>Milestone 各項目統計（86 項，全體）</span>
+          <button class="btn btn-outline btn-sm" onclick="exportTbl('tblItemMs','Milestone項目統計')">⬇ CSV</button>
+        </div>
+        <div class="table-tools">
+          <input type="search" id="itemMsQ" class="search" placeholder="搜尋項目（代碼／名稱）" oninput="renderItemStats()" />
+          <select id="itemMsType" class="inline-select" onchange="renderItemStats()">
+            <option value="">全部（86）</option>
+            <option value="core">核心能力（16）</option>
+            <option value="proc">手術項目（70）</option>
+          </select>
+        </div>
+        <p class="muted" style="margin-top:-2px">主治平均／眾數採計已送出之主治評核；自評為住院醫師自評數值；差距＝主治平均 − 自評平均。</p>
+        <div class="table-wrap" id="tblItemMsWrap"></div>
+      </div>
+    </div>
+
+    <!-- SEC TAB: STAFF MANAGEMENT -->
     <div id="secTabStaff" class="hidden">
       <div class="grid grid-2">
         <div class="card">
@@ -827,15 +870,15 @@
     </div>
     <div class="mb-2">
       <label for="oldPinInput">目前密碼</label>
-      <input type="password" id="oldPinInput" />
+      <input type="password" id="oldPinInput" autocomplete="current-password" />
     </div>
     <div class="mb-2">
       <label for="newPinInput">新密碼（至少 4 碼）</label>
-      <input type="password" id="newPinInput" />
+      <input type="password" id="newPinInput" autocomplete="new-password" />
     </div>
     <div class="mb-2">
       <label for="confirmPinInput">再次確認新密碼</label>
-      <input type="password" id="confirmPinInput" />
+      <input type="password" id="confirmPinInput" autocomplete="new-password" />
     </div>
     <div class="flex-gap mt-3" style="justify-content:flex-end">
       <button class="btn btn-outline" onclick="closePwdModal()">取消</button>
@@ -844,7 +887,7 @@
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 // =========================================================
@@ -908,6 +951,90 @@ let currentEpaDims = {};
 let currentVsMsScores = {};
 let currentResMsScores = {};
 let showSelfRefInVs = false;
+const ROMAN_LEVELS = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V' };
+let currentVsMsAs = {};
+let currentResMsAs = {};
+
+// =========================================================
+// 3b. UI HELPERS (display only)
+// =========================================================
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Attending / resident names are shown by NAME only (IDs such as VS01 stay internal).
+function userName(id) { const u = staffUsers.find(x => x.id === id); return u ? u.name : id; }
+function resLabel(u) { return u ? `${u.level || ''} ${u.name}`.trim() : ''; }
+function resLabelById(id) { return resLabel(staffUsers.find(x => x.id === id)) || id; }
+function avg(arr) { return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null; }
+function fmt1(v) { return v === null || v === undefined || isNaN(v) ? '-' : (Math.round(v * 100) / 100).toFixed(2); }
+function lvChip(v, prefix = 'Lv.') {
+  if (v === null || v === undefined || v === '-' || v === '' || (typeof v === 'number' && isNaN(v))) return '<span class="lv lv-none">-</span>';
+  const n = Math.min(5, Math.max(1, Math.round(Number(String(v).split('/')[0]))));
+  return `<span class="lv lv-${n}">${prefix}${typeof v === 'number' && !Number.isInteger(v) ? v.toFixed(2) : v}</span>`;
+}
+function lvChipMode(modeStr) { return modeStr === '-' ? lvChip('-') : lvChip(modeStr); }
+function distCounts(vals) { const c = [0, 0, 0, 0, 0]; vals.forEach(v => { if (v >= 1 && v <= 5) c[Math.round(v) - 1]++; }); return c; }
+function miniDist(vals) {
+  const c = distCounts(vals); const t = c.reduce((a, b) => a + b, 0);
+  if (!t) return '<div class="mini-dist" title="尚無資料"></div>';
+  return `<div class="mini-dist" title="Lv1:${c[0]} Lv2:${c[1]} Lv3:${c[2]} Lv4:${c[3]} Lv5:${c[4]}">${c.map((n, i) => n ? `<i class="v${i + 1}" style="width:${n / t * 100}%"></i>` : '').join('')}</div>`;
+}
+function syncHeaderHeight() {
+  const h = document.getElementById('topbar').offsetHeight;
+  document.documentElement.style.setProperty('--hdr-h', h + 'px');
+}
+window.addEventListener('resize', syncHeaderHeight);
+function scrollTopInstant() { window.scrollTo({ top: 0, behavior: 'instant' }); }
+
+// ---- sortable table helper ----
+const TBL = {};
+function tblDraw(id, cols, rows, opts = {}) {
+  const t = TBL[id] = Object.assign(TBL[id] || {}, { cols, rows, opts });
+  if (t.key === undefined) { t.key = opts.defKey || null; t.dir = opts.defDir || 'desc'; }
+  tblRender(id);
+}
+function tblSorted(id) {
+  const t = TBL[id]; const rows = t.rows.slice();
+  const c = t.cols.find(x => x.key === t.key);
+  if (c) {
+    const f = c.sort || (r => (c.csv ? c.csv(r) : ''));
+    const isNull = v => v === null || v === undefined || v === '' || (typeof v === 'number' && isNaN(v));
+    rows.sort((a, b) => {
+      const x = f(a), y = f(b);
+      if (isNull(x) && isNull(y)) return 0;
+      if (isNull(x)) return 1; if (isNull(y)) return -1;
+      const cmp = (typeof x === 'string' || typeof y === 'string') ? String(x).localeCompare(String(y), 'zh-Hant') : x - y;
+      return t.dir === 'asc' ? cmp : -cmp;
+    });
+  }
+  return rows;
+}
+function tblRender(id) {
+  const t = TBL[id]; const rows = tblSorted(id);
+  const wrap = document.getElementById(id + 'Wrap');
+  if (!wrap) return;
+  const head = t.cols.map(c => {
+    const arrow = t.key === c.key ? `<span class="arr">${t.dir === 'asc' ? '▲' : '▼'}</span>` : '';
+    return `<th class="sortable ${c.num ? 'num' : ''}" onclick="tblSort('${id}','${c.key}')">${c.label}${arrow}</th>`;
+  }).join('');
+  const body = rows.length ? rows.map((r, i) => {
+    const attr = t.opts.rowAttr ? t.opts.rowAttr(r) : '';
+    return `<tr ${attr}>${t.cols.map(c => `<td class="${c.num ? 'num ' : ''}${c.cls || ''}">${c.html(r)}</td>`).join('')}</tr>`;
+  }).join('') : `<tr><td colspan="${t.cols.length}" class="muted" style="text-align:center;padding:20px">${t.opts.empty || '尚無資料'}</td></tr>`;
+  wrap.innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+}
+function tblSort(id, key) {
+  const t = TBL[id]; const c = t.cols.find(x => x.key === key);
+  if (t.key === key) t.dir = t.dir === 'asc' ? 'desc' : 'asc';
+  else { t.key = key; t.dir = c && c.num ? 'desc' : 'asc'; }
+  tblRender(id);
+}
+function exportTbl(id, name) {
+  const t = TBL[id]; if (!t) return;
+  const rows = tblSorted(id);
+  const strip = h => String(h).replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
+  const lines = [t.cols.map(c => csvEscape(strip(c.label))).join(',')];
+  rows.forEach(r => lines.push(t.cols.map(c => csvEscape(c.csv ? c.csv(r) : strip(c.html(r)))).join(',')));
+  downloadFile(`CGMH_NS_${name}_${todayStr()}.csv`, '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8;');
+}
 
 // =========================================================
 // 4. INITIALIZATION & DATA SYNC
@@ -919,16 +1046,39 @@ function setSyncState(state, text) {
   label.textContent = text;
 }
 
-function showToast(msg) {
+let toastTimer = null;
+function showToast(msg, type) {
+  if (!type) type = /(失敗|錯誤|不正確|不一致|請選擇|請輸入|至少|已存在|找不到|異常|無法)/.test(msg) ? 'error' : 'ok';
   const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.classList.add('show');
-  setTimeout(() => el.classList.remove('show'), 2800);
+  el.textContent = (type === 'error' ? '⚠ ' : '✔ ') + msg;
+  el.className = 'toast show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), type === 'error' ? 5000 : 3000);
 }
 
 function todayStr() {
   const d = new Date();
-  return d.toISOString().slice(0, 10);
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+// Save wrapper: disables save buttons, shows "saving / saved HH:MM / failed" next to the sticky bar.
+let saving = false;
+function setSaveStatus(kind, text) {
+  document.querySelectorAll('[data-save-status]').forEach(el => { el.className = 'save-status ' + kind; el.textContent = text; });
+}
+async function runSave(fn) {
+  if (saving) return;
+  saving = true;
+  document.querySelectorAll('.btn-save').forEach(b => b.disabled = true);
+  setSaveStatus('busy', '儲存中…請稍候');
+  let ok = false;
+  try { ok = await fn(); } catch (err) { console.error(err); showToast('儲存失敗：' + (err.message || err)); }
+  document.querySelectorAll('.btn-save').forEach(b => b.disabled = false);
+  const now = new Date(); const p = n => String(n).padStart(2, '0');
+  if (ok) setSaveStatus('ok', `✔ 已儲存於 ${p(now.getHours())}:${p(now.getMinutes())}:${p(now.getSeconds())}`);
+  else setSaveStatus('err', '⚠ 尚未儲存成功，請檢查後再試');
+  saving = false;
 }
 
 async function loadAllData() {
@@ -1009,13 +1159,16 @@ function selectLoginRole(role) {
 function populateLoginUsers() {
   const sel = document.getElementById('loginUserSelect');
   const list = staffUsers.filter(u => u.role === selectedLoginRole);
+  document.getElementById('loginRetry').classList.toggle('hidden', staffUsers.length > 0);
   if (list.length === 0) {
     sel.innerHTML = '<option value="">（尚無此身分人員，請先檢查資料庫）</option>';
     return;
   }
   sel.innerHTML = list.map(u => {
+    // Attendings: show the doctor's name only (no VSxx / English). value stays the real id.
+    if (u.role === 'vs') return `<option value="${esc(u.id)}">${esc(u.name)}</option>`;
     const extra = u.level ? ` (${u.level})` : '';
-    return `<option value="${u.id}">${u.name}${extra} [${u.id}]</option>`;
+    return `<option value="${esc(u.id)}">${esc(u.name)}${esc(extra)} [${esc(u.id)}]</option>`;
   }).join('');
 }
 
@@ -1033,7 +1186,12 @@ async function handleLogin() {
   document.getElementById('btnRefreshAll').classList.remove('hidden');
   document.getElementById('btnOpenPwd').classList.remove('hidden');
   document.getElementById('btnLogout').classList.remove('hidden');
+  const chip = document.getElementById('userChip');
+  chip.textContent = (user.role === 'res' ? resLabel(user) : user.name) + (user.role === 'vs' ? ' 醫師' : '');
+  chip.classList.add('show');
   renderCurrentRoleView();
+  syncHeaderHeight();
+  scrollTopInstant();
   showToast(`歡迎登入，${user.name}`);
 }
 
@@ -1041,8 +1199,10 @@ function logout() {
   currentUser = null;
   ['vsView', 'resView', 'secView'].forEach(id => document.getElementById(id).classList.add('hidden'));
   ['btnRefreshAll', 'btnOpenPwd', 'btnLogout'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  document.getElementById('userChip').classList.remove('show');
   document.getElementById('loginView').classList.remove('hidden');
   populateLoginUsers();
+  syncHeaderHeight();
 }
 
 function renderCurrentRoleView() {
@@ -1088,22 +1248,39 @@ async function submitPasswordChange() {
 // =========================================================
 // 6. ATTENDING PHYSICIAN (VS) VIEW
 // =========================================================
+let vsPrevRes = '';
 function initVsView() {
   document.getElementById('vsView').classList.remove('hidden');
   document.getElementById('vsWelcome').textContent = `${currentUser.name} 主治醫師`;
-  document.getElementById('vsSubInfo').textContent = `帳號代碼：${currentUser.id} ｜ 請先選擇受評住院醫師`;
+  document.getElementById('vsSubInfo').textContent = '請先選擇受評住院醫師，再切換下方分頁進行評核';
 
   const resList = staffUsers.filter(u => u.role === 'res');
   const sel = document.getElementById('vsResidentSelect');
   const prevVal = sel.value;
-  sel.innerHTML = resList.map(r => `<option value="${r.id}">${r.level || ''} ${r.name}</option>`).join('');
+  sel.innerHTML = resList.map(r => `<option value="${esc(r.id)}">${esc(resLabel(r))}</option>`).join('');
   if (prevVal && resList.some(r => r.id === prevVal)) sel.value = prevVal;
+  vsPrevRes = sel.value;
+
+  const hSel = document.getElementById('histRes');
+  const hPrev = hSel.value;
+  hSel.innerHTML = '<option value="">全部住院醫師</option>' + resList.map(r => `<option value="${esc(r.id)}">${esc(resLabel(r))}</option>`).join('');
+  if (hPrev && resList.some(r => r.id === hPrev)) hSel.value = hPrev;
 
   // Populate EPA Procedures
   document.getElementById('epaProc').innerHTML = EPA_PROCEDURES.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
   resetEpaForm();
+  resetMsUi('vs');
   loadVsMilestoneForSelected();
   renderVsHistory();
+  updateVsResLabels();
+  setSaveStatus('', '');
+}
+
+function updateVsResLabels() {
+  const sel = document.getElementById('vsResidentSelect');
+  const txt = sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex].text : '-';
+  document.getElementById('epaBarResident').textContent = txt;
+  document.getElementById('vsMsResidentName').textContent = txt;
 }
 
 function switchVsTab(tab) {
@@ -1113,10 +1290,20 @@ function switchVsTab(tab) {
   document.getElementById('tabBtnEpa').classList.toggle('active', tab === 'epa');
   document.getElementById('tabBtnMs').classList.toggle('active', tab === 'ms');
   document.getElementById('tabBtnHistory').classList.toggle('active', tab === 'history');
+  setSaveStatus('', '');
+  scrollTopInstant();
 }
 
 function onVsResidentChange() {
+  const sel = document.getElementById('vsResidentSelect');
+  if (MS_DIRTY.vs && !confirm('目前 Milestone 有尚未儲存的變更，切換住院醫師將會捨棄這些變更，確定要切換嗎？')) {
+    sel.value = vsPrevRes;
+    return;
+  }
+  vsPrevRes = sel.value;
   loadVsMilestoneForSelected();
+  updateVsResLabels();
+  setSaveStatus('', '');
 }
 
 function toggleOtherProc() {
@@ -1144,36 +1331,48 @@ function resetEpaForm() {
   renderEpaScales();
 }
 
+const ENTRUST_TEXT = {
+  1: ['僅觀察', 'Lv.1 僅觀察'],
+  2: ['直接督導', 'Lv.2 直接督導（手把手）'],
+  3: ['間接督導', 'Lv.3 間接督導（主治在旁／隨時支援）'],
+  4: ['可獨立執行', 'Lv.4 可獨立執行（事後確認）'],
+  5: ['可指導他人', 'Lv.5 可指導他人']
+};
+const DIM_WORD = { 1: '劣', 2: '差', 3: '可', 4: '良', 5: '優' };
+
 function renderEpaScales() {
   const ovWrap = document.getElementById('epaOverallScale');
   ovWrap.innerHTML = [1, 2, 3, 4, 5].map(v =>
-    `<button type="button" class="scale-btn ${currentEpaOverall === v ? 'selected' : ''}" onclick="setEpaOverall(${v})">Lv.${v}</button>`
+    `<button type="button" class="entrust-card ${currentEpaOverall === v ? 'selected v' + v : ''}" title="${ENTRUST_TEXT[v][1]}" onclick="setEpaOverall(${v})"><b>Lv.${v}</b><span>${ENTRUST_TEXT[v][0]}</span></button>`
   ).join('');
 
   const dimWrap = document.getElementById('epaDimensionsList');
   dimWrap.innerHTML = EPA_DIMENSIONS.map(d => {
     const val = currentEpaDims[d.key] || 3;
     const btns = [1, 2, 3, 4, 5].map(n =>
-      `<button type="button" class="scale-btn ${val === n ? 'selected' : ''}" onclick="setEpaDim('${d.key}', ${n})">${n}</button>`
+      `<button type="button" class="scale-btn ${val === n ? 'selected v' + n : ''}" onclick="setEpaDim('${d.key}', ${n})">${n}<small>${DIM_WORD[n]}</small></button>`
     ).join('');
     return `
       <div class="eval-row">
-        <div class="eval-row-head">
+        <div class="dim-row">
           <div>
             <div class="eval-row-title">${d.title}</div>
             <div class="eval-row-sub">${d.desc}</div>
           </div>
-          <div class="scale-group">${btns}</div>
+          <div class="scale-group fill-m">${btns}</div>
         </div>
       </div>
     `;
   }).join('');
+  const vals = EPA_DIMENSIONS.map(d => currentEpaDims[d.key] || 3);
+  document.getElementById('epaDimAvg').textContent = fmt1(avg(vals));
 }
 
 function setEpaOverall(v) { currentEpaOverall = v; renderEpaScales(); }
 function setEpaDim(k, v) { currentEpaDims[k] = v; renderEpaScales(); }
 
-async function saveEpa(status) {
+function saveEpa(status) { return runSave(() => saveEpaCore(status)); }
+async function saveEpaCore(status) {
   const resId = document.getElementById('vsResidentSelect').value;
   if (!resId) return showToast('請選擇住院醫師');
   const editId = document.getElementById('epaEditId').value;
@@ -1201,7 +1400,8 @@ async function saveEpa(status) {
   const { data, error } = await sb.from('epa_evaluations').upsert(payload).select();
   if (error) {
     setSyncState('offline', '儲存失敗');
-    return showToast('儲存失敗：' + error.message);
+    showToast('儲存失敗：' + error.message);
+    return false;
   }
   const saved = data[0];
   const idx = epaEvals.findIndex(e => e.id === saved.id);
@@ -1209,15 +1409,18 @@ async function saveEpa(status) {
   else epaEvals.unshift(saved);
 
   setSyncState('online', '雲端已同步');
-  showToast(status === 'submitted' ? 'EPA 評核已正式送出' : '已儲存 EPA 草稿');
+  showToast(status === 'submitted' ? `EPA 評核已正式送出（${resLabelById(resId)}）` : `已儲存 EPA 草稿（${resLabelById(resId)}）`);
   resetEpaForm();
   renderVsHistory();
+  return true;
 }
 
 function editEpaRecord(id) {
   const rec = epaEvals.find(e => e.id === id);
   if (!rec) return;
   document.getElementById('vsResidentSelect').value = rec.resident_id;
+  vsPrevRes = rec.resident_id;
+  updateVsResLabels();
   document.getElementById('epaEditId').value = rec.id;
   document.getElementById('epaEditBadge').textContent = '編輯現有紀錄';
   document.getElementById('epaDate').value = rec.eval_date;
@@ -1238,30 +1441,196 @@ function editEpaRecord(id) {
 }
 
 function renderVsHistory() {
-  const myList = epaEvals.filter(e => e.attending_id === currentUser.id);
-  const tbody = document.getElementById('vsEpaHistoryBody');
-  if (myList.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="6" class="muted">尚無 EPA 評核紀錄</td></tr>';
-    return;
+  const fRes = document.getElementById('histRes').value;
+  const fSt = document.getElementById('histStatus').value;
+  const all = epaEvals.filter(e => e.attending_id === currentUser.id);
+  const myList = all.filter(e => (!fRes || e.resident_id === fRes) && (!fSt || e.status === fSt));
+  const sub = document.getElementById('vsHistCount');
+  sub.textContent = `共 ${all.length} 筆（已送出 ${all.filter(e => e.status === 'submitted').length}／草稿 ${all.filter(e => e.status !== 'submitted').length}）${myList.length !== all.length ? `｜篩選後 ${myList.length} 筆` : ''}`;
+  const procLabel = e => e.procedure_id === 'OTHER' ? (e.other_proc || '其他') : (EPA_PROCEDURES.find(p => p.id === e.procedure_id)?.name || e.procedure_id);
+  tblDraw('tblVsHist', [
+    { key: 'd', label: '日期', html: e => esc(e.eval_date), sort: e => e.eval_date || '', csv: e => e.eval_date },
+    { key: 'r', label: '住院醫師', html: e => esc(resLabelById(e.resident_id)), sort: e => resLabelById(e.resident_id) },
+    { key: 'p', label: 'EPA 項目', html: e => esc(procLabel(e)), cls: 'cell-title', sort: e => procLabel(e) },
+    { key: 'l', label: '信賴等級', html: e => lvChip(e.scores?.overall), sort: e => e.scores?.overall ?? null },
+    { key: 's', label: '狀態', html: e => e.status === 'submitted' ? '<span class="badge badge-success">已送出</span>' : '<span class="badge badge-warn">草稿</span>', sort: e => e.status },
+    { key: 'a', label: '操作', html: e => `<button class="btn btn-outline btn-sm" onclick="editEpaRecord('${esc(e.id)}')">編輯</button>`, sort: () => null }
+  ], myList, { defKey: 'd', defDir: 'desc', empty: '尚無符合條件的 EPA 評核紀錄' });
+}
+
+// =========================================================
+// 6b. MILESTONE FORM (shared by attending + resident views)
+// =========================================================
+const MS_UI = { vs: { q: '', mode: 'all', open: {} }, res: { q: '', mode: 'all', open: {} } };
+const MS_ARGS = {};
+const MS_DIRTY = { vs: false, res: false };
+const CORE_TOTAL = ALL_MS_ITEMS.filter(i => !i.is_proc).length;
+const PROC_TOTAL = ALL_MS_ITEMS.filter(i => i.is_proc).length;
+
+function resetMsUi(key) {
+  MS_UI[key] = { q: '', mode: 'all', open: {} };
+  MS_DIRTY[key] = false;
+  buildMsTools(key);
+}
+
+function buildMsTools(key) {
+  const modes = [['all', '全部'], ['unfilled', '未填'], ['filled', '已填'], ['as', '未評']];
+  const legend = [
+    ['v1', 'I', 'Lv.1 初階新手'], ['v2', 'II', 'Lv.2 需密切指導'], ['v3', 'III', 'Lv.3 具核心能力（間接督導）'],
+    ['v4', 'IV', 'Lv.4 完訓獨立執業目標'], ['v5', 'V', 'Lv.5 資深專家典範']
+  ];
+  const colors = { v1: 'var(--lv1)', v2: 'var(--lv2)', v3: 'var(--lv3)', v4: 'var(--lv4)', v5: 'var(--lv5)' };
+  document.getElementById(key + 'MsTools').innerHTML = `
+    <div class="toolbar">
+      <input type="search" class="search" placeholder="搜尋項目（代碼或名稱，如 M25、shunt）" oninput="setMsQ('${key}', this.value)" />
+      <div class="chips" id="${key}MsChips">
+        ${modes.map(([m, t]) => `<button type="button" class="chip ${m === 'all' ? 'active' : ''}" data-mode="${m}" onclick="setMsMode('${key}','${m}')">${t}</button>`).join('')}
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="msExpandAll('${key}', true)">全部展開</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="msExpandAll('${key}', false)">全部收合</button>
+      ${key === 'vs' ? `<button type="button" class="btn btn-outline btn-sm" id="vsSelfRefBtn" onclick="toggleSelfRef()">${showSelfRefInVs ? '隱藏' : '顯示'}住院醫師自評參考</button>` : ''}
+    </div>
+    <div class="legend"><b>評分標準：</b>
+      ${legend.map(([c, r, t]) => `<span><span class="sw" style="background:${colors[c]}"></span>${r}＝${t}</span>`).join('')}
+      <span><span class="sw" style="background:#64748b"></span>未評（AS）＝尚未有機會觀察</span>
+    </div>`;
+}
+
+function rerenderMs(key) { if (MS_ARGS[key]) renderMilestoneForm(...MS_ARGS[key]); }
+function setMsQ(key, v) { MS_UI[key].q = v.trim(); rerenderMs(key); }
+function setMsMode(key, m) {
+  MS_UI[key].mode = m;
+  document.querySelectorAll(`#${key}MsChips .chip`).forEach(c => c.classList.toggle('active', c.dataset.mode === m));
+  rerenderMs(key);
+}
+function msExpandAll(key, open) {
+  MS_UI[key].open = {};
+  MILESTONE_DOMAINS.forEach(d => MS_UI[key].open[d.code] = open);
+  rerenderMs(key);
+}
+function toggleDomain(key, code, el) {
+  const dom = el.parentElement;
+  dom.classList.toggle('open');
+  MS_UI[key].open[code] = dom.classList.contains('open');
+}
+
+function msItemVisible(it, val, ui) {
+  if (ui.mode === 'unfilled' && val !== undefined) return false;
+  if (ui.mode === 'filled' && val === undefined) return false;
+  if (ui.mode === 'as' && val !== '未評') return false;
+  if (ui.q) {
+    const q = ui.q.toLowerCase();
+    if (!(it.id.toLowerCase().includes(q) || it.title.toLowerCase().includes(q) || it.section.toLowerCase().includes(q))) return false;
   }
-  tbody.innerHTML = myList.map(e => {
-    const res = staffUsers.find(u => u.id === e.resident_id);
-    const proc = EPA_PROCEDURES.find(p => p.id === e.procedure_id);
-    const procLabel = e.procedure_id === 'OTHER' ? (e.other_proc || '其他') : (proc ? proc.name : e.procedure_id);
-    const badge = e.status === 'submitted'
-      ? '<span class="badge badge-success">已送出</span>'
-      : '<span class="badge badge-warn">草稿</span>';
+  return true;
+}
+
+function renderMilestoneForm(containerId, scoresObj, fnName, resIdForRef = null, asObj = null, asFnName = null) {
+  const key = containerId.startsWith('vs') ? 'vs' : 'res';
+  MS_ARGS[key] = [containerId, scoresObj, fnName, resIdForRef, asObj, asFnName];
+  const ui = MS_UI[key];
+  const filtering = !!ui.q || ui.mode !== 'all';
+  const selfRec = resIdForRef ? msSelfEvals.find(s => s.resident_id === resIdForRef) : null;
+  const wrap = document.getElementById(containerId);
+  const keepY = window.scrollY;
+
+  const renderDomain = (dom, idx) => {
+    const filledCount = dom.items.filter(it => scoresObj[it.id] !== undefined).length;
+    const visibleItems = dom.items.filter(it => msItemVisible(it, scoresObj[it.id], ui));
+    if (filtering && visibleItems.length === 0) return '';
+    const isOpen = filtering ? true : (ui.open[dom.code] !== undefined ? ui.open[dom.code] : idx === 0);
+    const pct = Math.round(filledCount / dom.items.length * 100);
+    const itemsHtml = visibleItems.map(it => {
+      const val = scoresObj[it.id];
+      const selfV = selfRec?.scores?.[it.id];
+      const selfVal = (showSelfRefInVs && selfV !== undefined)
+        ? `<span class="badge badge-accent">自評：${selfV === '未評' || selfV === 'AS' ? '未評' : 'Lv.' + (ROMAN_LEVELS[selfV] || selfV)}</span>`
+        : '';
+      const opts = [1, 2, 3, 4, 5, '未評'].map(opt => {
+        const isSel = val === opt;
+        const isNa = opt === '未評';
+        const cls = isSel ? (isNa ? 'selected-as' : 'selected v' + opt) : '';
+        const label = isNa ? '未評' : `${ROMAN_LEVELS[opt]}<small>Lv${opt}</small>`;
+        const arg = typeof opt === 'string' ? `'${opt}'` : opt;
+        return `<button type="button" class="scale-btn ${isNa ? 'na' : ''} ${cls}" onclick="${fnName}('${it.id}', ${arg})">${label}</button>`;
+      }).join('');
+      const asInputs = (it.is_proc && asObj && asFnName) ? `
+        <div class="as-box">
+          <span>手術經驗欄：</span>
+          <label>A (Assistant)
+            <input type="number" inputmode="numeric" min="0" value="${asObj[it.id]?.A ?? ''}" onchange="${asFnName}('${it.id}','A',this.value)" />
+          </label>
+          <label>S (Supervised)
+            <input type="number" inputmode="numeric" min="0" value="${asObj[it.id]?.S ?? ''}" onchange="${asFnName}('${it.id}','S',this.value)" />
+          </label>
+        </div>` : '';
+      return `
+        <div class="ms-item ${val === undefined ? 'unfilled' : ''}" id="${key}-${it.id}">
+          <div class="ms-item-title"><span class="badge badge-muted code">${it.id}</span><span>${esc(it.title)}</span> ${selfVal}</div>
+          <div class="scale-group">${opts}</div>
+          ${asInputs}
+        </div>`;
+    }).join('');
     return `
-      <tr>
-        <td>${e.eval_date}</td>
-        <td>${res ? `${res.level || ''} ${res.name}` : e.resident_id}</td>
-        <td>${procLabel}</td>
-        <td><strong>Lv.${e.scores?.overall || '-'}</strong></td>
-        <td>${badge}</td>
-        <td><button class="btn btn-outline btn-sm" onclick="editEpaRecord('${e.id}')">編輯</button></td>
-      </tr>
-    `;
-  }).join('');
+      <div class="ms-domain ${isOpen ? 'open' : ''}" data-code="${dom.code}">
+        <div class="ms-domain-header" onclick="toggleDomain('${key}','${dom.code}',this)">
+          <span><span class="caret">▶</span>${esc(dom.name)}</span>
+          <span style="display:flex;align-items:center;gap:8px">
+            <span class="progress-track sm" style="width:64px"><span class="progress-fill" style="display:block;width:${pct}%"></span></span>
+            <span class="badge ${filledCount === dom.items.length ? 'badge-success' : 'badge-primary'}">${filledCount} / ${dom.items.length}</span>
+          </span>
+        </div>
+        <div class="ms-domain-body">${itemsHtml}</div>
+      </div>`;
+  };
+
+  const groupHtml = (isProc) => {
+    const doms = MILESTONE_DOMAINS.map((d, i) => ({ d, i })).filter(x => x.d.items[0].is_proc === isProc);
+    const items = doms.flatMap(x => x.d.items);
+    const done = items.filter(it => scoresObj[it.id] !== undefined).length;
+    const body = doms.map(x => renderDomain(x.d, x.i)).join('');
+    if (filtering && !body) return '';
+    return `
+      <div class="ms-group-head ${isProc ? 'proc' : ''}">
+        <b>${isProc ? '手術／處置項目' : '核心能力'}　<span class="muted">${items[0].id}–${items[items.length - 1].id}</span></b>
+        <span class="badge ${done === items.length ? 'badge-success' : 'badge-muted'}">已填 ${done} / ${items.length}</span>
+      </div>${body}`;
+  };
+
+  wrap.innerHTML = groupHtml(false) + groupHtml(true) ||
+    '';
+  if (!wrap.innerHTML.trim()) wrap.innerHTML = '<div class="empty-note">沒有符合搜尋／篩選條件的項目</div>';
+  window.scrollTo({ top: keepY, behavior: 'instant' });
+}
+
+function updateMsProgress(key, scoresObj) {
+  const total = ALL_MS_ITEMS.length;
+  const cnt = items => items.filter(it => scoresObj[it.id] !== undefined).length;
+  const core = ALL_MS_ITEMS.filter(i => !i.is_proc);
+  const proc = ALL_MS_ITEMS.filter(i => i.is_proc);
+  const done = cnt(ALL_MS_ITEMS);
+  const as = ALL_MS_ITEMS.filter(it => scoresObj[it.id] === '未評').length;
+  const box = (t, n, d) => `<div class="ms-sum-box"><div class="t"><span>${t}</span><b>${n} / ${d}</b></div><div class="progress-track"><div class="progress-fill" style="width:${d ? Math.round(n / d * 100) : 0}%"></div></div></div>`;
+  document.getElementById(key + 'MsSummary').innerHTML =
+    `<div class="ms-summary">${box('整體填答進度', done, total)}${box('核心能力', cnt(core), core.length)}${box('手術／處置項目', cnt(proc), proc.length)}</div>`;
+  const info = document.querySelector(`#${key}MsBarInfo .msbar-txt`);
+  if (info) info.innerHTML = `已填 <b>${done}</b> / ${total}　未填 <b>${total - done}</b>　（未評 ${as}）${MS_DIRTY[key] ? '　<span style="color:var(--warn);font-weight:800">● 有未儲存變更</span>' : ''}`;
+}
+
+function jumpNextUnfilled(key) {
+  const args = MS_ARGS[key]; if (!args) return;
+  const scores = args[1];
+  const next = ALL_MS_ITEMS.find(it => scores[it.id] === undefined);
+  if (!next) return showToast('全部 86 項皆已填寫完成', 'ok');
+  const ui = MS_UI[key];
+  ui.q = ''; ui.mode = 'all';
+  const q = document.querySelector(`#${key}MsTools input[type=search]`); if (q) q.value = '';
+  document.querySelectorAll(`#${key}MsChips .chip`).forEach(c => c.classList.toggle('active', c.dataset.mode === 'all'));
+  const dom = MILESTONE_DOMAINS.find(d => d.items.some(i => i.id === next.id));
+  ui.open[dom.code] = true;
+  rerenderMs(key);
+  const el = document.getElementById(`${key}-${next.id}`);
+  if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('highlight'); setTimeout(() => el.classList.remove('highlight'), 1500); }
 }
 
 // VS Milestone
@@ -1271,6 +1640,7 @@ function loadVsMilestoneForSelected() {
   document.getElementById('vsMsDate').value = existing?.eval_date || todayStr();
   currentVsMsScores = { ...(existing?.scores || {}) };
   currentVsMsAs = JSON.parse(JSON.stringify(existing?.as_counts || {}));
+  MS_DIRTY.vs = false;
 
   const badge = document.getElementById('vsMsStatusBadge');
   if (!existing || existing.status === 'empty') {
@@ -1284,28 +1654,33 @@ function loadVsMilestoneForSelected() {
     badge.textContent = '已送出';
   }
   renderMilestoneForm('vsMsContainer', currentVsMsScores, 'setVsMsScore', resId, currentVsMsAs, 'setVsMsAs');
-  updateMsProgress('vsMsProgressText', 'vsMsProgressBar', currentVsMsScores);
+  updateMsProgress('vs', currentVsMsScores);
 }
 
 function toggleSelfRef() {
   showSelfRefInVs = !showSelfRefInVs;
-  loadVsMilestoneForSelected();
+  const b = document.getElementById('vsSelfRefBtn');
+  if (b) b.textContent = (showSelfRefInVs ? '隱藏' : '顯示') + '住院醫師自評參考';
+  rerenderMs('vs'); // re-render only: keeps any unsaved scores
 }
 
 function setVsMsAs(itemId, field, val) {
   if (!currentVsMsAs[itemId]) currentVsMsAs[itemId] = {};
   currentVsMsAs[itemId][field] = val;
+  MS_DIRTY.vs = true; updateMsProgress('vs', currentVsMsScores);
 }
 function setVsMsScore(itemId, val) {
   currentVsMsScores[itemId] = val;
+  MS_DIRTY.vs = true;
   const resId = document.getElementById('vsResidentSelect').value;
   renderMilestoneForm('vsMsContainer', currentVsMsScores, 'setVsMsScore', resId, currentVsMsAs, 'setVsMsAs');
-  updateMsProgress('vsMsProgressText', 'vsMsProgressBar', currentVsMsScores);
+  updateMsProgress('vs', currentVsMsScores);
 }
 
-async function saveVsMilestone(status) {
+function saveVsMilestone(status) { return runSave(() => saveVsMilestoneCore(status)); }
+async function saveVsMilestoneCore(status) {
   const resId = document.getElementById('vsResidentSelect').value;
-  if (!resId) return;
+  if (!resId) return false;
   const asCounts = currentVsMsAs;
   const payload = {
     id: `MS_${currentUser.id}_${resId}`,
@@ -1322,7 +1697,8 @@ async function saveVsMilestone(status) {
   const { data, error } = await sb.from('milestone_evaluations').upsert(payload, { onConflict: 'attending_id,resident_id' }).select();
   if (error) {
     setSyncState('offline', '儲存失敗');
-    return showToast('儲存失敗：' + error.message);
+    showToast('儲存失敗：' + error.message);
+    return false;
   }
   const saved = data[0];
   const idx = msEvals.findIndex(m => m.attending_id === saved.attending_id && m.resident_id === saved.resident_id);
@@ -1331,74 +1707,9 @@ async function saveVsMilestone(status) {
 
   setSyncState('online', '雲端已同步');
   loadVsMilestoneForSelected();
-  showToast(status === 'submitted' ? 'Milestone 評核已送出' : '已儲存 Milestone 草稿');
-}
-
-const ROMAN_LEVELS = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V' };
-let currentVsMsAs = {};
-let currentResMsAs = {};
-
-function renderMilestoneForm(containerId, scoresObj, fnName, resIdForRef = null, asObj = null, asFnName = null) {
-  const selfRec = resIdForRef ? msSelfEvals.find(s => s.resident_id === resIdForRef) : null;
-  const wrap = document.getElementById(containerId);
-  const openStates = {};
-  wrap.querySelectorAll('.ms-domain').forEach(el => {
-    openStates[el.dataset.code] = el.classList.contains('open');
-  });
-
-  wrap.innerHTML = MILESTONE_DOMAINS.map((dom, idx) => {
-    const isOpen = openStates[dom.code] !== undefined ? openStates[dom.code] : idx === 0;
-    const filledCount = dom.items.filter(it => scoresObj[it.id] !== undefined).length;
-    const itemsHtml = dom.items.map(it => {
-      const val = scoresObj[it.id];
-      const selfV = selfRec?.scores?.[it.id];
-      const selfVal = (showSelfRefInVs && selfV !== undefined)
-        ? `<span class="badge badge-accent">自評：${selfV === '未評' || selfV === 'AS' ? '未評' : 'Lv.' + (ROMAN_LEVELS[selfV] || selfV)}</span>`
-        : '';
-      const opts = [1, 2, 3, 4, 5, '未評'].map(opt => {
-        const isSel = val === opt;
-        const cls = isSel ? (opt === '未評' ? 'selected-as' : 'selected') : '';
-        const label = opt === '未評' ? '未評' : ROMAN_LEVELS[opt];
-        const arg = typeof opt === 'string' ? `'${opt}'` : opt;
-        return `<button type="button" class="scale-btn ${cls}" onclick="${fnName}('${it.id}', ${arg})">${label}</button>`;
-      }).join('');
-      const asInputs = (it.is_proc && asObj && asFnName) ? `
-        <div class="flex-gap mt-2" style="font-size:12px;color:#475569">
-          <span>手術經驗欄：</span>
-          <label style="margin:0;display:inline-flex;align-items:center;gap:4px">A (Assistant)
-            <input type="number" min="0" style="width:64px;padding:4px 6px" value="${asObj[it.id]?.A ?? ''}" onchange="${asFnName}('${it.id}','A',this.value)" />
-          </label>
-          <label style="margin:0;display:inline-flex;align-items:center;gap:4px">S (Supervised)
-            <input type="number" min="0" style="width:64px;padding:4px 6px" value="${asObj[it.id]?.S ?? ''}" onchange="${asFnName}('${it.id}','S',this.value)" />
-          </label>
-        </div>` : '';
-      return `
-        <div class="eval-row">
-          <div class="eval-row-head">
-            <div class="eval-row-title"><span class="badge badge-muted">${it.id}</span> ${it.title} ${selfVal}</div>
-            <div class="scale-group">${opts}</div>
-          </div>
-          ${asInputs}
-        </div>
-      `;
-    }).join('');
-    return `
-      <div class="ms-domain ${isOpen ? 'open' : ''}" data-code="${dom.code}">
-        <div class="ms-domain-header" onclick="this.parentElement.classList.toggle('open')">
-          <span>${dom.name}</span>
-          <span class="badge badge-primary">${filledCount} / ${dom.items.length}</span>
-        </div>
-        <div class="ms-domain-body">${itemsHtml}</div>
-      </div>
-    `;
-  }).join('');
-}
-
-function updateMsProgress(textId, barId, scoresObj) {
-  const total = ALL_MS_ITEMS.length;
-  const done = ALL_MS_ITEMS.filter(it => scoresObj[it.id] !== undefined).length;
-  document.getElementById(textId).textContent = `${done} / ${total}`;
-  document.getElementById(barId).style.width = `${Math.round((done / total) * 100)}%`;
+  const left = ALL_MS_ITEMS.length - ALL_MS_ITEMS.filter(it => saved.scores?.[it.id] !== undefined).length;
+  showToast((status === 'submitted' ? 'Milestone 評核已送出' : '已儲存 Milestone 草稿') + `（${resLabelById(resId)}${left ? `，尚有 ${left} 項未填` : ''}）`);
+  return true;
 }
 
 // =========================================================
@@ -1407,7 +1718,7 @@ function updateMsProgress(textId, barId, scoresObj) {
 function initResView() {
   document.getElementById('resView').classList.remove('hidden');
   document.getElementById('resWelcome').textContent = `${currentUser.level || ''} ${currentUser.name} 醫師`;
-  document.getElementById('resSubInfo').textContent = `帳號代碼：${currentUser.id} ｜ ${currentUser.eng || ''}`;
+  document.getElementById('resSubInfo').textContent = `帳號代碼：${currentUser.id}${currentUser.eng ? ' ｜ ' + currentUser.eng : ''}`;
 
   const existing = msSelfEvals.find(s => s.resident_id === currentUser.id);
   document.getElementById('resSelfDate').value = existing?.eval_date || '2025-12-30';
@@ -1426,21 +1737,26 @@ function initResView() {
     badge.textContent = `已送出 (${existing.eval_date})`;
   }
 
+  resetMsUi('res');
   renderMilestoneForm('resMsContainer', currentResMsScores, 'setResMsScore', null, currentResMsAs, 'setResMsAs');
-  updateMsProgress('resProgressText', 'resProgressBar', currentResMsScores);
+  updateMsProgress('res', currentResMsScores);
+  setSaveStatus('', '');
 }
 
 function setResMsAs(itemId, field, val) {
   if (!currentResMsAs[itemId]) currentResMsAs[itemId] = {};
   currentResMsAs[itemId][field] = val;
+  MS_DIRTY.res = true; updateMsProgress('res', currentResMsScores);
 }
 function setResMsScore(itemId, val) {
   currentResMsScores[itemId] = val;
+  MS_DIRTY.res = true;
   renderMilestoneForm('resMsContainer', currentResMsScores, 'setResMsScore', null, currentResMsAs, 'setResMsAs');
-  updateMsProgress('resProgressText', 'resProgressBar', currentResMsScores);
+  updateMsProgress('res', currentResMsScores);
 }
 
-async function saveResSelf(status) {
+function saveResSelf(status) { return runSave(() => saveResSelfCore(status)); }
+async function saveResSelfCore(status) {
   const asCounts = currentResMsAs;
   const payload = {
     resident_id: currentUser.id,
@@ -1454,7 +1770,8 @@ async function saveResSelf(status) {
   const { data, error } = await sb.from('milestone_self_evaluations').upsert(payload).select();
   if (error) {
     setSyncState('offline', '儲存失敗');
-    return showToast('儲存失敗：' + error.message);
+    showToast('儲存失敗：' + error.message);
+    return false;
   }
   const saved = data[0];
   const idx = msSelfEvals.findIndex(s => s.resident_id === saved.resident_id);
@@ -1462,49 +1779,260 @@ async function saveResSelf(status) {
   else msSelfEvals.push(saved);
 
   setSyncState('online', '雲端已同步');
+  const keepOpen = MS_UI.res.open;
   initResView();
+  MS_UI.res.open = keepOpen; rerenderMs('res');
   showToast(status === 'submitted' ? 'Milestone 自評已送出' : '已儲存自評草稿');
+  return true;
 }
 
 // =========================================================
-// 8. SECRETARY (SEC01) VIEW
+// 8. SECRETARY VIEW
 // =========================================================
+let secTabCur = 'dash';
+const DASH = { res: '', vs: '', from: '', to: '', status: 'submitted' };
+
+function dateStr(d) { const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; }
+
 function initSecView() {
   document.getElementById('secView').classList.remove('hidden');
-  renderSecMatrix();
-
   const resList = staffUsers.filter(u => u.role === 'res');
-  const sel = document.getElementById('secResSelect');
-  const prev = sel.value;
-  sel.innerHTML = resList.map(r => `<option value="${r.id}">${r.level || ''} ${r.name}</option>`).join('');
-  if (prev && resList.some(r => r.id === prev)) sel.value = prev;
+  const vsList = staffUsers.filter(u => u.role === 'vs');
 
+  const fillSel = (id, html) => {
+    const el = document.getElementById(id); const prev = el.value;
+    el.innerHTML = html; if (prev && [...el.options].some(o => o.value === prev)) el.value = prev;
+  };
+  fillSel('fRes', '<option value="">全部住院醫師</option>' + resList.map(r => `<option value="${esc(r.id)}">${esc(resLabel(r))}</option>`).join(''));
+  fillSel('fVs', '<option value="">全部主治醫師</option>' + vsList.map(v => `<option value="${esc(v.id)}">${esc(v.name)}</option>`).join(''));
+  fillSel('secResSelect', resList.map(r => `<option value="${esc(r.id)}">${esc(resLabel(r))}</option>`).join(''));
+  fillSel('sumMsSec', '<option value="">全部類別</option>' + MILESTONE_DOMAINS.map(d => `<option value="${esc(d.name)}">${esc(d.name)}</option>`).join(''));
+  readDashFilter();
+  updateFilterSummary();
+  if (!initSecView.done) { initSecView.done = true; if (window.innerWidth < 640) toggleFilterBody(true); }
+
+  renderSecMatrix();
   renderSecSummary();
   renderSecStaffList();
+  renderDashboard();
+  renderItemStats();
+  switchSecTab(secTabCur, true);
 }
 
-function switchSecTab(tab) {
-  ['matrix', 'summary', 'staff'].forEach(t => {
-    document.getElementById('secTab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+function switchSecTab(tab, keepScroll) {
+  secTabCur = tab;
+  const names = { dash: 'Dash', matrix: 'Matrix', summary: 'Summary', items: 'Items', staff: 'Staff' };
+  Object.keys(names).forEach(t => {
+    document.getElementById('secTab' + names[t]).classList.toggle('hidden', t !== tab);
+    document.getElementById('secTabBtn' + names[t]).classList.toggle('active', t === tab);
   });
-  document.getElementById('secTabBtnMatrix').classList.toggle('active', tab === 'matrix');
-  document.getElementById('secTabBtnSummary').classList.toggle('active', tab === 'summary');
-  document.getElementById('secTabBtnStaff').classList.toggle('active', tab === 'staff');
+  document.getElementById('secFilterCard').classList.toggle('hidden', !(tab === 'dash' || tab === 'items'));
+  if (!keepScroll) scrollTopInstant();
 }
 
+// ---------- filters ----------
+function readDashFilter() {
+  DASH.res = document.getElementById('fRes').value;
+  DASH.vs = document.getElementById('fVs').value;
+  DASH.from = document.getElementById('fFrom').value;
+  DASH.to = document.getElementById('fTo').value;
+  DASH.status = document.getElementById('fStatus').value;
+}
+function onDashFilter() { readDashFilter(); updateFilterSummary(); renderDashboard(); renderItemStats(); }
+function updateFilterSummary() {
+  const parts = [];
+  if (DASH.res) parts.push(resLabelById(DASH.res));
+  if (DASH.vs) parts.push(userName(DASH.vs));
+  if (DASH.from || DASH.to) parts.push(`${DASH.from || '…'} ~ ${DASH.to || '…'}`);
+  if (DASH.status === 'all') parts.push('含草稿');
+  document.getElementById('filterSummary').textContent = parts.length ? '｜' + parts.join('、') : '｜全部資料（僅已送出）';
+}
+function toggleFilterBody(force) {
+  const body = document.getElementById('filterBody');
+  const collapsed = force === undefined ? !body.classList.contains('collapsed') : force;
+  body.classList.toggle('collapsed', collapsed);
+  document.getElementById('filterToggle').textContent = collapsed ? '展開 ▾' : '收合 ▴';
+}
+function setDashRange(days) {
+  document.getElementById('fTo').value = days ? todayStr() : '';
+  document.getElementById('fFrom').value = days ? dateStr(new Date(Date.now() - days * 86400000)) : '';
+  onDashFilter();
+}
+function resetDashFilter() {
+  ['fRes', 'fVs', 'fFrom', 'fTo'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('fStatus').value = 'submitted';
+  onDashFilter();
+}
+function inRange(d) {
+  if (!DASH.from && !DASH.to) return true;
+  if (!d) return false;
+  return (!DASH.from || d >= DASH.from) && (!DASH.to || d <= DASH.to);
+}
+function epaScope(mode) { // 'submitted' | 'draft' | 'all'
+  return epaEvals.filter(e =>
+    (mode === 'all' || (mode === 'submitted' ? e.status === 'submitted' : e.status !== 'submitted')) &&
+    (!DASH.res || e.resident_id === DASH.res) && (!DASH.vs || e.attending_id === DASH.vs) && inRange(e.eval_date));
+}
+function curEpas() { return epaScope(DASH.status === 'all' ? 'all' : 'submitted'); }
+function msScope(ignoreDate) {
+  return msEvals.filter(m =>
+    (DASH.status === 'all' ? m.status !== 'empty' : m.status === 'submitted') &&
+    (!DASH.res || m.resident_id === DASH.res) && (!DASH.vs || m.attending_id === DASH.vs) && (ignoreDate || inRange(m.eval_date)));
+}
+function scopeResidents() { return staffUsers.filter(u => u.role === 'res' && (!DASH.res || u.id === DASH.res)); }
+function scopeAttendings() { return staffUsers.filter(u => u.role === 'vs' && (!DASH.vs || u.id === DASH.vs)); }
+function numericScores(scoreObj) { return Object.values(scoreObj || {}).filter(v => typeof v === 'number'); }
+function overallVals(list) { return list.map(e => e.scores?.overall).filter(v => typeof v === 'number'); }
+
+// ---------- dashboard ----------
+function statCard(cls, k, v, s) {
+  return `<div class="stat-card ${cls}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s || '&nbsp;'}</div></div>`;
+}
+function barRow(label, valHtml, pct, color) {
+  return `<div class="bar-row"><div class="lbl" title="${esc(label)}">${esc(label)}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.max(0, Math.min(100, pct))}%;background:${color}"></div></div><div class="val">${valHtml}</div></div>`;
+}
+const LV_COLOR = ['', 'var(--lv1)', 'var(--lv2)', 'var(--lv3)', 'var(--lv4)', 'var(--lv5)'];
+const lvColor = v => LV_COLOR[Math.min(5, Math.max(1, Math.round(v || 3)))];
+
+function renderDashboard() {
+  const epas = curEpas();
+  const sub = epaScope('submitted'), dr = epaScope('draft');
+  const vals = overallVals(epas);
+  const resList = scopeResidents(), vsList = scopeAttendings();
+  const since30 = dateStr(new Date(Date.now() - 30 * 86400000));
+  const last30 = epas.filter(e => e.eval_date >= since30).length;
+  const resWith = resList.filter(r => epas.some(e => e.resident_id === r.id));
+  const vsWith = vsList.filter(v => epas.some(e => e.attending_id === v.id));
+  const pairs = resList.length * vsList.length;
+  const msDone = msEvals.filter(m => m.status === 'submitted' && resList.some(r => r.id === m.resident_id) && vsList.some(v => v.id === m.attending_id)).length;
+  const msDraft = msEvals.filter(m => m.status === 'draft' && resList.some(r => r.id === m.resident_id) && vsList.some(v => v.id === m.attending_id)).length;
+  const selfDone = resList.filter(r => msSelfEvals.find(s => s.resident_id === r.id)?.status === 'submitted').length;
+  const selfDraft = resList.filter(r => msSelfEvals.find(s => s.resident_id === r.id)?.status === 'draft').length;
+  const tEval = avg(epas.map(e => e.time_eval).filter(v => typeof v === 'number'));
+  const tFb = avg(epas.map(e => e.time_fb).filter(v => typeof v === 'number'));
+  const sat = avg(epas.map(e => e.sat_teacher).filter(v => typeof v === 'number'));
+  const pct = (a, b) => b ? Math.round(a / b * 100) + '<small>%</small>' : '-';
+
+  document.getElementById('dashCards').innerHTML =
+    statCard('', 'EPA 評核筆數', `${epas.length}<small>筆</small>`, `已送出 ${sub.length}｜草稿 ${dr.length}`) +
+    statCard('accent', '平均信賴等級', vals.length ? fmt1(avg(vals)) : '-', vals.length ? `眾數 Lv.${calcMode(vals)}｜共 ${vals.length} 筆` : '尚無資料') +
+    statCard('', '近 30 天 EPA', `${last30}<small>筆</small>`, resList.length ? `平均每位住院醫師 ${(last30 / resList.length).toFixed(1)} 筆` : '') +
+    statCard('violet', 'EPA 涵蓋住院醫師', `${resWith.length}<small> / ${resList.length} 位</small>`, resList.length - resWith.length ? `尚無 EPA：${resList.length - resWith.length} 位` : '全員皆有評核') +
+    statCard('accent', 'Milestone 主治評核完成率', pct(msDone, pairs), `${msDone} / ${pairs} 組已送出｜草稿 ${msDraft}｜未填 ${Math.max(0, pairs - msDone - msDraft)}`) +
+    statCard('', '住院醫師自評完成率', pct(selfDone, resList.length), `${selfDone} / ${resList.length} 位已送出｜草稿 ${selfDraft}`) +
+    statCard('warn', '參與評核主治醫師', `${vsWith.length}<small> / ${vsList.length} 位</small>`, vsList.length - vsWith.length ? `尚無 EPA：${vsList.length - vsWith.length} 位` : '全員皆有評核') +
+    statCard('violet', '平均評核時間', tEval === null ? '-' : `${Math.round(tEval)}<small>分</small>`, `回饋 ${tFb === null ? '-' : Math.round(tFb)} 分｜教學滿意度 ${sat === null ? '-' : sat.toFixed(1)}/10`);
+
+  // attention box
+  const noEpaRes = resList.filter(r => !resWith.includes(r)).map(r => r.name);
+  const noEpaVs = vsList.filter(v => !vsWith.includes(v)).map(v => v.name);
+  const attn = [];
+  if (noEpaRes.length && !DASH.res) attn.push(`<b>尚無 EPA 的住院醫師：</b>${esc(noEpaRes.join('、'))}`);
+  if (noEpaVs.length && !DASH.vs) attn.push(`<b>尚無 EPA 的主治醫師：</b>${esc(noEpaVs.join('、'))}`);
+  document.getElementById('dashAttn').innerHTML = attn.length ? `<div class="attn">⚠ 待追蹤（依目前篩選）<br>${attn.join('<br>')}</div>` : '';
+
+  // level distribution
+  const dc = distCounts(vals); const tot = vals.length;
+  document.getElementById('dashDistSub').textContent = tot ? `共 ${tot} 筆｜平均 ${fmt1(avg(vals))}` : '';
+  document.getElementById('dashDist').innerHTML = tot
+    ? [1, 2, 3, 4, 5].map(l => barRow(`Lv.${l} ${ENTRUST_TEXT[l][0]}`, `${dc[l - 1]} 筆 (${Math.round(dc[l - 1] / tot * 100)}%)`, dc[l - 1] / Math.max(...dc) * 100, LV_COLOR[l])).join('')
+    : '<div class="empty-note">依目前篩選尚無 EPA 資料</div>';
+
+  document.getElementById('dashTrend').innerHTML = trendSvg(epas);
+
+  // per resident bars
+  const resRows = resList.map(r => { const l = epas.filter(e => e.resident_id === r.id); return { r, n: l.length, a: avg(overallVals(l)) }; }).sort((a, b) => b.n - a.n);
+  const maxR = Math.max(1, ...resRows.map(x => x.n));
+  document.getElementById('dashResBars').innerHTML = resRows.length
+    ? resRows.map(x => barRow(resLabel(x.r), `${x.n} 筆　${x.a === null ? '<span class="lv lv-none">-</span>' : lvChip(Number(fmt1(x.a)))}`, x.n / maxR * 100, x.a === null ? '#cbd5e1' : lvColor(x.a))).join('')
+    : '<div class="empty-note">尚無住院醫師</div>';
+
+  const vsRows = vsList.map(v => ({ v, n: epas.filter(e => e.attending_id === v.id).length })).sort((a, b) => b.n - a.n);
+  const maxV = Math.max(1, ...vsRows.map(x => x.n));
+  document.getElementById('dashVsBars').innerHTML = vsRows.length
+    ? vsRows.map(x => barRow(x.v.name, `${x.n} 筆`, x.n / maxV * 100, 'var(--primary)')).join('')
+    : '<div class="empty-note">尚無主治醫師</div>';
+
+  renderResTable(resList);
+}
+
+function trendSvg(epas) {
+  const byM = {};
+  epas.forEach(e => { const m = (e.eval_date || '').slice(0, 7); if (!m) return; (byM[m] = byM[m] || []).push(e); });
+  const months = Object.keys(byM).sort().slice(-12);
+  if (!months.length) return '<div class="empty-note">依目前篩選尚無 EPA 資料</div>';
+  const W = 600, H = 250, L = 40, R = 14, T = 18, B = 40, pw = W - L - R, ph = H - T - B;
+  const counts = months.map(m => byM[m].length);
+  const maxC = Math.max(...counts);
+  const y = v => T + ph * (1 - (v - 1) / 4);
+  const step = pw / months.length;
+  let s = `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="EPA 月趨勢">`;
+  for (let l = 1; l <= 5; l++) {
+    s += `<line x1="${L}" x2="${W - R}" y1="${y(l)}" y2="${y(l)}" stroke="#e2e8f0"/><text x="${L - 6}" y="${y(l) + 4}" text-anchor="end" font-size="12" fill="#64748b">Lv${l}</text>`;
+  }
+  const pts = [];
+  months.forEach((m, i) => {
+    const cx = L + step * (i + 0.5), bw = Math.min(40, step * 0.55);
+    const bh = counts[i] / maxC * ph * 0.55;
+    s += `<rect x="${cx - bw / 2}" y="${T + ph - bh}" width="${bw}" height="${bh}" rx="4" fill="#0f4c81" opacity="0.22"/>`;
+    s += `<text x="${cx}" y="${T + ph - bh - 4}" text-anchor="middle" font-size="12" font-weight="700" fill="#0f4c81">${counts[i]}</text>`;
+    s += `<text x="${cx}" y="${H - 18}" text-anchor="middle" font-size="12" fill="#475569">${m.slice(2, 4)}/${m.slice(5)}</text>`;
+    const a = avg(overallVals(byM[m]));
+    if (a !== null) pts.push({ cx, cy: y(a), a });
+  });
+  if (pts.length > 1) s += `<polyline points="${pts.map(p => `${p.cx},${p.cy}`).join(' ')}" fill="none" stroke="#0d9488" stroke-width="3" stroke-linejoin="round"/>`;
+  pts.forEach(p => { s += `<circle cx="${p.cx}" cy="${p.cy}" r="5" fill="#fff" stroke="#0d9488" stroke-width="3"/><text x="${p.cx}" y="${p.cy - 10}" text-anchor="middle" font-size="12" font-weight="800" fill="#0f766e">${p.a.toFixed(1)}</text>`; });
+  s += `<text x="${W / 2}" y="${H - 2}" text-anchor="middle" font-size="11" fill="#94a3b8">年／月（YY/MM）</text></svg>`;
+  return s;
+}
+
+function renderResTable(resList) {
+  const vsTotal = scopeAttendings().length;
+  const rows = resList.map(r => {
+    const eAll = epaEvals.filter(e => e.resident_id === r.id && (!DASH.vs || e.attending_id === DASH.vs) && inRange(e.eval_date));
+    const sub = eAll.filter(e => e.status === 'submitted');
+    const dr = eAll.length - sub.length;
+    const vals = overallVals(sub);
+    const dates = sub.map(e => e.eval_date).filter(Boolean).sort();
+    const procs = new Set(sub.map(e => e.procedure_id).filter(p => p && p !== 'OTHER')).size;
+    const ms = msEvals.filter(m => m.resident_id === r.id && m.status === 'submitted' && (!DASH.vs || m.attending_id === DASH.vs));
+    const msAll = ms.flatMap(m => numericScores(m.scores));
+    const self = msSelfEvals.find(s => s.resident_id === r.id);
+    const selfAvg = self ? avg(numericScores(self.scores)) : null;
+    return { r, n: sub.length, dr, avg: avg(vals), last: dates.length ? dates[dates.length - 1] : '', procs, msDone: ms.length, vsTotal, msAvg: avg(msAll), self, selfAvg };
+  });
+  tblDraw('tblRes', [
+    { key: 'name', label: '住院醫師', cls: 'nw', html: x => `<b>${esc(resLabel(x.r))}</b>`, sort: x => resLabel(x.r) },
+    { key: 'n', label: 'EPA 已送出', num: true, html: x => `<b>${x.n}</b>`, sort: x => x.n, csv: x => x.n },
+    { key: 'dr', label: 'EPA 草稿', num: true, html: x => x.dr ? `<span class="badge badge-warn">${x.dr}</span>` : '0', sort: x => x.dr, csv: x => x.dr },
+    { key: 'avg', label: '平均等級', num: true, html: x => x.avg === null ? lvChip('-') : lvChip(Number(fmt1(x.avg))), sort: x => x.avg, csv: x => fmt1(x.avg) },
+    { key: 'procs', label: '涵蓋 EPA 項目', num: true, html: x => `${x.procs} / ${EPA_PROCEDURES.length - 1}`, sort: x => x.procs, csv: x => `${x.procs}/${EPA_PROCEDURES.length - 1}` },
+    { key: 'last', label: '最近評核', cls: 'nw', html: x => esc(x.last || '-'), sort: x => x.last, csv: x => x.last },
+    { key: 'ms', label: 'Milestone 主治完成', html: x => `<div style="min-width:110px"><b>${x.msDone} / ${x.vsTotal}</b><div class="progress-track sm" style="margin-top:4px"><div class="progress-fill" style="width:${x.vsTotal ? Math.round(x.msDone / x.vsTotal * 100) : 0}%"></div></div></div>`, sort: x => x.vsTotal ? x.msDone / x.vsTotal : 0, csv: x => `${x.msDone}/${x.vsTotal}` },
+    { key: 'msAvg', label: 'Milestone 主治平均', num: true, html: x => x.msAvg === null ? lvChip('-') : lvChip(Number(fmt1(x.msAvg)), ''), sort: x => x.msAvg, csv: x => fmt1(x.msAvg) },
+    { key: 'self', label: '自評', html: x => x.self?.status === 'submitted' ? `<span class="badge badge-accent">已送出 ${esc(x.self.eval_date || '')}</span>` : (x.self?.status === 'draft' ? '<span class="badge badge-warn">草稿</span>' : '<span class="badge badge-muted">未填</span>'), sort: x => x.self?.status || '', csv: x => x.self?.status || '未填' },
+    { key: 'selfAvg', label: '自評平均', num: true, html: x => x.selfAvg === null ? lvChip('-') : lvChip(Number(fmt1(x.selfAvg)), ''), sort: x => x.selfAvg, csv: x => fmt1(x.selfAvg) }
+  ], rows, { defKey: 'n', defDir: 'desc', rowAttr: x => `class="clickable" onclick="gotoResident('${esc(x.r.id)}')"`, empty: '尚無住院醫師' });
+}
+
+function gotoResident(id) {
+  document.getElementById('secResSelect').value = id;
+  renderSecSummary();
+  switchSecTab('summary');
+}
+
+// ---------- matrix ----------
 function renderSecMatrix() {
   const vsList = staffUsers.filter(u => u.role === 'vs');
   const resList = staffUsers.filter(u => u.role === 'res');
   const tbl = document.getElementById('secMatrixTable');
 
   let html = '<thead><tr><th>主治醫師</th>';
-  resList.forEach(r => {
-    html += `<th>${r.level || ''} ${r.name}</th>`;
-  });
+  resList.forEach(r => { html += `<th>${esc(resLabel(r))}</th>`; });
   html += '</tr></thead><tbody>';
 
   vsList.forEach(vs => {
-    html += `<tr><td><strong>${vs.name}</strong> <span class="muted">(${vs.id})</span></td>`;
+    html += `<tr><td><strong>${esc(vs.name)}</strong></td>`;
     resList.forEach(r => {
       const epaSub = epaEvals.filter(e => e.attending_id === vs.id && e.resident_id === r.id && e.status === 'submitted').length;
       const epaDraft = epaEvals.filter(e => e.attending_id === vs.id && e.resident_id === r.id && e.status === 'draft').length;
@@ -1514,20 +2042,26 @@ function renderSecMatrix() {
         ? `<span class="badge badge-success">EPA ${epaSub}</span>`
         : (epaDraft > 0 ? `<span class="badge badge-warn">EPA 草稿</span>` : `<span class="badge badge-muted">EPA 0</span>`);
       const msTag = ms?.status === 'submitted'
-        ? `<span class="badge badge-primary">MS 完成</span>`
+        ? `<span class="badge badge-success">MS 完成</span>`
         : (ms?.status === 'draft' ? `<span class="badge badge-warn">MS 草稿</span>` : `<span class="badge badge-muted">MS 未填</span>`);
 
-      html += `<td><div class="flex-gap">${epaTag} ${msTag}</div></td>`;
+      html += `<td><div class="mcell">${epaTag}${msTag}</div></td>`;
     });
     html += '</tr>';
   });
 
-  // Self evaluation row
-  html += '<tr style="background:#f0fdfa"><td><strong>住院醫師自評</strong></td>';
+  // totals + self evaluation rows
+  html += '<tr style="background:#f8fafc"><td><strong>合計（已送出）</strong></td>';
+  resList.forEach(r => {
+    const e = epaEvals.filter(x => x.resident_id === r.id && x.status === 'submitted').length;
+    const m = msEvals.filter(x => x.resident_id === r.id && x.status === 'submitted').length;
+    html += `<td><b>EPA ${e}</b><br><span class="muted">MS ${m} / ${vsList.length}</span></td>`;
+  });
+  html += '</tr><tr style="background:#f0fdfa"><td><strong>住院醫師自評</strong></td>';
   resList.forEach(r => {
     const self = msSelfEvals.find(s => s.resident_id === r.id);
     const tag = self?.status === 'submitted'
-      ? `<span class="badge badge-accent">已送出 (${self.eval_date})</span>`
+      ? `<span class="badge badge-accent">已送出<br>${esc(self.eval_date || '')}</span>`
       : (self?.status === 'draft' ? `<span class="badge badge-warn">草稿</span>` : `<span class="badge badge-muted">未填</span>`);
     html += `<td>${tag}</td>`;
   });
@@ -1547,6 +2081,10 @@ function calcMode(nums) {
   return modes.join(' / ');
 }
 
+// ---------- per-resident summary ----------
+function selfText(selfV) {
+  return selfV === undefined ? '-' : (typeof selfV === 'number' ? selfV : selfV);
+}
 function renderSecSummary() {
   const resId = document.getElementById('secResSelect').value;
   if (!resId) return;
@@ -1554,70 +2092,74 @@ function renderSecSummary() {
   const resEpas = epaEvals.filter(e => e.resident_id === resId && e.status === 'submitted');
   const resMsList = msEvals.filter(m => m.resident_id === resId && m.status === 'submitted');
   const selfRec = msSelfEvals.find(s => s.resident_id === resId);
+  const vsTotal = staffUsers.filter(u => u.role === 'vs').length;
 
   document.getElementById('secResStats').textContent = `已送出 EPA：${resEpas.length} 筆 ｜ 已送出 Milestone：${resMsList.length} 位主治醫師`;
+  const allVals = overallVals(resEpas);
+  const msAvgAll = avg(resMsList.flatMap(m => numericScores(m.scores)));
+  const selfAvgAll = selfRec ? avg(numericScores(selfRec.scores)) : null;
+  document.getElementById('sumCards').innerHTML =
+    statCard('', 'EPA 已送出', `${resEpas.length}<small>筆</small>`, `涵蓋 ${new Set(resEpas.map(e => e.procedure_id).filter(p => p && p !== 'OTHER')).size} / ${EPA_PROCEDURES.length - 1} 個項目`) +
+    statCard('accent', 'EPA 平均信賴等級', allVals.length ? fmt1(avg(allVals)) : '-', allVals.length ? `眾數 Lv.${calcMode(allVals)}` : '尚無資料') +
+    statCard('', 'Milestone 主治完成', `${resMsList.length}<small> / ${vsTotal} 位</small>`, `主治平均 ${fmt1(msAvgAll)}`) +
+    statCard('violet', 'Milestone 自評', selfRec?.status === 'submitted' ? '已送出' : (selfRec?.status === 'draft' ? '草稿' : '未填'), `自評平均 ${fmt1(selfAvgAll)}${selfRec?.eval_date ? '｜' + esc(selfRec.eval_date) : ''}`);
 
-  // EPA Mode Table & Radar
-  const epaBody = document.getElementById('secEpaModeBody');
-  const radarLabels = [];
-  const radarValues = [];
-  epaBody.innerHTML = EPA_PROCEDURES.filter(p => p.id !== 'OTHER').map(p => {
-    const matches = resEpas.filter(e => e.procedure_id === p.id);
-    const vals = matches.map(m => m.scores?.overall).filter(v => typeof v === 'number');
-    const avg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2) : '-';
-    const mode = calcMode(vals);
-    radarLabels.push(p.id);
-    radarValues.push(vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0);
-    return `<tr><td>${p.name}</td><td>${vals.length}</td><td><strong>${mode === '-' ? '-' : 'Lv.' + mode}</strong></td><td>${avg}</td></tr>`;
-  }).join('');
-
+  // EPA per procedure + radar
+  const radarLabels = [], radarValues = [];
+  const epaRows = EPA_PROCEDURES.filter(p => p.id !== 'OTHER').map(p => {
+    const vals = overallVals(resEpas.filter(e => e.procedure_id === p.id));
+    radarLabels.push(p.id); radarValues.push(vals.length ? avg(vals) : 0);
+    return { p, vals, mode: calcMode(vals), avg: avg(vals) };
+  });
   drawRadarSvg('secEpaRadar', radarLabels, radarValues, 5);
+  tblDraw('tblSumEpa', [
+    { key: 'p', label: 'EPA 項目', cls: 'cell-title', html: x => esc(x.p.name), sort: x => x.p.id, csv: x => x.p.name },
+    { key: 'n', label: '評核次數', num: true, html: x => x.vals.length, sort: x => x.vals.length },
+    { key: 'm', label: '眾數 (Mode)', html: x => lvChipMode(x.mode), sort: x => x.vals.length ? Number(String(x.mode).split('/')[0]) : null, csv: x => x.mode === '-' ? '-' : 'Lv.' + x.mode },
+    { key: 'a', label: '平均', num: true, html: x => x.avg === null ? lvChip('-') : lvChip(Number(fmt1(x.avg)), ''), sort: x => x.avg, csv: x => fmt1(x.avg) },
+    { key: 'd', label: '分布 (Lv1→5)', html: x => miniDist(x.vals), sort: () => null, csv: x => distCounts(x.vals).join('/') }
+  ], epaRows, { defKey: 'p', defDir: 'asc' });
 
-  // EPA Details Table
-  const detBody = document.getElementById('secEpaDetailBody');
-  detBody.innerHTML = resEpas.length === 0
-    ? '<tr><td colspan="6" class="muted">尚無已送出之 EPA 紀錄</td></tr>'
-    : resEpas.map(e => {
-        const vs = staffUsers.find(u => u.id === e.attending_id);
-        const proc = EPA_PROCEDURES.find(p => p.id === e.procedure_id);
-        const pName = e.procedure_id === 'OTHER' ? (e.other_proc || '其他') : (proc ? proc.id : e.procedure_id);
-        return `
-          <tr>
-            <td>${e.eval_date}</td>
-            <td>${vs ? vs.name : e.attending_id}</td>
-            <td>${pName}</td>
-            <td><strong>Lv.${e.scores?.overall || '-'}</strong></td>
-            <td>${e.feedback_good || '-'}</td>
-            <td>${e.feedback_improve || '-'}</td>
-          </tr>
-        `;
-      }).join('');
+  // EPA details
+  const detRows = resEpas.slice();
+  tblDraw('tblSumDet', [
+    { key: 'd', label: '日期', cls: 'nw', html: e => esc(e.eval_date), sort: e => e.eval_date || '', csv: e => e.eval_date },
+    { key: 'v', label: '主治醫師', html: e => esc(userName(e.attending_id)), sort: e => userName(e.attending_id) },
+    { key: 'p', label: '項目', html: e => esc(e.procedure_id === 'OTHER' ? (e.other_proc || '其他') : e.procedure_id), sort: e => e.procedure_id },
+    { key: 'l', label: '信賴等級', html: e => lvChip(e.scores?.overall), sort: e => e.scores?.overall ?? null, csv: e => e.scores?.overall ?? '' },
+    { key: 'g', label: '優良回饋', cls: 'cell-text', html: e => esc(e.feedback_good || '-'), sort: e => e.feedback_good || '' },
+    { key: 'i', label: '改進建議', cls: 'cell-text', html: e => esc(e.feedback_improve || '-'), sort: e => e.feedback_improve || '' }
+  ], detRows, { defKey: 'd', defDir: 'desc', empty: '尚無已送出之 EPA 紀錄' });
 
-  // Milestone Mode Table (with 類別 + 項目 columns)
-  const msBody = document.getElementById('secMsModeBody');
-  msBody.innerHTML = ALL_MS_ITEMS.map(it => {
+  // Domain comparison bars
+  document.getElementById('sumDomainCmp').innerHTML = MILESTONE_DOMAINS.map(d => {
+    const a = avg(resMsList.flatMap(m => d.items.map(it => m.scores?.[it.id]).filter(v => typeof v === 'number')));
+    const s = selfRec ? avg(d.items.map(it => selfRec.scores?.[it.id]).filter(v => typeof v === 'number')) : null;
+    const tr = (v, color) => `<div class="tr"><i style="width:${v === null ? 0 : v / 5 * 100}%;background:${color}"></i><em>${v === null ? '-' : v.toFixed(2)}</em></div>`;
+    return `<div class="cmp-bar"><div class="nm">${esc(d.name)}</div><div class="tracks">${tr(a, 'var(--primary)')}${tr(s, 'var(--accent)')}</div></div>`;
+  }).join('') + '<div class="legend"><span><span class="sw" style="background:var(--primary)"></span>主治平均（已送出）</span><span><span class="sw" style="background:var(--accent)"></span>住院醫師自評</span><span>刻度 0–5</span></div>';
+
+  // Milestone table with filter
+  const q = document.getElementById('sumMsQ').value.trim().toLowerCase();
+  const secF = document.getElementById('sumMsSec').value;
+  const msRows = ALL_MS_ITEMS.filter(it => (!secF || it.section === secF) && (!q || it.id.toLowerCase().includes(q) || it.title.toLowerCase().includes(q))).map(it => {
     const vals = resMsList.map(m => m.scores?.[it.id]).filter(v => typeof v === 'number');
-    const mode = calcMode(vals);
-    const avg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2) : '-';
-    const selfV = selfRec?.scores?.[it.id];
-    const selfTxt = selfV === undefined ? '-' : (typeof selfV === 'number' ? `Lv.${ROMAN_LEVELS[selfV] || selfV} (${selfV})` : selfV);
-    return `
-      <tr>
-        <td><span class="badge badge-muted">${it.section}</span></td>
-        <td><strong>${it.id}</strong> ${it.title}</td>
-        <td>${vals.length}</td>
-        <td><strong>${mode === '-' ? '-' : 'Lv.' + mode}</strong></td>
-        <td>${avg}</td>
-        <td><span class="badge badge-accent">${selfTxt}</span></td>
-      </tr>
-    `;
-  }).join('');
+    return { it, vals, mode: calcMode(vals), avg: avg(vals), self: selfRec?.scores?.[it.id] };
+  });
+  tblDraw('tblSumMs', [
+    { key: 'sec', label: '類別', html: x => `<span class="badge badge-muted">${esc(x.it.section)}</span>`, sort: x => x.it.section, csv: x => x.it.section },
+    { key: 'id', label: '項目（86項）', cls: 'cell-title', html: x => `<b>${x.it.id}</b> ${esc(x.it.title)}`, sort: x => x.it.id, csv: x => `${x.it.id} ${x.it.title}` },
+    { key: 'n', label: '已評主治數', num: true, html: x => x.vals.length, sort: x => x.vals.length },
+    { key: 'm', label: '主治眾數 (Mode)', html: x => lvChipMode(x.mode), sort: x => x.vals.length ? Number(String(x.mode).split('/')[0]) : null, csv: x => x.mode === '-' ? '-' : 'Lv.' + x.mode },
+    { key: 'a', label: '主治平均', num: true, html: x => x.avg === null ? lvChip('-') : lvChip(Number(fmt1(x.avg)), ''), sort: x => x.avg, csv: x => fmt1(x.avg) },
+    { key: 's', label: '住院醫師自評 (114.12.30)', html: x => typeof x.self === 'number' ? lvChip(x.self) : (x.self === undefined ? lvChip('-') : `<span class="lv lv-none">${esc(x.self)}</span>`), sort: x => typeof x.self === 'number' ? x.self : null, csv: x => selfText(x.self) }
+  ], msRows, { defKey: 'id', defDir: 'asc', empty: '沒有符合條件的項目' });
 }
 
 function drawRadarSvg(containerId, labels, values, maxVal) {
-  const size = 280, cx = 140, cy = 140, r = 95, n = labels.length;
+  const size = 300, cx = 150, cy = 150, r = 100, n = labels.length;
   const angleStep = (Math.PI * 2) / n;
-  let svg = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`;
+  let svg = `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="EPA 雷達圖">`;
 
   // Grid rings
   for (let lv = 1; lv <= maxVal; lv++) {
@@ -1628,6 +2170,7 @@ function drawRadarSvg(containerId, labels, values, maxVal) {
       pts.push(`${cx + rr * Math.cos(ang)},${cy + rr * Math.sin(ang)}`);
     }
     svg += `<polygon points="${pts.join(' ')}" fill="none" stroke="#cbd5e1" stroke-width="1"/>`;
+    svg += `<text x="${cx + 3}" y="${cy - rr + 10}" font-size="8" fill="#94a3b8">${lv}</text>`;
   }
   // Axes & labels
   for (let i = 0; i < n; i++) {
@@ -1637,7 +2180,7 @@ function drawRadarSvg(containerId, labels, values, maxVal) {
     const lx = cx + (r + 22) * Math.cos(ang);
     const ly = cy + (r + 22) * Math.sin(ang) + 4;
     svg += `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="#e2e8f0" stroke-width="1"/>`;
-    svg += `<text x="${lx}" y="${ly}" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">${labels[i]}</text>`;
+    svg += `<text x="${lx}" y="${ly}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">${labels[i].replace('EPA', '')}</text>`;
   }
   // Data polygon
   let dPts = [];
@@ -1647,8 +2190,50 @@ function drawRadarSvg(containerId, labels, values, maxVal) {
     dPts.push(`${cx + rr * Math.cos(ang)},${cy + rr * Math.sin(ang)}`);
   }
   svg += `<polygon points="${dPts.join(' ')}" fill="rgba(13, 148, 136, 0.28)" stroke="#0d9488" stroke-width="2.5"/>`;
-  svg += '</svg>';
+  svg += '</svg><div class="muted" style="text-align:center;width:100%">軸標籤＝EPA 項目編號（無資料之項目以 0 繪出）</div>';
+  document.getElementById(containerId).style.flexDirection = 'column';
   document.getElementById(containerId).innerHTML = svg;
+}
+
+// ---------- item statistics (all residents) ----------
+function renderItemStats() {
+  const epas = curEpas();
+  const epaRows = EPA_PROCEDURES.map(p => {
+    const l = epas.filter(e => e.procedure_id === p.id);
+    const vals = overallVals(l);
+    const dates = l.map(e => e.eval_date).filter(Boolean).sort();
+    return { p, n: vals.length, vals, mode: calcMode(vals), avg: avg(vals), last: dates.length ? dates[dates.length - 1] : '', residents: new Set(l.map(e => e.resident_id)).size };
+  });
+  tblDraw('tblItemEpa', [
+    { key: 'p', label: 'EPA 項目', cls: 'cell-title', html: x => esc(x.p.name), sort: x => x.p.id, csv: x => x.p.name },
+    { key: 'n', label: '評核次數', num: true, html: x => `<b>${x.n}</b>`, sort: x => x.n },
+    { key: 'r', label: '住院醫師數', num: true, html: x => x.residents, sort: x => x.residents },
+    { key: 'm', label: '眾數 (Mode)', html: x => lvChipMode(x.mode), sort: x => x.n ? Number(String(x.mode).split('/')[0]) : null, csv: x => x.mode === '-' ? '-' : 'Lv.' + x.mode },
+    { key: 'a', label: '平均', num: true, html: x => x.avg === null ? lvChip('-') : lvChip(Number(fmt1(x.avg)), ''), sort: x => x.avg, csv: x => fmt1(x.avg) },
+    { key: 'd', label: '分布 (Lv1→5)', html: x => miniDist(x.vals), sort: () => null, csv: x => distCounts(x.vals).join('/') },
+    { key: 'l', label: '最近評核', cls: 'nw', html: x => esc(x.last || '-'), sort: x => x.last, csv: x => x.last }
+  ], epaRows, { defKey: 'n', defDir: 'desc' });
+
+  const q = document.getElementById('itemMsQ').value.trim().toLowerCase();
+  const type = document.getElementById('itemMsType').value;
+  const msList = msScope();
+  const selfList = msSelfEvals.filter(s => (!DASH.res || s.resident_id === DASH.res) && (DASH.status === 'all' || s.status === 'submitted'));
+  const rows = ALL_MS_ITEMS.filter(it => (!type || (type === 'proc') === !!it.is_proc) && (!q || it.id.toLowerCase().includes(q) || it.title.toLowerCase().includes(q) || it.section.toLowerCase().includes(q))).map(it => {
+    const vals = msList.map(m => m.scores?.[it.id]).filter(v => typeof v === 'number');
+    const sv = selfList.map(s => s.scores?.[it.id]).filter(v => typeof v === 'number');
+    const a = avg(vals), sa = avg(sv);
+    return { it, vals, mode: calcMode(vals), avg: a, selfAvg: sa, gap: a !== null && sa !== null ? a - sa : null };
+  });
+  tblDraw('tblItemMs', [
+    { key: 'id', label: '代碼', html: x => `<b>${x.it.id}</b>`, sort: x => x.it.id },
+    { key: 'sec', label: '類別', html: x => `<span class="badge badge-muted">${esc(x.it.section)}</span>`, sort: x => x.it.section, csv: x => x.it.section },
+    { key: 't', label: '項目', cls: 'cell-title', html: x => esc(x.it.title), sort: x => x.it.title },
+    { key: 'n', label: '評核份數', num: true, html: x => x.vals.length, sort: x => x.vals.length },
+    { key: 'm', label: '主治眾數', html: x => lvChipMode(x.mode), sort: x => x.vals.length ? Number(String(x.mode).split('/')[0]) : null, csv: x => x.mode === '-' ? '-' : 'Lv.' + x.mode },
+    { key: 'a', label: '主治平均', num: true, html: x => x.avg === null ? lvChip('-') : lvChip(Number(fmt1(x.avg)), ''), sort: x => x.avg, csv: x => fmt1(x.avg) },
+    { key: 's', label: '自評平均', num: true, html: x => x.selfAvg === null ? lvChip('-') : lvChip(Number(fmt1(x.selfAvg)), ''), sort: x => x.selfAvg, csv: x => fmt1(x.selfAvg) },
+    { key: 'g', label: '差距', num: true, html: x => x.gap === null ? '-' : `<span class="${x.gap >= 0 ? 'gap-up' : 'gap-down'}">${x.gap >= 0 ? '+' : ''}${x.gap.toFixed(2)}</span>`, sort: x => x.gap, csv: x => x.gap === null ? '' : x.gap.toFixed(2) }
+  ], rows, { defKey: 'id', defDir: 'asc', empty: '沒有符合條件的項目' });
 }
 
 // Staff Management
@@ -1732,14 +2317,14 @@ function renderSecStaffList() {
   document.getElementById('secStaffListBody').innerHTML = list.map(u => `
     <tr>
       <td>${u.sort_order ?? '-'}</td>
-      <td><code>${u.id}</code></td>
+      <td><code>${esc(u.id)}</code></td>
       <td>${u.role === 'vs' ? '<span class="badge badge-primary">主治醫師</span>' : '<span class="badge badge-accent">住院醫師</span>'}</td>
-      <td><strong>${u.name}</strong></td>
-      <td>${u.level || '-'}</td>
+      <td><strong>${esc(u.name)}</strong></td>
+      <td>${esc(u.level || '-')}</td>
       <td>
         <div class="flex-gap">
-          <button class="btn btn-outline btn-sm" onclick="resetUserPin('${u.id}', '${u.name}')">重設密碼</button>
-          <button class="btn btn-danger btn-sm" onclick="deleteStaffUser('${u.id}', '${u.name}')">刪除</button>
+          <button class="btn btn-outline btn-sm" data-id="${esc(u.id)}" data-name="${esc(u.name)}" onclick="resetUserPin(this.dataset.id, this.dataset.name)">重設密碼</button>
+          <button class="btn btn-danger btn-sm" data-id="${esc(u.id)}" data-name="${esc(u.name)}" onclick="deleteStaffUser(this.dataset.id, this.dataset.name)">刪除</button>
         </div>
       </td>
     </tr>
@@ -1755,8 +2340,10 @@ function downloadFile(filename, content, mimeType) {
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(url);
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function csvEscape(v) {
@@ -1790,9 +2377,9 @@ function exportMilestoneModeCsv() {
     ALL_MS_ITEMS.forEach(it => {
       const vals = msList.map(m => m.scores?.[it.id]).filter(v => typeof v === 'number');
       const mode = calcMode(vals);
-      const avg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2) : '-';
+      const avgV = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2) : '-';
       const selfV = self?.scores?.[it.id] ?? '-';
-      rows.push([r.name, r.level || '', it.section, it.id, it.title, vals.length, mode, avg, selfV].map(csvEscape).join(','));
+      rows.push([r.name, r.level || '', it.section, it.id, it.title, vals.length, mode, avgV, selfV].map(csvEscape).join(','));
     });
   });
   const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
@@ -1814,8 +2401,10 @@ function exportFullJson() {
 // BOOTSTRAP
 // =========================================================
 (async function init() {
+  syncHeaderHeight();
   await loadAllData();
   populateLoginUsers();
+  syncHeaderHeight();
 })();
 </script>
 </body>
