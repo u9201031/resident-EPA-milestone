@@ -166,14 +166,24 @@
 
     /* ---------- Login ---------- */
     .login-wrap { max-width: 480px; margin: 28px auto; }
-    .role-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    .login-prompt { font-size: 14.5px; font-weight: 700; color: #334155; margin: 0 0 10px; }
+    .role-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 4px; }
     .role-pill {
-      min-height: 52px; display: flex; align-items: center; justify-content: center;
-      padding: 8px; border-radius: 12px; border: 2px solid var(--border);
-      background: #f8fafc; text-align: center; font-weight: 800; font-size: 14.5px;
-      cursor: pointer; color: var(--muted);
+      min-height: 68px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 10px 6px; border-radius: 14px; border: 2px solid var(--border);
+      background: #f8fafc; text-align: center; font-weight: 800; font-size: 16px;
+      cursor: pointer; color: var(--muted); transition: border-color 0.15s, background 0.15s, color 0.15s, box-shadow 0.15s;
+      font-family: inherit; user-select: none; appearance: none; -webkit-appearance: none; margin: 0;
     }
-    .role-pill.active { border-color: var(--primary); background: var(--primary-bg); color: var(--primary); }
+    .role-pill small { font-size: 11.5px; font-weight: 600; opacity: 0.8; margin-top: 2px; }
+    .role-pill.active { border-color: var(--primary); background: var(--primary-bg); color: var(--primary); box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.16); }
+    .login-fields {
+      display: grid; grid-template-rows: 0fr; opacity: 0;
+      transition: grid-template-rows 0.28s ease, opacity 0.22s ease, margin 0.28s ease;
+      margin-top: 0;
+    }
+    .login-fields > .login-fields-inner { overflow: hidden; min-height: 0; }
+    .login-fields.show { grid-template-rows: 1fr; opacity: 1; margin-top: 16px; }
 
     /* ---------- Badges ---------- */
     .badge {
@@ -390,6 +400,7 @@
       .bar-row { grid-template-columns: 96px minmax(0,1fr) auto; }
       .ms-item .scale-btn { font-size: 14px; }
       .actionbar .btns .btn { flex: 1 1 auto; padding: 9px 10px; font-size: 14px; }
+      .role-pill { min-height: 60px; font-size: 15px; }
     }
     @media print { .topbar, .tabs, .actionbar, .btn { display: none !important; } }
   </style>
@@ -426,21 +437,26 @@
         <span>系統登入</span>
         <span class="badge badge-primary">Supabase 雲端同步</span>
       </div>
-      <div class="role-pills">
-        <div class="role-pill active" data-role="vs" onclick="selectLoginRole('vs')">主治醫師</div>
-        <div class="role-pill" data-role="res" onclick="selectLoginRole('res')">住院醫師</div>
-        <div class="role-pill" data-role="sec" onclick="selectLoginRole('sec')">秘書後台</div>
+      <p class="login-prompt" id="loginPrompt">請先選擇登入身分</p>
+      <div class="role-pills" role="tablist" aria-label="登入身分">
+        <button type="button" class="role-pill" data-role="vs" onclick="selectLoginRole('vs')">主治醫師</button>
+        <button type="button" class="role-pill" data-role="res" onclick="selectLoginRole('res')">住院醫師</button>
+        <button type="button" class="role-pill" data-role="sec" onclick="selectLoginRole('sec')">秘書後台</button>
       </div>
-      <div class="mb-2">
-        <label for="loginUserSelect">選擇姓名／帳號</label>
-        <select id="loginUserSelect"></select>
-      </div>
-      <div class="mb-2">
-        <label for="loginPinInput">登入密碼（PIN）</label>
-        <input type="password" id="loginPinInput" autocomplete="current-password" placeholder="請輸入密碼（醫師預設 1234 / 秘書 8888）" onkeydown="if(event.key==='Enter') handleLogin()" />
-      </div>
-      <div class="mt-3">
-        <button class="btn btn-primary" style="width:100%;min-height:50px;font-size:16px" onclick="handleLogin()">登入系統</button>
+      <div class="login-fields" id="loginFields">
+        <div class="login-fields-inner">
+          <div class="mb-2" id="loginUserWrap">
+            <label for="loginUserSelect">選擇姓名／帳號</label>
+            <select id="loginUserSelect"></select>
+          </div>
+          <div class="mb-2">
+            <label for="loginPinInput">登入密碼（PIN）</label>
+            <input type="password" id="loginPinInput" autocomplete="current-password" placeholder="請輸入密碼（醫師預設 1234 / 秘書 8888）" onkeydown="if(event.key==='Enter') handleLogin()" />
+          </div>
+          <div class="mt-3">
+            <button class="btn btn-primary" style="width:100%;min-height:50px;font-size:16px" onclick="handleLogin()">登入系統</button>
+          </div>
+        </div>
       </div>
       <div id="loginRetry" class="mt-3 hidden">
         <button class="btn btn-outline" style="width:100%" onclick="refreshAllData()">↻ 名單載入失敗？按此重新同步</button>
@@ -945,7 +961,7 @@ let epaEvals = [];
 let msEvals = [];
 let msSelfEvals = [];
 let currentUser = null;
-let selectedLoginRole = 'vs';
+let selectedLoginRole = null;
 let currentEpaOverall = 3;
 let currentEpaDims = {};
 let currentVsMsScores = {};
@@ -1148,31 +1164,57 @@ async function refreshAllData() {
 // =========================================================
 // 5. AUTH & PASSWORD CHANGE
 // =========================================================
+function resetLoginFields() {
+  const pin = document.getElementById('loginPinInput');
+  if (pin) pin.value = '';
+}
+
 function selectLoginRole(role) {
+  const switched = selectedLoginRole !== role;
   selectedLoginRole = role;
   document.querySelectorAll('.role-pill').forEach(p => {
     p.classList.toggle('active', p.dataset.role === role);
   });
+  const prompt = document.getElementById('loginPrompt');
+  if (prompt) prompt.textContent = '已選擇身分，請接著填寫登入資料';
+  if (switched) resetLoginFields();
   populateLoginUsers();
+  document.getElementById('loginFields').classList.add('show');
+  const wrap = document.getElementById('loginUserWrap');
+  const focusEl = (wrap && !wrap.classList.contains('hidden'))
+    ? document.getElementById('loginUserSelect')
+    : document.getElementById('loginPinInput');
+  if (focusEl) setTimeout(() => focusEl.focus(), 80);
 }
 
 function populateLoginUsers() {
   const sel = document.getElementById('loginUserSelect');
-  const list = staffUsers.filter(u => u.role === selectedLoginRole);
   document.getElementById('loginRetry').classList.toggle('hidden', staffUsers.length > 0);
+  if (!selectedLoginRole) {
+    document.getElementById('loginFields').classList.remove('show');
+    return;
+  }
+  const list = staffUsers.filter(u => u.role === selectedLoginRole);
+  const wrap = document.getElementById('loginUserWrap');
+  // Secretary with 0–1 accounts: no name dropdown; auto-select the only account if present.
+  const hideName = selectedLoginRole === 'sec' && list.length <= 1;
+  wrap.classList.toggle('hidden', hideName);
   if (list.length === 0) {
     sel.innerHTML = '<option value="">（尚無此身分人員，請先檢查資料庫）</option>';
+    if (hideName) wrap.classList.remove('hidden');
     return;
   }
   sel.innerHTML = list.map(u => {
     // Attendings: show the doctor's name only (no VSxx / English). value stays the real id.
     if (u.role === 'vs') return `<option value="${esc(u.id)}">${esc(u.name)}</option>`;
+    if (u.role === 'sec') return `<option value="${esc(u.id)}">${esc(u.name)}</option>`;
     const extra = u.level ? ` (${u.level})` : '';
     return `<option value="${esc(u.id)}">${esc(u.name)}${esc(extra)} [${esc(u.id)}]</option>`;
   }).join('');
 }
 
 async function handleLogin() {
+  if (!selectedLoginRole) return showToast('請先選擇登入身分');
   const userId = document.getElementById('loginUserSelect').value;
   const pin = document.getElementById('loginPinInput').value.trim();
   if (!userId) return showToast('請選擇帳號');
@@ -1201,6 +1243,11 @@ function logout() {
   ['btnRefreshAll', 'btnOpenPwd', 'btnLogout'].forEach(id => document.getElementById(id).classList.add('hidden'));
   document.getElementById('userChip').classList.remove('show');
   document.getElementById('loginView').classList.remove('hidden');
+  selectedLoginRole = null;
+  document.querySelectorAll('.role-pill').forEach(p => p.classList.remove('active'));
+  const prompt = document.getElementById('loginPrompt');
+  if (prompt) prompt.textContent = '請先選擇登入身分';
+  resetLoginFields();
   populateLoginUsers();
   syncHeaderHeight();
 }
