@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="神外評核系統" />
+  <meta name="theme-color" content="#0f4c81" />
+  <title>嘉義長庚神經外科｜住院醫師 EPA &amp; Milestone 評核系統</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f4c81'/%3E%3Cpath d='M20 22h24M32 14v36M22 38c0-6 20-6 20 0' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-light: #1e6bb8;
+      --primary-bg: #eef5fc;
+      --accent: #0d9488;
+      --accent-bg: #e6f7f5;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 76, 129, 0.07);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+    /* Header */
+    .topbar {
+      background: linear-gradient(135deg, #0b3a63 0%, #0f4c81 60%, #0d7a72 100%);
+      color: #fff;
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .brand p {
+      margin: 0;
+      font-size: 12px;
+      opacity: 0.85;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.15);
+      font-size: 12px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+    }
+    .dot.offline { background: #f87171; }
+    .dot.syncing { background: #facc15; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+    /* Container & Cards */
+    .container {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0 0 14px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-light); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover:not(:disabled) { background: #0f766e; }
+    .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover:not(:disabled) { background: #f8fafc; border-color: #cbd5e1; }
+    .btn-ghost { background: rgba(255,255,255,0.16); color: #fff; border-color: rgba(255,255,255,0.25); }
+    .btn-ghost:hover { background: rgba(255,255,255,0.26); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover:not(:disabled) { background: #b91c1c; }
+    .btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 6px; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+    input[type="text"], input[type="password"], input[type="date"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.12);
+    }
+    textarea { min-height: 82px; resize: vertical; }
+
+    .grid { display: grid; gap: 14px; }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .tab-btn {
+      padding: 10px 18px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 8px rgba(15, 76, 129, 0.22);
+    }
+
+    /* Login Box */
+    .login-wrap {
+      max-width: 460px;
+      margin: 36px auto;
+    }
+    .role-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .role-pill {
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      text-align: center;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .role-pill.active {
+      border-color: var(--primary);
+      background: var(--primary-bg);
+      color: var(--primary);
+    }
+
+    /* Badges & Status */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-success { background: var(--success-bg); color: var(--success); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); }
+    .badge-muted { background: #e2e8f0; color: #475569; }
+    .badge-primary { background: var(--primary-bg); color: var(--primary); }
+    .badge-accent { background: var(--accent-bg); color: var(--accent); }
+
+    /* Rating Buttons */
+    .scale-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .scale-btn {
+      min-width: 42px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      color: #334155;
+      transition: all 0.12s;
+    }
+    .scale-btn:hover { border-color: var(--primary); background: var(--primary-bg); }
+    .scale-btn.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .scale-btn.selected-as {
+      background: var(--muted);
+      color: #fff;
+      border-color: var(--muted);
+    }
+
+    /* EPA Item Row */
+    .eval-row {
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      background: #fafcff;
+    }
+    .eval-row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .eval-row-title { font-weight: 700; font-size: 14px; }
+    .eval-row-sub { font-size: 12.5px; color: var(--muted); }
+
+    /* Milestone Accordion */
+    .ms-domain {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .ms-domain-header {
+      padding: 12px 16px;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14.5px;
+      color: var(--primary);
+      border-bottom: 1px solid transparent;
+    }
+    .ms-domain.open .ms-domain-header { border-bottom-color: var(--border); }
+    .ms-domain-body { display: none; padding: 12px 14px; }
+    .ms-domain.open .ms-domain-body { display: block; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #334155;
+      white-space: nowrap;
+    }
+    tr:hover td { background: #fafcff; }
+
+    /* Progress Bar */
+    .progress-track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.25s;
+    }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 440px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.22);
+    }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s;
+      z-index: 200;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 14px; }
+    .mb-2 { margin-bottom: 8px; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .flex-gap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Radar SVG container */
+    .radar-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-badge">NS</div>
+      <div>
+        <h1>嘉義長庚神經外科｜EPA &amp; Milestone 評核系統</h1>
+        <p>Chiayi Chang Gung Neurosurgery Residency Evaluation</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="sync-pill" id="syncStatus">
+        <span class="dot" id="syncDot"></span>
+        <span id="syncText">連線中...</span>
+      </div>
+      <button class="btn btn-ghost btn-sm hidden" id="btnRefreshAll" onclick="refreshAllData()">↻ 重新同步</button>
+      <button class="btn btn-ghost btn-sm hidden" id="btnOpenPwd" onclick="openPwdModal()">修改密碼</button>
+      <button class="btn btn-ghost btn-sm hidden" id="btnLogout" onclick="logout()">登出</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- LOGIN VIEW -->
+  <section id="loginView" class="login-wrap">
+    <div class="card">
+      <div class="card-title">
+        <span>系統登入</span>
+        <span class="badge badge-primary">Supabase 雲端同步</span>
+      </div>
+      <div class="role-pills">
+        <div class="role-pill active" data-role="vs" onclick="selectLoginRole('vs')">主治醫師</div>
+        <div class="role-pill" data-role="res" onclick="selectLoginRole('res')">住院醫師</div>
+        <div class="role-pill" data-role="sec" onclick="selectLoginRole('sec')">秘書後台</div>
+      </div>
+      <div class="mb-2">
+        <label for="loginUserSelect">選擇姓名／帳號</label>
+        <select id="loginUserSelect"></select>
+      </div>
+      <div class="mb-2">
+        <label for="loginPinInput">登入密碼（PIN）</label>
+        <input type="password" id="loginPinInput" placeholder="請輸入密碼（醫師預設 1234 / 秘書 8888）" onkeydown="if(event.key==='Enter') handleLogin()" />
+      </div>
+      <div class="mt-3">
+        <button class="btn btn-primary" style="width:100%" onclick="handleLogin()">登入系統</button>
+      </div>
+      <p class="muted mt-3" style="margin-bottom:0">
+        提醒：系統僅記錄教學評核分數與回饋，請勿於評語欄位輸入病人姓名或病歷號等醫療個資。
+      </p>
+    </div>
+  </section>
+
+  <!-- ATTENDING VIEW -->
+  <section id="vsView" class="hidden">
+    <div class="card flex-between">
+      <div>
+        <strong id="vsWelcome" style="font-size:16px"></strong>
+        <div class="muted" id="vsSubInfo"></div>
+      </div>
+      <div class="flex-gap">
+        <label style="margin:0;white-space:nowrap">受評住院醫師：</label>
+        <select id="vsResidentSelect" style="width:auto;min-width:190px" onchange="onVsResidentChange()"></select>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabBtnEpa" onclick="switchVsTab('epa')">EPA 可信賴專業活動評核</button>
+      <button class="tab-btn" id="tabBtnMs" onclick="switchVsTab('ms')">Milestone 里程碑評核</button>
+      <button class="tab-btn" id="tabBtnHistory" onclick="switchVsTab('history')">我的評核紀錄</button>
+    </div>
+
+    <!-- VS TAB 1: EPA -->
+    <div id="vsTabEpa" class="card">
+      <div class="card-title">
+        <span>EPA 臨床實作評核表</span>
+        <span class="badge badge-accent" id="epaEditBadge">新增評核</span>
+      </div>
+      <input type="hidden" id="epaEditId" value="" />
+      <div class="grid grid-3">
+        <div>
+          <label for="epaDate">評核日期</label>
+          <input type="date" id="epaDate" />
+        </div>
+        <div>
+          <label for="epaHospital">訓練院區</label>
+          <input type="text" id="epaHospital" value="嘉義長庚紀念醫院" />
+        </div>
+        <div>
+          <label for="epaProc">EPA 項目／手術處置</label>
+          <select id="epaProc" onchange="toggleOtherProc()"></select>
+        </div>
+      </div>
+      <div id="epaOtherProcWrap" class="mt-2 hidden">
+        <label for="epaOtherProc">其他項目說明</label>
+        <input type="text" id="epaOtherProc" placeholder="請輸入具體手術或臨床處置名稱" />
+      </div>
+
+      <div class="mt-3">
+        <label>整體信賴等級（Entrustment Level 1–5）</label>
+        <div class="eval-row">
+          <div class="eval-row-sub mb-2">
+            Lv.1 僅觀察｜Lv.2 直接督導（手把手）｜Lv.3 間接督導（主治在旁／隨時支援）｜Lv.4 可獨立執行（事後確認）｜Lv.5 可指導他人
+          </div>
+          <div class="scale-group" id="epaOverallScale"></div>
+        </div>
+      </div>
+
+      <div class="mt-3">
+        <label>分項核心表現評分（1 = 需大幅加強 ～ 5 = 表現卓越）</label>
+        <div id="epaDimensionsList"></div>
+      </div>
+
+      <div class="grid grid-2 mt-3">
+        <div>
+          <label for="epaGood">表現優良之處（正向回饋）</label>
+          <textarea id="epaGood" placeholder="請具體描述住院醫師本次表現良好之處（勿含病人個資）"></textarea>
+        </div>
+        <div>
+          <label for="epaImprove">建議改進之處（建設性回饋）</label>
+          <textarea id="epaImprove" placeholder="請具體描述可再精進之步驟或臨床判斷"></textarea>
+        </div>
+      </div>
+
+      <div class="grid grid-4 mt-3">
+        <div>
+          <label for="epaSatTrainee">評核者對學員滿意度 (1-10)</label>
+          <input type="number" id="epaSatTrainee" min="1" max="10" value="8" />
+        </div>
+        <div>
+          <label for="epaSatTeacher">教學互動滿意度 (1-10)</label>
+          <input type="number" id="epaSatTeacher" min="1" max="10" value="8" />
+        </div>
+        <div>
+          <label for="epaTimeEval">觀察評核時間 (分鐘)</label>
+          <input type="number" id="epaTimeEval" min="0" value="15" />
+        </div>
+        <div>
+          <label for="epaTimeFb">雙向回饋時間 (分鐘)</label>
+          <input type="number" id="epaTimeFb" min="0" value="5" />
+        </div>
+      </div>
+
+      <div class="flex-gap mt-3" style="justify-content:flex-end">
+        <button class="btn btn-outline" onclick="resetEpaForm()">清空重填</button>
+        <button class="btn btn-outline" onclick="saveEpa('draft')">儲存草稿</button>
+        <button class="btn btn-primary" onclick="saveEpa('submitted')">正式送出 EPA</button>
+      </div>
+    </div>
+
+    <!-- VS TAB 2: MILESTONE -->
+    <div id="vsTabMs" class="card hidden">
+      <div class="card-title">
+        <span>神經外科 Milestone 里程碑評核</span>
+        <div class="flex-gap">
+          <span class="badge badge-muted" id="vsMsStatusBadge">尚未填寫</span>
+          <button class="btn btn-outline btn-sm" onclick="toggleSelfRef()">顯示/隱藏住院醫師自評參考</button>
+        </div>
+      </div>
+      <div class="grid grid-2 mb-2">
+        <div>
+          <label for="vsMsDate">評核日期</label>
+          <input type="date" id="vsMsDate" />
+        </div>
+        <div>
+          <label>填答進度（<span id="vsMsProgressText">0 / 0</span>）</label>
+          <div class="progress-track mt-2"><div class="progress-fill" id="vsMsProgressBar" style="width:0%"></div></div>
+        </div>
+      </div>
+      <p class="muted">
+        評分標準：<strong>Lv.1</strong> 初階新手 ｜ <strong>Lv.2</strong> 需密切指導 ｜ <strong>Lv.3</strong> 具核心能力（間接督導） ｜ <strong>Lv.4</strong> 完訓獨立執業目標 ｜ <strong>Lv.5</strong> 資深專家典範 ｜ <strong>AS</strong> 尚未有機會觀察
+      </p>
+      <div id="vsMsContainer"></div>
+      <div class="flex-gap mt-3" style="justify-content:flex-end">
+        <button class="btn btn-outline" onclick="saveVsMilestone('draft')">儲存草稿</button>
+        <button class="btn btn-primary" onclick="saveVsMilestone('submitted')">正式送出 Milestone</button>
+      </div>
+    </div>
+
+    <!-- VS TAB 3: HISTORY -->
+    <div id="vsTabHistory" class="card hidden">
+      <div class="card-title">
+        <span>我已填寫的 EPA 評核紀錄</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>日期</th>
+              <th>住院醫師</th>
+              <th>EPA 項目</th>
+              <th>信賴等級</th>
+              <th>狀態</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="vsEpaHistoryBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESIDENT VIEW -->
+  <section id="resView" class="hidden">
+    <div class="card flex-between">
+      <div>
+        <strong id="resWelcome" style="font-size:16px"></strong>
+        <div class="muted" id="resSubInfo"></div>
+      </div>
+      <div class="flex-gap">
+        <span class="badge badge-accent" id="resSelfBadge">自評狀態</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>我的 Milestone 里程碑自評（含 114.12.30 基準資料）</span>
+        <span class="muted" id="resProgressText">0 / 0</span>
+      </div>
+      <div class="grid grid-2 mb-2">
+        <div>
+          <label for="resSelfDate">自評日期</label>
+          <input type="date" id="resSelfDate" />
+        </div>
+        <div>
+          <label>完成進度</label>
+          <div class="progress-track mt-2"><div class="progress-fill" id="resProgressBar" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div id="resMsContainer"></div>
+      <div class="flex-gap mt-3" style="justify-content:flex-end">
+        <button class="btn btn-outline" onclick="saveResSelf('draft')">儲存自評草稿</button>
+        <button class="btn btn-primary" onclick="saveResSelf('submitted')">送出自評結果</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECRETARY VIEW -->
+  <section id="secView" class="hidden">
+    <div class="card flex-between">
+      <div>
+        <strong style="font-size:16px">科秘書管理後台（SEC01）</strong>
+        <div class="muted">嘉義長庚神經外科｜全科評核進度監控、眾數彙總與人員管理</div>
+      </div>
+      <div class="flex-gap">
+        <button class="btn btn-accent btn-sm" onclick="exportEpaCsv()">⬇ 匯出 EPA 明細 CSV</button>
+        <button class="btn btn-primary btn-sm" onclick="exportMilestoneModeCsv()">⬇ 匯出 Milestone 眾數 CSV</button>
+        <button class="btn btn-outline btn-sm" onclick="exportFullJson()">⬇ 備份完整 JSON</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="secTabBtnMatrix" onclick="switchSecTab('matrix')">10×5 評核進度矩陣</button>
+      <button class="tab-btn" id="secTabBtnSummary" onclick="switchSecTab('summary')">EPA &amp; Milestone 眾數彙總</button>
+      <button class="tab-btn" id="secTabBtnStaff" onclick="switchSecTab('staff')">主治／住院醫師名單管理</button>
+    </div>
+
+    <!-- SEC TAB 1: MATRIX -->
+    <div id="secTabMatrix" class="card">
+      <div class="card-title">
+        <span>主治醫師 × 住院醫師 評核完成度矩陣</span>
+        <span class="muted">格式：EPA 筆數 ／ Milestone 狀態</span>
+      </div>
+      <div class="table-wrap">
+        <table id="secMatrixTable"></table>
+      </div>
+    </div>
+
+    <!-- SEC TAB 2: SUMMARY -->
+    <div id="secTabSummary" class="hidden">
+      <div class="card flex-between">
+        <div class="flex-gap">
+          <label style="margin:0">檢視住院醫師：</label>
+          <select id="secResSelect" style="width:auto;min-width:200px" onchange="renderSecSummary()"></select>
+        </div>
+        <div class="muted" id="secResStats"></div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-title"><span>EPA 核心能力雷達圖（平均信賴等級）</span></div>
+          <div class="radar-wrap" id="secEpaRadar"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>EPA 各項目眾數與統計</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>EPA 項目</th><th>評核次數</th><th>眾數 (Mode)</th><th>平均</th></tr>
+              </thead>
+              <tbody id="secEpaModeBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>EPA 教學評語與明細彙整</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>日期</th><th>主治醫師</th><th>項目</th><th>信賴等級</th><th>優良回饋</th><th>改進建議</th></tr>
+            </thead>
+            <tbody id="secEpaDetailBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Milestone 眾數彙總 vs. 住院醫師自評</span>
+          <span class="muted">僅採計已送出（submitted）之主治醫師評核</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>項目代碼與內容</th><th>已評主治數</th><th>主治眾數 (Mode)</th><th>主治平均</th><th>住院醫師自評</th></tr>
+            </thead>
+            <tbody id="secMsModeBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEC TAB 3: STAFF MANAGEMENT -->
+    <div id="secTabStaff" class="hidden">
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-title"><span>新增主治醫師／住院醫師</span></div>
+          <div class="grid grid-2">
+            <div>
+              <label for="newStaffRole">身分別</label>
+              <select id="newStaffRole" onchange="toggleNewStaffFields()">
+                <option value="vs">主治醫師 (VS)</option>
+                <option value="res">住院醫師 (R)</option>
+              </select>
+            </div>
+            <div>
+              <label for="newStaffId">帳號代碼（如 VS11 / R06）</label>
+              <input type="text" id="newStaffId" placeholder="自動建議或自訂" />
+            </div>
+            <div>
+              <label for="newStaffName">中文姓名</label>
+              <input type="text" id="newStaffName" placeholder="例如：王小明" />
+            </div>
+            <div id="newStaffLevelWrap" class="hidden">
+              <label for="newStaffLevel">職級（如 R1 ~ R6）</label>
+              <input type="text" id="newStaffLevel" placeholder="例如：R2" />
+            </div>
+            <div>
+              <label for="newStaffEng">英文姓名（選填）</label>
+              <input type="text" id="newStaffEng" placeholder="例如：Wang, Hsiao-Ming" />
+            </div>
+            <div>
+              <label for="newStaffPin">初始密碼</label>
+              <input type="text" id="newStaffPin" value="1234" />
+            </div>
+          </div>
+          <div class="mt-3">
+            <button class="btn btn-primary" onclick="addStaffUser()">＋ 新增人員至雲端名單</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>名單管理說明</span></div>
+          <ul class="muted" style="padding-left:18px;margin:0">
+            <li>新增人員會即時寫入 Supabase <code>staff_users</code> 資料表，全院區手機／電腦立即同步生效。</li>
+            <li>刪除人員時，該醫師關聯之評核草稿與紀錄將依資料庫規則一併清除，建議刪除前先匯出 JSON 備份。</li>
+            <li>若醫師忘記密碼，秘書可直接點擊右側「重設密碼」將密碼恢復為 <code>1234</code>。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>現有主治醫師與住院醫師名單</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>順序</th><th>代碼</th><th>身分</th><th>姓名</th><th>職級</th><th>操作</th></tr>
+            </thead>
+            <tbody id="secStaffListBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- PASSWORD CHANGE MODAL -->
+<div class="modal-backdrop" id="pwdModal">
+  <div class="modal-box">
+    <div class="card-title" style="margin-bottom:10px">
+      <span>修改個人登入密碼</span>
+      <button class="btn btn-outline btn-sm" onclick="closePwdModal()">✕</button>
+    </div>
+    <div class="mb-2">
+      <label for="oldPinInput">目前密碼</label>
+      <input type="password" id="oldPinInput" />
+    </div>
+    <div class="mb-2">
+      <label for="newPinInput">新密碼（至少 4 碼）</label>
+      <input type="password" id="newPinInput" />
+    </div>
+    <div class="mb-2">
+      <label for="confirmPinInput">再次確認新密碼</label>
+      <input type="password" id="confirmPinInput" />
+    </div>
+    <div class="flex-gap mt-3" style="justify-content:flex-end">
+      <button class="btn btn-outline" onclick="closePwdModal()">取消</button>
+      <button class="btn btn-primary" onclick="submitPasswordChange()">儲存新密碼</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// =========================================================
+// 1. SUPABASE CONFIGURATION
+// =========================================================
+const SUPABASE_URL = 'https://apykqylfpdkcftejgfav.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_cIRJYOyJ_ltbkszF-gsEuA_qXH4ZqAJ';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// =========================================================
+// 2. CLINICAL CURRICULUM DEFINITIONS (EPA & MILESTONE)
+// =========================================================
+const EPA_PROCEDURES = [
+  { id: 'EPA01', name: 'EPA 1：顱內壓監測器置放／腦室外引流術 (ICP / EVD)' },
+  { id: 'EPA02', name: 'EPA 2：急診開顱血塊清除術 (EDH / SDH / ICH)' },
+  { id: 'EPA03', name: 'EPA 3：慢性硬腦膜下出血鑽孔引流術 (CSDH Burr Hole)' },
+  { id: 'EPA04', name: 'EPA 4：腦室腹腔引流手術 (VP Shunt)' },
+  { id: 'EPA05', name: 'EPA 5：顯微開顱腦腫瘤切除術 (Craniotomy for Tumor)' },
+  { id: 'EPA06', name: 'EPA 6：腰椎椎板切除／椎間盤減壓手術' },
+  { id: 'EPA07', name: 'EPA 7：脊椎內固定與骨融合手術 (Spinal Fusion)' },
+  { id: 'EPA08', name: 'EPA 8：腦血管顯微／血管內介入手術 (Vascular / EVT)' },
+  { id: 'EPA09', name: 'EPA 9：神經外科加護病房急重症處置與交班' },
+  { id: 'OTHER', name: '其他手術或臨床處置（自行填寫）' }
+];
+
+const EPA_DIMENSIONS = [
+  { key: 'preop', title: '1. 術前評估與影像判讀', desc: '病史詢問、神經學檢查、CT/MRI 判讀及手術適應症掌握' },
+  { key: 'prep', title: '2. 擺位、無菌鋪單與手術計畫', desc: '頭架固定、導航設定、切口規劃與解剖定位準確度' },
+  { key: 'tech', title: '3. 顯微與外科器械操作技巧', desc: '開顱鑽孔安全、組織剝離、止血控制與神經結構保護' },
+  { key: 'crisis', title: '4. 術中應變與團隊溝通', desc: '面對出血／腦腫脹之冷靜處置及與麻醉、護理團隊配合' },
+  { key: 'postop', title: '5. 術後照護與併發症預防', desc: '術後醫囑、引流管照護及家屬病情說明' }
+];
+
+const MILESTONE_DOMAINS = [
+  {
+    code: 'PC',
+    name: 'PC 病人照護 (Patient Care)',
+    items: [
+      { id: 'PC1', title: 'PC1：腦腫瘤病人術前評估、手術操作與術後照護' },
+      { id: 'PC2', title: 'PC2：腦血管疾病／血管內治療之評估與處置' },
+      { id: 'PC3', title: 'PC3：脊椎退化、腫瘤與外傷手術照護' },
+      { id: 'PC4', title: 'PC4：頭部外傷與顱內壓升高急症處置' },
+      { id: 'PC5', title: 'PC5：功能性神經外科、癲癇與疼痛處置' },
+      { id: 'PC6', title: 'PC6：小兒神經外科與水腦症處置' },
+      { id: 'PC7', title: 'PC7：神經外科重症加護照護 (NSICU)' },
+      { id: 'PC8', title: 'PC8：門診追蹤與常規侵襲性檢查操作' }
+    ]
+  },
+  {
+    code: 'MK',
+    name: 'MK 醫學知識 (Medical Knowledge)',
+    items: [
+      { id: 'MK1', title: 'MK1：神經解剖學與神經生理學臨床應用' },
+      { id: 'MK2', title: 'MK2：神經放射影像 (CT/MRI/Angiography) 判讀能力' },
+      { id: 'MK3', title: 'MK3：神經腫瘤與神經病理學核心知識' },
+      { id: 'MK4', title: 'MK4：腦血管與神經重症實證醫學知識' },
+      { id: 'MK5', title: 'MK5：脊椎生物力學與神經電生理監測 (IONM) 知識' }
+    ]
+  },
+  {
+    code: 'SBP',
+    name: 'SBP 制度下之臨床工作 (Systems-Based Practice)',
+    items: [
+      { id: 'SBP1', title: 'SBP1：病人安全與醫療品質異常事件通報／改善' },
+      { id: 'SBP2', title: 'SBP2：跨團隊照護協作與轉診／交班安全' },
+      { id: 'SBP3', title: 'SBP3：醫療資源運用、健保規範與成本效益意識' }
+    ]
+  },
+  {
+    code: 'PBLI',
+    name: 'PBLI 從工作中學習與成長 (Practice-Based Learning)',
+    items: [
+      { id: 'PBLI1', title: 'PBLI1：實證醫學文獻評讀 (Journal Reading) 與臨床應用' },
+      { id: 'PBLI2', title: 'PBLI2：反思 M&M 併發症並主動制定自我精進計畫' },
+      { id: 'PBLI3', title: 'PBLI3：臨床研究設計、論文撰寫與指導學弟妹' }
+    ]
+  },
+  {
+    code: 'PROF',
+    name: 'PROF 專業素養 (Professionalism)',
+    items: [
+      { id: 'PROF1', title: 'PROF1：醫學倫理、知情同意與同理心' },
+      { id: 'PROF2', title: 'PROF2：臨床責任感、準時出席會議與值班紀律' },
+      { id: 'PROF3', title: 'PROF3：自身身心健康管理與抗壓調節' }
+    ]
+  },
+  {
+    code: 'ICS',
+    name: 'ICS 人際與溝通技巧 (Interpersonal & Communication)',
+    items: [
+      { id: 'ICS1', title: 'ICS1：與病人及家屬進行困難病情／手術風險溝通' },
+      { id: 'ICS2', title: 'ICS2：與護理、麻醉及跨科部醫療團隊有效溝通' },
+      { id: 'ICS3', title: 'ICS3：病歷記載完整性與手術紀錄撰寫品質' }
+    ]
+  }
+];
+
+const ALL_MS_ITEMS = MILESTONE_DOMAINS.flatMap(d => d.items);
+
+// Default 114.12.30 (2025-12-30) Baseline Self-Evaluation Seeds by Resident Level
+const DEFAULT_SELF_114_12_30 = {
+  R01: 4, // R6 董文儒
+  R02: 4, // R6 陳思吟
+  R03: 3, // R5 錢均郡
+  R04: 3, // R4 王祥安
+  R05: 2  // R3 曾至誠
+};
+
+// =========================================================
+// 3. STATE
+// =========================================================
+let staffUsers = [];
+let epaEvals = [];
+let msEvals = [];
+let msSelfEvals = [];
+let currentUser = null;
+let selectedLoginRole = 'vs';
+let currentEpaOverall = 3;
+let currentEpaDims = {};
+let currentVsMsScores = {};
+let currentResMsScores = {};
+let showSelfRefInVs = false;
+
+// =========================================================
+// 4. INITIALIZATION & DATA SYNC
+// =========================================================
+function setSyncState(state, text) {
+  const dot = document.getElementById('syncDot');
+  const label = document.getElementById('syncText');
+  dot.className = 'dot' + (state === 'offline' ? ' offline' : state === 'syncing' ? ' syncing' : '');
+  label.textContent = text;
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function todayStr() {
+  const d = new Date();
+  return d.toISOString().slice(0, 10);
+}
+
+async function loadAllData() {
+  setSyncState('syncing', '同步中...');
+  try {
+    const [uRes, eRes, mRes, sRes] = await Promise.all([
+      sb.from('staff_users').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true }),
+      sb.from('epa_evaluations').select('*').order('eval_date', { ascending: false }),
+      sb.from('milestone_evaluations').select('*'),
+      sb.from('milestone_self_evaluations').select('*')
+    ]);
+    if (uRes.error) throw uRes.error;
+    staffUsers = uRes.data || [];
+    epaEvals = eRes.data || [];
+    msEvals = mRes.data || [];
+    msSelfEvals = sRes.data || [];
+
+    await ensure114SelfSeeds();
+    setSyncState('online', '雲端已同步');
+  } catch (err) {
+    console.error(err);
+    setSyncState('offline', '連線異常');
+    showToast('Supabase 連線失敗：' + (err.message || '請檢查網路或資料表設定'));
+  }
+}
+
+async function ensure114SelfSeeds() {
+  const residents = staffUsers.filter(u => u.role === 'res');
+  const existingIds = new Set(msSelfEvals.map(s => s.resident_id));
+  const toInsert = [];
+  for (const r of residents) {
+    if (!existingIds.has(r.id) && DEFAULT_SELF_114_12_30[r.id]) {
+      const baseVal = DEFAULT_SELF_114_12_30[r.id];
+      const scores = {};
+      ALL_MS_ITEMS.forEach(item => { scores[item.id] = baseVal; });
+      toInsert.push({
+        resident_id: r.id,
+        eval_date: '2025-12-30',
+        scores,
+        as_counts: {},
+        status: 'submitted'
+      });
+    }
+  }
+  if (toInsert.length > 0) {
+    const { data, error } = await sb.from('milestone_self_evaluations').upsert(toInsert).select();
+    if (!error && data) {
+      msSelfEvals = [...msSelfEvals, ...data];
+    }
+  }
+}
+
+async function refreshAllData() {
+  await loadAllData();
+  if (currentUser) {
+    const fresh = staffUsers.find(u => u.id === currentUser.id);
+    if (fresh) currentUser = fresh;
+    renderCurrentRoleView();
+  } else {
+    populateLoginUsers();
+  }
+  showToast('已從雲端重新同步最新資料');
+}
+
+// =========================================================
+// 5. AUTH & PASSWORD CHANGE
+// =========================================================
+function selectLoginRole(role) {
+  selectedLoginRole = role;
+  document.querySelectorAll('.role-pill').forEach(p => {
+    p.classList.toggle('active', p.dataset.role === role);
+  });
+  populateLoginUsers();
+}
+
+function populateLoginUsers() {
+  const sel = document.getElementById('loginUserSelect');
+  const list = staffUsers.filter(u => u.role === selectedLoginRole);
+  if (list.length === 0) {
+    sel.innerHTML = '<option value="">（尚無此身分人員，請先檢查資料庫）</option>';
+    return;
+  }
+  sel.innerHTML = list.map(u => {
+    const extra = u.level ? ` (${u.level})` : '';
+    return `<option value="${u.id}">${u.name}${extra} [${u.id}]</option>`;
+  }).join('');
+}
+
+async function handleLogin() {
+  const userId = document.getElementById('loginUserSelect').value;
+  const pin = document.getElementById('loginPinInput').value.trim();
+  if (!userId) return showToast('請選擇帳號');
+  const user = staffUsers.find(u => u.id === userId);
+  if (!user) return showToast('找不到此帳號');
+  if (user.pin !== pin) return showToast('密碼錯誤，請再確認');
+
+  currentUser = user;
+  document.getElementById('loginPinInput').value = '';
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('btnRefreshAll').classList.remove('hidden');
+  document.getElementById('btnOpenPwd').classList.remove('hidden');
+  document.getElementById('btnLogout').classList.remove('hidden');
+  renderCurrentRoleView();
+  showToast(`歡迎登入，${user.name}`);
+}
+
+function logout() {
+  currentUser = null;
+  ['vsView', 'resView', 'secView'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  ['btnRefreshAll', 'btnOpenPwd', 'btnLogout'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  document.getElementById('loginView').classList.remove('hidden');
+  populateLoginUsers();
+}
+
+function renderCurrentRoleView() {
+  document.getElementById('vsView').classList.add('hidden');
+  document.getElementById('resView').classList.add('hidden');
+  document.getElementById('secView').classList.add('hidden');
+  if (currentUser.role === 'vs') initVsView();
+  else if (currentUser.role === 'res') initResView();
+  else if (currentUser.role === 'sec') initSecView();
+}
+
+function openPwdModal() {
+  document.getElementById('oldPinInput').value = '';
+  document.getElementById('newPinInput').value = '';
+  document.getElementById('confirmPinInput').value = '';
+  document.getElementById('pwdModal').classList.add('show');
+}
+function closePwdModal() {
+  document.getElementById('pwdModal').classList.remove('show');
+}
+async function submitPasswordChange() {
+  const oldP = document.getElementById('oldPinInput').value.trim();
+  const newP = document.getElementById('newPinInput').value.trim();
+  const cfmP = document.getElementById('confirmPinInput').value.trim();
+  if (oldP !== currentUser.pin) return showToast('目前密碼不正確');
+  if (newP.length < 4) return showToast('新密碼至少需 4 碼');
+  if (newP !== cfmP) return showToast('兩次輸入的新密碼不一致');
+
+  setSyncState('syncing', '更新密碼...');
+  const { error } = await sb.from('staff_users').update({ pin: newP }).eq('id', currentUser.id);
+  if (error) {
+    setSyncState('offline', '更新失敗');
+    return showToast('密碼更新失敗：' + error.message);
+  }
+  currentUser.pin = newP;
+  const idx = staffUsers.findIndex(u => u.id === currentUser.id);
+  if (idx >= 0) staffUsers[idx].pin = newP;
+  setSyncState('online', '雲端已同步');
+  closePwdModal();
+  showToast('密碼已成功修改');
+}
+
+// =========================================================
+// 6. ATTENDING PHYSICIAN (VS) VIEW
+// =========================================================
+function initVsView() {
+  document.getElementById('vsView').classList.remove('hidden');
+  document.getElementById('vsWelcome').textContent = `${currentUser.name} 主治醫師`;
+  document.getElementById('vsSubInfo').textContent = `帳號代碼：${currentUser.id} ｜ 請先選擇受評住院醫師`;
+
+  const resList = staffUsers.filter(u => u.role === 'res');
+  const sel = document.getElementById('vsResidentSelect');
+  const prevVal = sel.value;
+  sel.innerHTML = resList.map(r => `<option value="${r.id}">${r.level || ''} ${r.name}</option>`).join('');
+  if (prevVal && resList.some(r => r.id === prevVal)) sel.value = prevVal;
+
+  // Populate EPA Procedures
+  document.getElementById('epaProc').innerHTML = EPA_PROCEDURES.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+  resetEpaForm();
+  loadVsMilestoneForSelected();
+  renderVsHistory();
+}
+
+function switchVsTab(tab) {
+  ['epa', 'ms', 'history'].forEach(t => {
+    document.getElementById('vsTab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+  });
+  document.getElementById('tabBtnEpa').classList.toggle('active', tab === 'epa');
+  document.getElementById('tabBtnMs').classList.toggle('active', tab === 'ms');
+  document.getElementById('tabBtnHistory').classList.toggle('active', tab === 'history');
+}
+
+function onVsResidentChange() {
+  loadVsMilestoneForSelected();
+}
+
+function toggleOtherProc() {
+  const val = document.getElementById('epaProc').value;
+  document.getElementById('epaOtherProcWrap').classList.toggle('hidden', val !== 'OTHER');
+}
+
+function resetEpaForm() {
+  document.getElementById('epaEditId').value = '';
+  document.getElementById('epaEditBadge').textContent = '新增評核';
+  document.getElementById('epaDate').value = todayStr();
+  document.getElementById('epaHospital').value = '嘉義長庚紀念醫院';
+  document.getElementById('epaProc').value = EPA_PROCEDURES[0].id;
+  document.getElementById('epaOtherProc').value = '';
+  toggleOtherProc();
+  document.getElementById('epaGood').value = '';
+  document.getElementById('epaImprove').value = '';
+  document.getElementById('epaSatTrainee').value = 8;
+  document.getElementById('epaSatTeacher').value = 8;
+  document.getElementById('epaTimeEval').value = 15;
+  document.getElementById('epaTimeFb').value = 5;
+  currentEpaOverall = 3;
+  currentEpaDims = {};
+  EPA_DIMENSIONS.forEach(d => currentEpaDims[d.key] = 3);
+  renderEpaScales();
+}
+
+function renderEpaScales() {
+  const ovWrap = document.getElementById('epaOverallScale');
+  ovWrap.innerHTML = [1, 2, 3, 4, 5].map(v =>
+    `<button type="button" class="scale-btn ${currentEpaOverall === v ? 'selected' : ''}" onclick="setEpaOverall(${v})">Lv.${v}</button>`
+  ).join('');
+
+  const dimWrap = document.getElementById('epaDimensionsList');
+  dimWrap.innerHTML = EPA_DIMENSIONS.map(d => {
+    const val = currentEpaDims[d.key] || 3;
+    const btns = [1, 2, 3, 4, 5].map(n =>
+      `<button type="button" class="scale-btn ${val === n ? 'selected' : ''}" onclick="setEpaDim('${d.key}', ${n})">${n}</button>`
+    ).join('');
+    return `
+      <div class="eval-row">
+        <div class="eval-row-head">
+          <div>
+            <div class="eval-row-title">${d.title}</div>
+            <div class="eval-row-sub">${d.desc}</div>
+          </div>
+          <div class="scale-group">${btns}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function setEpaOverall(v) { currentEpaOverall = v; renderEpaScales(); }
+function setEpaDim(k, v) { currentEpaDims[k] = v; renderEpaScales(); }
+
+async function saveEpa(status) {
+  const resId = document.getElementById('vsResidentSelect').value;
+  if (!resId) return showToast('請選擇住院醫師');
+  const editId = document.getElementById('epaEditId').value;
+  const id = editId || `EPA_${currentUser.id}_${resId}_${Date.now()}`;
+  const payload = {
+    id,
+    attending_id: currentUser.id,
+    resident_id: resId,
+    hospital: document.getElementById('epaHospital').value.trim() || '嘉義長庚紀念醫院',
+    eval_date: document.getElementById('epaDate').value || todayStr(),
+    procedure_id: document.getElementById('epaProc').value,
+    other_proc: document.getElementById('epaOtherProc').value.trim(),
+    scores: { overall: currentEpaOverall, dims: currentEpaDims },
+    feedback_good: document.getElementById('epaGood').value.trim(),
+    feedback_improve: document.getElementById('epaImprove').value.trim(),
+    sat_trainee: parseInt(document.getElementById('epaSatTrainee').value) || 8,
+    sat_teacher: parseInt(document.getElementById('epaSatTeacher').value) || 8,
+    time_eval: parseInt(document.getElementById('epaTimeEval').value) || 0,
+    time_fb: parseInt(document.getElementById('epaTimeFb').value) || 0,
+    status,
+    updated_at: new Date().toISOString()
+  };
+
+  setSyncState('syncing', '儲存 EPA...');
+  const { data, error } = await sb.from('epa_evaluations').upsert(payload).select();
+  if (error) {
+    setSyncState('offline', '儲存失敗');
+    return showToast('儲存失敗：' + error.message);
+  }
+  const saved = data[0];
+  const idx = epaEvals.findIndex(e => e.id === saved.id);
+  if (idx >= 0) epaEvals[idx] = saved;
+  else epaEvals.unshift(saved);
+
+  setSyncState('online', '雲端已同步');
+  showToast(status === 'submitted' ? 'EPA 評核已正式送出' : '已儲存 EPA 草稿');
+  resetEpaForm();
+  renderVsHistory();
+}
+
+function editEpaRecord(id) {
+  const rec = epaEvals.find(e => e.id === id);
+  if (!rec) return;
+  document.getElementById('vsResidentSelect').value = rec.resident_id;
+  document.getElementById('epaEditId').value = rec.id;
+  document.getElementById('epaEditBadge').textContent = '編輯現有紀錄';
+  document.getElementById('epaDate').value = rec.eval_date;
+  document.getElementById('epaHospital').value = rec.hospital || '嘉義長庚紀念醫院';
+  document.getElementById('epaProc').value = rec.procedure_id;
+  document.getElementById('epaOtherProc').value = rec.other_proc || '';
+  toggleOtherProc();
+  document.getElementById('epaGood').value = rec.feedback_good || '';
+  document.getElementById('epaImprove').value = rec.feedback_improve || '';
+  document.getElementById('epaSatTrainee').value = rec.sat_trainee ?? 8;
+  document.getElementById('epaSatTeacher').value = rec.sat_teacher ?? 8;
+  document.getElementById('epaTimeEval').value = rec.time_eval ?? 15;
+  document.getElementById('epaTimeFb').value = rec.time_fb ?? 5;
+  currentEpaOverall = rec.scores?.overall || 3;
+  currentEpaDims = { ...(rec.scores?.dims || {}) };
+  renderEpaScales();
+  switchVsTab('epa');
+}
+
+function renderVsHistory() {
+  const myList = epaEvals.filter(e => e.attending_id === currentUser.id);
+  const tbody = document.getElementById('vsEpaHistoryBody');
+  if (myList.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="muted">尚無 EPA 評核紀錄</td></tr>';
+    return;
+  }
+  tbody.innerHTML = myList.map(e => {
+    const res = staffUsers.find(u => u.id === e.resident_id);
+    const proc = EPA_PROCEDURES.find(p => p.id === e.procedure_id);
+    const procLabel = e.procedure_id === 'OTHER' ? (e.other_proc || '其他') : (proc ? proc.name : e.procedure_id);
+    const badge = e.status === 'submitted'
+      ? '<span class="badge badge-success">已送出</span>'
+      : '<span class="badge badge-warn">草稿</span>';
+    return `
+      <tr>
+        <td>${e.eval_date}</td>
+        <td>${res ? `${res.level || ''} ${res.name}` : e.resident_id}</td>
+        <td>${procLabel}</td>
+        <td><strong>Lv.${e.scores?.overall || '-'}</strong></td>
+        <td>${badge}</td>
+        <td><button class="btn btn-outline btn-sm" onclick="editEpaRecord('${e.id}')">編輯</button></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// VS Milestone
+function loadVsMilestoneForSelected() {
+  const resId = document.getElementById('vsResidentSelect').value;
+  const existing = msEvals.find(m => m.attending_id === currentUser.id && m.resident_id === resId);
+  document.getElementById('vsMsDate').value = existing?.eval_date || todayStr();
+  currentVsMsScores = { ...(existing?.scores || {}) };
+
+  const badge = document.getElementById('vsMsStatusBadge');
+  if (!existing || existing.status === 'empty') {
+    badge.className = 'badge badge-muted';
+    badge.textContent = '尚未填寫';
+  } else if (existing.status === 'draft') {
+    badge.className = 'badge badge-warn';
+    badge.textContent = '草稿中';
+  } else {
+    badge.className = 'badge badge-success';
+    badge.textContent = '已送出';
+  }
+  renderMilestoneForm('vsMsContainer', currentVsMsScores, 'setVsMsScore', resId);
+  updateMsProgress('vsMsProgressText', 'vsMsProgressBar', currentVsMsScores);
+}
+
+function toggleSelfRef() {
+  showSelfRefInVs = !showSelfRefInVs;
+  loadVsMilestoneForSelected();
+}
+
+function setVsMsScore(itemId, val) {
+  currentVsMsScores[itemId] = val;
+  const resId = document.getElementById('vsResidentSelect').value;
+  renderMilestoneForm('vsMsContainer', currentVsMsScores, 'setVsMsScore', resId);
+  updateMsProgress('vsMsProgressText', 'vsMsProgressBar', currentVsMsScores);
+}
+
+async function saveVsMilestone(status) {
+  const resId = document.getElementById('vsResidentSelect').value;
+  if (!resId) return;
+  const asCounts = { as_total: Object.values(currentVsMsScores).filter(v => v === 'AS').length };
+  const payload = {
+    id: `MS_${currentUser.id}_${resId}`,
+    attending_id: currentUser.id,
+    resident_id: resId,
+    eval_date: document.getElementById('vsMsDate').value || todayStr(),
+    scores: currentVsMsScores,
+    as_counts: asCounts,
+    status,
+    updated_at: new Date().toISOString()
+  };
+
+  setSyncState('syncing', '儲存 Milestone...');
+  const { data, error } = await sb.from('milestone_evaluations').upsert(payload, { onConflict: 'attending_id,resident_id' }).select();
+  if (error) {
+    setSyncState('offline', '儲存失敗');
+    return showToast('儲存失敗：' + error.message);
+  }
+  const saved = data[0];
+  const idx = msEvals.findIndex(m => m.attending_id === saved.attending_id && m.resident_id === saved.resident_id);
+  if (idx >= 0) msEvals[idx] = saved;
+  else msEvals.push(saved);
+
+  setSyncState('online', '雲端已同步');
+  loadVsMilestoneForSelected();
+  showToast(status === 'submitted' ? 'Milestone 評核已送出' : '已儲存 Milestone 草稿');
+}
+
+function renderMilestoneForm(containerId, scoresObj, fnName, resIdForRef = null) {
+  const selfRec = resIdForRef ? msSelfEvals.find(s => s.resident_id === resIdForRef) : null;
+  const wrap = document.getElementById(containerId);
+  const openStates = {};
+  wrap.querySelectorAll('.ms-domain').forEach(el => {
+    openStates[el.dataset.code] = el.classList.contains('open');
+  });
+
+  wrap.innerHTML = MILESTONE_DOMAINS.map((dom, idx) => {
+    const isOpen = openStates[dom.code] !== undefined ? openStates[dom.code] : idx === 0;
+    const filledCount = dom.items.filter(it => scoresObj[it.id] !== undefined).length;
+    const itemsHtml = dom.items.map(it => {
+      const val = scoresObj[it.id];
+      const selfVal = (showSelfRefInVs && selfRec?.scores?.[it.id] !== undefined)
+        ? `<span class="badge badge-accent">自評：${selfRec.scores[it.id] === 'AS' ? 'AS' : 'Lv.' + selfRec.scores[it.id]}</span>`
+        : '';
+      const opts = [1, 2, 3, 4, 5, 'AS'].map(opt => {
+        const isSel = val === opt;
+        const cls = isSel ? (opt === 'AS' ? 'selected-as' : 'selected') : '';
+        const label = opt === 'AS' ? 'AS' : `Lv.${opt}`;
+        const arg = typeof opt === 'string' ? `'${opt}'` : opt;
+        return `<button type="button" class="scale-btn ${cls}" onclick="${fnName}('${it.id}', ${arg})">${label}</button>`;
+      }).join('');
+      return `
+        <div class="eval-row">
+          <div class="eval-row-head">
+            <div class="eval-row-title">${it.title} ${selfVal}</div>
+            <div class="scale-group">${opts}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+    return `
+      <div class="ms-domain ${isOpen ? 'open' : ''}" data-code="${dom.code}">
+        <div class="ms-domain-header" onclick="this.parentElement.classList.toggle('open')">
+          <span>${dom.name}</span>
+          <span class="badge badge-primary">${filledCount} / ${dom.items.length}</span>
+        </div>
+        <div class="ms-domain-body">${itemsHtml}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateMsProgress(textId, barId, scoresObj) {
+  const total = ALL_MS_ITEMS.length;
+  const done = ALL_MS_ITEMS.filter(it => scoresObj[it.id] !== undefined).length;
+  document.getElementById(textId).textContent = `${done} / ${total}`;
+  document.getElementById(barId).style.width = `${Math.round((done / total) * 100)}%`;
+}
+
+// =========================================================
+// 7. RESIDENT (RES) VIEW
+// =========================================================
+function initResView() {
+  document.getElementById('resView').classList.remove('hidden');
+  document.getElementById('resWelcome').textContent = `${currentUser.level || ''} ${currentUser.name} 醫師`;
+  document.getElementById('resSubInfo').textContent = `帳號代碼：${currentUser.id} ｜ ${currentUser.eng || ''}`;
+
+  const existing = msSelfEvals.find(s => s.resident_id === currentUser.id);
+  document.getElementById('resSelfDate').value = existing?.eval_date || '2025-12-30';
+  currentResMsScores = { ...(existing?.scores || {}) };
+
+  const badge = document.getElementById('resSelfBadge');
+  if (!existing) {
+    badge.className = 'badge badge-muted';
+    badge.textContent = '尚未填寫';
+  } else if (existing.status === 'draft') {
+    badge.className = 'badge badge-warn';
+    badge.textContent = '自評草稿';
+  } else {
+    badge.className = 'badge badge-success';
+    badge.textContent = `已送出 (${existing.eval_date})`;
+  }
+
+  renderMilestoneForm('resMsContainer', currentResMsScores, 'setResMsScore', null);
+  updateMsProgress('resProgressText', 'resProgressBar', currentResMsScores);
+}
+
+function setResMsScore(itemId, val) {
+  currentResMsScores[itemId] = val;
+  renderMilestoneForm('resMsContainer', currentResMsScores, 'setResMsScore', null);
+  updateMsProgress('resProgressText', 'resProgressBar', currentResMsScores);
+}
+
+async function saveResSelf(status) {
+  const asCounts = { as_total: Object.values(currentResMsScores).filter(v => v === 'AS').length };
+  const payload = {
+    resident_id: currentUser.id,
+    eval_date: document.getElementById('resSelfDate').value || todayStr(),
+    scores: currentResMsScores,
+    as_counts: asCounts,
+    status,
+    updated_at: new Date().toISOString()
+  };
+  setSyncState('syncing', '儲存自評...');
+  const { data, error } = await sb.from('milestone_self_evaluations').upsert(payload).select();
+  if (error) {
+    setSyncState('offline', '儲存失敗');
+    return showToast('儲存失敗：' + error.message);
+  }
+  const saved = data[0];
+  const idx = msSelfEvals.findIndex(s => s.resident_id === saved.resident_id);
+  if (idx >= 0) msSelfEvals[idx] = saved;
+  else msSelfEvals.push(saved);
+
+  setSyncState('online', '雲端已同步');
+  initResView();
+  showToast(status === 'submitted' ? 'Milestone 自評已送出' : '已儲存自評草稿');
+}
+
+// =========================================================
+// 8. SECRETARY (SEC01) VIEW
+// =========================================================
+function initSecView() {
+  document.getElementById('secView').classList.remove('hidden');
+  renderSecMatrix();
+
+  const resList = staffUsers.filter(u => u.role === 'res');
+  const sel = document.getElementById('secResSelect');
+  const prev = sel.value;
+  sel.innerHTML = resList.map(r => `<option value="${r.id}">${r.level || ''} ${r.name}</option>`).join('');
+  if (prev && resList.some(r => r.id === prev)) sel.value = prev;
+
+  renderSecSummary();
+  renderSecStaffList();
+}
+
+function switchSecTab(tab) {
+  ['matrix', 'summary', 'staff'].forEach(t => {
+    document.getElementById('secTab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+  });
+  document.getElementById('secTabBtnMatrix').classList.toggle('active', tab === 'matrix');
+  document.getElementById('secTabBtnSummary').classList.toggle('active', tab === 'summary');
+  document.getElementById('secTabBtnStaff').classList.toggle('active', tab === 'staff');
+}
+
+function renderSecMatrix() {
+  const vsList = staffUsers.filter(u => u.role === 'vs');
+  const resList = staffUsers.filter(u => u.role === 'res');
+  const tbl = document.getElementById('secMatrixTable');
+
+  let html = '<thead><tr><th>主治醫師</th>';
+  resList.forEach(r => {
+    html += `<th>${r.level || ''} ${r.name}</th>`;
+  });
+  html += '</tr></thead><tbody>';
+
+  vsList.forEach(vs => {
+    html += `<tr><td><strong>${vs.name}</strong> <span class="muted">(${vs.id})</span></td>`;
+    resList.forEach(r => {
+      const epaSub = epaEvals.filter(e => e.attending_id === vs.id && e.resident_id === r.id && e.status === 'submitted').length;
+      const epaDraft = epaEvals.filter(e => e.attending_id === vs.id && e.resident_id === r.id && e.status === 'draft').length;
+      const ms = msEvals.find(m => m.attending_id === vs.id && m.resident_id === r.id);
+
+      const epaTag = epaSub > 0
+        ? `<span class="badge badge-success">EPA ${epaSub}</span>`
+        : (epaDraft > 0 ? `<span class="badge badge-warn">EPA 草稿</span>` : `<span class="badge badge-muted">EPA 0</span>`);
+      const msTag = ms?.status === 'submitted'
+        ? `<span class="badge badge-primary">MS 完成</span>`
+        : (ms?.status === 'draft' ? `<span class="badge badge-warn">MS 草稿</span>` : `<span class="badge badge-muted">MS 未填</span>`);
+
+      html += `<td><div class="flex-gap">${epaTag} ${msTag}</div></td>`;
+    });
+    html += '</tr>';
+  });
+
+  // Self evaluation row
+  html += '<tr style="background:#f0fdfa"><td><strong>住院醫師自評</strong></td>';
+  resList.forEach(r => {
+    const self = msSelfEvals.find(s => s.resident_id === r.id);
+    const tag = self?.status === 'submitted'
+      ? `<span class="badge badge-accent">已送出 (${self.eval_date})</span>`
+      : (self?.status === 'draft' ? `<span class="badge badge-warn">草稿</span>` : `<span class="badge badge-muted">未填</span>`);
+    html += `<td>${tag}</td>`;
+  });
+  html += '</tr></tbody>';
+  tbl.innerHTML = html;
+}
+
+function calcMode(nums) {
+  if (!nums || nums.length === 0) return '-';
+  const freq = {};
+  let maxF = 0;
+  nums.forEach(n => {
+    freq[n] = (freq[n] || 0) + 1;
+    if (freq[n] > maxF) maxF = freq[n];
+  });
+  const modes = Object.keys(freq).filter(k => freq[k] === maxF).map(Number).sort((a, b) => b - a);
+  return modes.join(' / ');
+}
+
+function renderSecSummary() {
+  const resId = document.getElementById('secResSelect').value;
+  if (!resId) return;
+
+  const resEpas = epaEvals.filter(e => e.resident_id === resId && e.status === 'submitted');
+  const resMsList = msEvals.filter(m => m.resident_id === resId && m.status === 'submitted');
+  const selfRec = msSelfEvals.find(s => s.resident_id === resId);
+
+  document.getElementById('secResStats').textContent = `已送出 EPA：${resEpas.length} 筆 ｜ 已送出 Milestone：${resMsList.length} 位主治醫師`;
+
+  // EPA Mode Table & Radar
+  const epaBody = document.getElementById('secEpaModeBody');
+  const radarLabels = [];
+  const radarValues = [];
+  epaBody.innerHTML = EPA_PROCEDURES.filter(p => p.id !== 'OTHER').map(p => {
+    const matches = resEpas.filter(e => e.procedure_id === p.id);
+    const vals = matches.map(m => m.scores?.overall).filter(v => typeof v === 'number');
+    const avg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2) : '-';
+    const mode = calcMode(vals);
+    radarLabels.push(p.id);
+    radarValues.push(vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0);
+    return `<tr><td>${p.name}</td><td>${vals.length}</td><td><strong>${mode === '-' ? '-' : 'Lv.' + mode}</strong></td><td>${avg}</td></tr>`;
+  }).join('');
+
+  drawRadarSvg('secEpaRadar', radarLabels, radarValues, 5);
+
+  // EPA Details Table
+  const detBody = document.getElementById('secEpaDetailBody');
+  detBody.innerHTML = resEpas.length === 0
+    ? '<tr><td colspan="6" class="muted">尚無已送出之 EPA 紀錄</td></tr>'
+    : resEpas.map(e => {
+        const vs = staffUsers.find(u => u.id === e.attending_id);
+        const proc = EPA_PROCEDURES.find(p => p.id === e.procedure_id);
+        const pName = e.procedure_id === 'OTHER' ? (e.other_proc || '其他') : (proc ? proc.id : e.procedure_id);
+        return `
+          <tr>
+            <td>${e.eval_date}</td>
+            <td>${vs ? vs.name : e.attending_id}</td>
+            <td>${pName}</td>
+            <td><strong>Lv.${e.scores?.overall || '-'}</strong></td>
+            <td>${e.feedback_good || '-'}</td>
+            <td>${e.feedback_improve || '-'}</td>
+          </tr>
+        `;
+      }).join('');
+
+  // Milestone Mode Table
+  const msBody = document.getElementById('secMsModeBody');
+  msBody.innerHTML = ALL_MS_ITEMS.map(it => {
+    const vals = resMsList.map(m => m.scores?.[it.id]).filter(v => typeof v === 'number');
+    const mode = calcMode(vals);
+    const avg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2) : '-';
+    const selfV = selfRec?.scores?.[it.id];
+    const selfTxt = selfV === undefined ? '-' : (selfV === 'AS' ? 'AS' : `Lv.${selfV}`);
+    return `
+      <tr>
+        <td>${it.title}</td>
+        <td>${vals.length}</td>
+        <td><strong>${mode === '-' ? '-' : 'Lv.' + mode}</strong></td>
+        <td>${avg}</td>
+        <td><span class="badge badge-accent">${selfTxt}</span></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function drawRadarSvg(containerId, labels, values, maxVal) {
+  const size = 280, cx = 140, cy = 140, r = 95, n = labels.length;
+  const angleStep = (Math.PI * 2) / n;
+  let svg = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`;
+
+  // Grid rings
+  for (let lv = 1; lv <= maxVal; lv++) {
+    const rr = (r * lv) / maxVal;
+    let pts = [];
+    for (let i = 0; i < n; i++) {
+      const ang = -Math.PI / 2 + i * angleStep;
+      pts.push(`${cx + rr * Math.cos(ang)},${cy + rr * Math.sin(ang)}`);
+    }
+    svg += `<polygon points="${pts.join(' ')}" fill="none" stroke="#cbd5e1" stroke-width="1"/>`;
+  }
+  // Axes & labels
+  for (let i = 0; i < n; i++) {
+    const ang = -Math.PI / 2 + i * angleStep;
+    const x2 = cx + r * Math.cos(ang);
+    const y2 = cy + r * Math.sin(ang);
+    const lx = cx + (r + 22) * Math.cos(ang);
+    const ly = cy + (r + 22) * Math.sin(ang) + 4;
+    svg += `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="#e2e8f0" stroke-width="1"/>`;
+    svg += `<text x="${lx}" y="${ly}" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">${labels[i]}</text>`;
+  }
+  // Data polygon
+  let dPts = [];
+  for (let i = 0; i < n; i++) {
+    const ang = -Math.PI / 2 + i * angleStep;
+    const rr = (r * (values[i] || 0)) / maxVal;
+    dPts.push(`${cx + rr * Math.cos(ang)},${cy + rr * Math.sin(ang)}`);
+  }
+  svg += `<polygon points="${dPts.join(' ')}" fill="rgba(13, 148, 136, 0.28)" stroke="#0d9488" stroke-width="2.5"/>`;
+  svg += '</svg>';
+  document.getElementById(containerId).innerHTML = svg;
+}
+
+// Staff Management
+function toggleNewStaffFields() {
+  const role = document.getElementById('newStaffRole').value;
+  document.getElementById('newStaffLevelWrap').classList.toggle('hidden', role !== 'res');
+}
+
+async function addStaffUser() {
+  const role = document.getElementById('newStaffRole').value;
+  const name = document.getElementById('newStaffName').value.trim();
+  const eng = document.getElementById('newStaffEng').value.trim();
+  const level = role === 'res' ? document.getElementById('newStaffLevel').value.trim() : '';
+  const pin = document.getElementById('newStaffPin').value.trim() || '1234';
+  let id = document.getElementById('newStaffId').value.trim().toUpperCase();
+
+  if (!name) return showToast('請輸入姓名');
+  if (!id) {
+    const prefix = role === 'vs' ? 'VS' : 'R';
+    const count = staffUsers.filter(u => u.role === role).length + 1;
+    id = prefix + String(count).padStart(2, '0');
+  }
+  if (staffUsers.some(u => u.id === id)) return showToast(`代碼 ${id} 已存在`);
+
+  const maxSort = Math.max(0, ...staffUsers.filter(u => u.role === role).map(u => u.sort_order || 0));
+  const payload = {
+    id,
+    name,
+    eng,
+    role,
+    title: role === 'vs' ? '主治醫師' : '住院醫師',
+    level,
+    pin,
+    sort_order: maxSort + 1
+  };
+
+  setSyncState('syncing', '新增人員...');
+  const { data, error } = await sb.from('staff_users').insert(payload).select();
+  if (error) {
+    setSyncState('offline', '新增失敗');
+    return showToast('新增失敗：' + error.message);
+  }
+  staffUsers.push(data[0]);
+  document.getElementById('newStaffId').value = '';
+  document.getElementById('newStaffName').value = '';
+  document.getElementById('newStaffEng').value = '';
+  document.getElementById('newStaffLevel').value = '';
+  setSyncState('online', '雲端已同步');
+  initSecView();
+  showToast(`已新增 ${name} (${id})`);
+}
+
+async function resetUserPin(id, name) {
+  if (!confirm(`確定要將 ${name} (${id}) 的密碼重設為 1234 嗎？`)) return;
+  const { error } = await sb.from('staff_users').update({ pin: '1234' }).eq('id', id);
+  if (error) return showToast('重設失敗：' + error.message);
+  const u = staffUsers.find(x => x.id === id);
+  if (u) u.pin = '1234';
+  showToast(`已將 ${name} 密碼重設為 1234`);
+}
+
+async function deleteStaffUser(id, name) {
+  if (!confirm(`確定要刪除 ${name} (${id}) 嗎？\n此動作將一併移除該醫師關聯的評核紀錄，無法復原！`)) return;
+  setSyncState('syncing', '刪除中...');
+  const { error } = await sb.from('staff_users').delete().eq('id', id);
+  if (error) {
+    setSyncState('offline', '刪除失敗');
+    return showToast('刪除失敗：' + error.message);
+  }
+  staffUsers = staffUsers.filter(u => u.id !== id);
+  epaEvals = epaEvals.filter(e => e.attending_id !== id && e.resident_id !== id);
+  msEvals = msEvals.filter(m => m.attending_id !== id && m.resident_id !== id);
+  msSelfEvals = msSelfEvals.filter(s => s.resident_id !== id);
+  setSyncState('online', '雲端已同步');
+  initSecView();
+  showToast(`已刪除 ${name}`);
+}
+
+function renderSecStaffList() {
+  const list = staffUsers.filter(u => u.role !== 'sec');
+  document.getElementById('secStaffListBody').innerHTML = list.map(u => `
+    <tr>
+      <td>${u.sort_order ?? '-'}</td>
+      <td><code>${u.id}</code></td>
+      <td>${u.role === 'vs' ? '<span class="badge badge-primary">主治醫師</span>' : '<span class="badge badge-accent">住院醫師</span>'}</td>
+      <td><strong>${u.name}</strong></td>
+      <td>${u.level || '-'}</td>
+      <td>
+        <div class="flex-gap">
+          <button class="btn btn-outline btn-sm" onclick="resetUserPin('${u.id}', '${u.name}')">重設密碼</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteStaffUser('${u.id}', '${u.name}')">刪除</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// =========================================================
+// 9. EXPORT CSV & JSON
+// =========================================================
+function downloadFile(filename, content, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function csvEscape(v) {
+  const s = String(v ?? '').replace(/"/g, '""');
+  return `"${s}"`;
+}
+
+function exportEpaCsv() {
+  const headers = ['ID', '日期', '主治醫師', '住院醫師', '職級', 'EPA項目', '其他項目', '整體信賴等級', '優良回饋', '改進建議', '狀態'];
+  const rows = epaEvals.map(e => {
+    const vs = staffUsers.find(u => u.id === e.attending_id);
+    const res = staffUsers.find(u => u.id === e.resident_id);
+    const proc = EPA_PROCEDURES.find(p => p.id === e.procedure_id);
+    return [
+      e.id, e.eval_date, vs?.name || e.attending_id, res?.name || e.resident_id, res?.level || '',
+      proc?.name || e.procedure_id, e.other_proc || '', e.scores?.overall || '',
+      e.feedback_good || '', e.feedback_improve || '', e.status
+    ].map(csvEscape).join(',');
+  });
+  const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+  downloadFile(`CGMH_NS_EPA_${todayStr()}.csv`, csv, 'text/csv;charset=utf-8;');
+}
+
+function exportMilestoneModeCsv() {
+  const resList = staffUsers.filter(u => u.role === 'res');
+  const headers = ['住院醫師', '職級', 'Milestone項目', '已評主治人數', '主治眾數(Mode)', '主治平均', '住院醫師自評'];
+  const rows = [];
+  resList.forEach(r => {
+    const msList = msEvals.filter(m => m.resident_id === r.id && m.status === 'submitted');
+    const self = msSelfEvals.find(s => s.resident_id === r.id);
+    ALL_MS_ITEMS.forEach(it => {
+      const vals = msList.map(m => m.scores?.[it.id]).filter(v => typeof v === 'number');
+      const mode = calcMode(vals);
+      const avg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2) : '-';
+      const selfV = self?.scores?.[it.id] ?? '-';
+      rows.push([r.name, r.level || '', it.title, vals.length, mode, avg, selfV].map(csvEscape).join(','));
+    });
+  });
+  const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+  downloadFile(`CGMH_NS_Milestone_Mode_${todayStr()}.csv`, csv, 'text/csv;charset=utf-8;');
+}
+
+function exportFullJson() {
+  const backup = {
+    exported_at: new Date().toISOString(),
+    staff_users: staffUsers.map(({ pin, ...rest }) => rest),
+    epa_evaluations: epaEvals,
+    milestone_evaluations: msEvals,
+    milestone_self_evaluations: msSelfEvals
+  };
+  downloadFile(`CGMH_NS_Backup_${todayStr()}.json`, JSON.stringify(backup, null, 2), 'application/json');
+}
+
+// =========================================================
+// BOOTSTRAP
+// =========================================================
+(async function init() {
+  await loadAllData();
+  populateLoginUsers();
+})();
+</script>
+</body>
+</html>
