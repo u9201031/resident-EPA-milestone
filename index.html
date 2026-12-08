@@ -382,6 +382,9 @@
     .rec-card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
     .rec-card-actions .btn { min-height: 48px; width: 100%; }
 
+    /* Resident grade dropdown (secretary staff list) */
+    select.level-select { width: auto; min-width: 92px; min-height: 44px; padding: 6px 30px 6px 12px; font-size: 16px; font-weight: 700; }
+
     /* ---------- Modal & Toast ---------- */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
     .modal-backdrop.show { display: flex; }
@@ -837,7 +840,7 @@
         <div class="table-wrap" id="tblSumEpaWrap"></div>
       </div>
       <div class="card">
-        <div class="card-title"><span>EPA 教學評語與明細彙整</span></div>
+        <div class="card-title"><span>EPA 教學評語與明細彙整</span><span class="card-sub">含分項分數、滿意度與時間（表格可左右滑動）</span></div>
         <div class="table-wrap" id="tblSumDetWrap"></div>
       </div>
       <div class="card">
@@ -989,6 +992,26 @@
     <div class="flex-gap mt-3" style="justify-content:flex-end">
       <button class="btn btn-outline" onclick="closeEpaDelModal()">取消</button>
       <button class="btn btn-danger" id="epaDelConfirmBtn" onclick="confirmDeleteEpaRecord()">確定刪除</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESIDENT LEVEL CHANGE CONFIRM MODAL -->
+<div class="modal-backdrop" id="levelModal">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="levelTitle">
+    <div class="card-title" style="margin-bottom:12px">
+      <span id="levelTitle">確認調整住院醫師職級</span>
+      <button class="btn btn-outline btn-sm" onclick="closeLevelModal()">✕</button>
+    </div>
+    <dl class="confirm-dl">
+      <dt>住院醫師</dt><dd id="lvlName">-</dd>
+      <dt>目前職級</dt><dd id="lvlOld">-</dd>
+      <dt>調整為</dt><dd id="lvlNew" style="color:var(--primary)">-</dd>
+    </dl>
+    <p class="muted" style="margin:0 0 4px">調整後，登入選單、進度矩陣、統計總覽與匯出資料都會改用新職級。</p>
+    <div class="flex-gap mt-3" style="justify-content:flex-end">
+      <button class="btn btn-outline" onclick="closeLevelModal()">取消</button>
+      <button class="btn btn-primary" id="lvlConfirmBtn" onclick="confirmLevelChange()">確定調整</button>
     </div>
   </div>
 </div>
@@ -2349,6 +2372,7 @@ function renderSecSummary() {
     { key: 'v', label: '主治醫師', html: e => esc(userName(e.attending_id)), sort: e => userName(e.attending_id) },
     { key: 'p', label: '項目', html: e => esc(e.procedure_id === 'OTHER' ? (e.other_proc || '其他') : e.procedure_id), sort: e => e.procedure_id },
     { key: 'l', label: '信賴等級', html: e => lvChip(e.scores?.overall), sort: e => e.scores?.overall ?? null, csv: e => e.scores?.overall ?? '' },
+    ...EPA_EXTRA_COLS.map(c => ({ key: c.key, label: esc(c.label), num: true, html: e => extraVal(c.get(e)) === '' ? '<span class="muted">-</span>' : esc(extraVal(c.get(e))), sort: e => { const v = c.get(e); return v === undefined || v === null || v === '' ? null : Number(v); }, csv: e => extraVal(c.get(e)) })),
     { key: 'g', label: '優良回饋', cls: 'cell-text', html: e => esc(e.feedback_good || '-'), sort: e => e.feedback_good || '' },
     { key: 'i', label: '改進建議', cls: 'cell-text', html: e => esc(e.feedback_improve || '-'), sort: e => e.feedback_improve || '' }
   ], detRows, { defKey: 'd', defDir: 'desc', empty: '尚無已送出之 EPA 紀錄' });
@@ -2374,6 +2398,7 @@ function renderSecSummary() {
     { key: 'n', label: '已評主治數', num: true, html: x => x.vals.length, sort: x => x.vals.length },
     { key: 'm', label: '主治眾數 (Mode)', html: x => lvChipMode(x.mode), sort: x => x.vals.length ? Number(String(x.mode).split('/')[0]) : null, csv: x => x.mode === '-' ? '-' : 'Lv.' + x.mode },
     { key: 'a', label: '主治平均', num: true, html: x => x.avg === null ? lvChip('-') : lvChip(Number(fmt1(x.avg)), ''), sort: x => x.avg, csv: x => fmt1(x.avg) },
+    ...msAttendingCols(resId).map(v => ({ key: 'att_' + v.id, label: esc(v.name), num: true, html: x => msAttendingCell(msAttendingVal(v.id, resId, x.it.id)), sort: x => { const val = msAttendingVal(v.id, resId, x.it.id); return typeof val === 'number' ? val : null; }, csv: x => msAttendingVal(v.id, resId, x.it.id) })),
     { key: 's', label: '住院醫師自評 (114.12.30)', html: x => typeof x.self === 'number' ? lvChip(x.self) : (x.self === undefined ? lvChip('-') : `<span class="lv lv-none">${esc(x.self)}</span>`), sort: x => typeof x.self === 'number' ? x.self : null, csv: x => selfText(x.self) }
   ], msRows, { defKey: 'id', defDir: 'asc', empty: '沒有符合條件的項目' });
 }
@@ -2534,6 +2559,100 @@ async function deleteStaffUser(id, name) {
   showToast(`已刪除 ${name}`);
 }
 
+// ---------- 住院醫師職級調整（秘書後台） ----------
+const RES_LEVELS = ['R1', 'R2', 'R3', 'R4', 'R5', 'R6'];
+let pendingLevelChange = null;
+let levelSaving = false;
+
+function levelSelectHtml(u) {
+  const cur = (u.level || '').trim();
+  const opts = RES_LEVELS.slice();
+  if (cur && !opts.includes(cur)) opts.unshift(cur); // keep an unexpected existing value visible
+  return `<select class="level-select" data-id="${esc(u.id)}" aria-label="調整 ${esc(u.name)} 的職級" onchange="askLevelChange(this)">${
+    (cur ? '' : '<option value="">未設定</option>') +
+    opts.map(l => `<option value="${esc(l)}" ${l === cur ? 'selected' : ''}>${esc(l)}</option>`).join('')
+  }</select>`;
+}
+
+function askLevelChange(sel) {
+  const id = sel.dataset.id;
+  const u = staffUsers.find(x => x.id === id);
+  const newLevel = sel.value;
+  const oldLevel = u ? (u.level || '') : '';
+  if (!u || u.role !== 'res' || !newLevel || newLevel === oldLevel) { renderSecStaffList(); return; }
+  pendingLevelChange = { id, oldLevel, newLevel };
+  document.getElementById('lvlName').textContent = u.name;
+  document.getElementById('lvlOld').textContent = oldLevel || '未設定';
+  document.getElementById('lvlNew').textContent = newLevel;
+  document.getElementById('levelModal').classList.add('show');
+}
+
+function closeLevelModal(revert = true) {
+  document.getElementById('levelModal').classList.remove('show');
+  pendingLevelChange = null;
+  if (revert) renderSecStaffList(); // put the dropdown back to the stored grade
+}
+
+async function confirmLevelChange() {
+  const p = pendingLevelChange;
+  if (!p || levelSaving) return;
+  levelSaving = true;
+  const btn = document.getElementById('lvlConfirmBtn');
+  if (btn) btn.disabled = true;
+  const u = staffUsers.find(x => x.id === p.id);
+  setSyncState('syncing', '更新職級...');
+  try {
+    const { data, error } = await sb.from('staff_users').update({ level: p.newLevel }).eq('id', p.id).select();
+    if (error) {
+      setSyncState('offline', '更新失敗');
+      closeLevelModal(true);
+      showToast('職級更新失敗：' + error.message, 'error');
+      return;
+    }
+    // Supabase RLS blocking UPDATE returns 200 with 0 rows, not an error.
+    if (!data || data.length === 0) {
+      setSyncState('offline', '職級未更新');
+      closeLevelModal(true);
+      showToast('職級未更新：資料庫沒有更新任何資料（可能是權限／RLS 尚未允許修改）。', 'error');
+      return;
+    }
+    if (u) u.level = data[0].level ?? p.newLevel;
+    setSyncState('online', '雲端已同步');
+    closeLevelModal(false);
+    initSecView(); // re-render matrix, summary, staff list, dashboard, item stats with new grade
+    showToast(`已將 ${u ? u.name : p.id} 的職級由 ${p.oldLevel || '未設定'} 調整為 ${u ? u.level : p.newLevel}`);
+  } finally {
+    levelSaving = false;
+    if (btn) btn.disabled = false;
+  }
+}
+
+// ---------- EPA 分項分數 / 滿意度 / 時間（秘書後台與 CSV 共用） ----------
+const EPA_EXTRA_COLS = [
+  ...EPA_DIMENSIONS.map(d => ({ key: 'dim_' + d.key, label: d.title, get: e => e.scores?.dims?.[d.key] })),
+  { key: 'sat_trainee', label: '評核者對學員滿意度 (1-10)', get: e => e.sat_trainee },
+  { key: 'sat_teacher', label: '教學互動滿意度 (1-10)', get: e => e.sat_teacher },
+  { key: 'time_eval', label: '觀察評核時間 (分鐘)', get: e => e.time_eval },
+  { key: 'time_fb', label: '雙向回饋時間 (分鐘)', get: e => e.time_fb }
+];
+const extraVal = v => (v === undefined || v === null || v === '') ? '' : v;
+
+// ---------- Milestone：每位主治醫師的個別分數欄位 ----------
+// 只採計已送出（submitted）之主治評核，與眾數／平均一致；未評核顯示空白。
+function msAttendingCols(resId = '') {
+  return staffUsers.filter(u => u.role === 'vs').filter(v =>
+    msEvals.some(m => m.attending_id === v.id && m.status === 'submitted' && (!resId || m.resident_id === resId)));
+}
+function msAttendingVal(attId, resId, itemId) {
+  const m = msEvals.find(x => x.attending_id === attId && x.resident_id === resId && x.status === 'submitted');
+  const v = m?.scores?.[itemId];
+  return (v === undefined || v === null) ? '' : v;
+}
+function msAttendingCell(v) {
+  if (v === '') return '<span class="muted">-</span>';
+  return typeof v === 'number' ? lvChip(v, '') : `<span class="lv lv-none">${esc(v)}</span>`;
+}
+
 function renderSecStaffList() {
   const list = staffUsers.filter(u => u.role !== 'sec');
   document.getElementById('secStaffListBody').innerHTML = list.map(u => `
@@ -2542,7 +2661,7 @@ function renderSecStaffList() {
       <td><code>${esc(u.id)}</code></td>
       <td>${u.role === 'vs' ? '<span class="badge badge-primary">主治醫師</span>' : '<span class="badge badge-accent">住院醫師</span>'}</td>
       <td><strong>${esc(u.name)}</strong></td>
-      <td>${esc(u.level || '-')}</td>
+      <td>${u.role === 'res' ? levelSelectHtml(u) : esc(u.level || '-')}</td>
       <td>
         <div class="flex-gap">
           <button class="btn btn-outline btn-sm" data-id="${esc(u.id)}" data-name="${esc(u.name)}" onclick="resetUserPin(this.dataset.id, this.dataset.name)">重設密碼</button>
@@ -2574,7 +2693,7 @@ function csvEscape(v) {
 }
 
 function exportEpaCsv() {
-  const headers = ['ID', '日期', '主治醫師', '住院醫師', '職級', 'EPA項目', '其他項目', '整體信賴等級', '優良回饋', '改進建議', '狀態'];
+  const headers = ['ID', '日期', '主治醫師', '住院醫師', '職級', 'EPA項目', '其他項目', '整體信賴等級', ...EPA_EXTRA_COLS.map(c => c.label), '優良回饋', '改進建議', '狀態'];
   const rows = epaEvals.map(e => {
     const vs = staffUsers.find(u => u.id === e.attending_id);
     const res = staffUsers.find(u => u.id === e.resident_id);
@@ -2582,6 +2701,7 @@ function exportEpaCsv() {
     return [
       e.id, e.eval_date, vs?.name || e.attending_id, res?.name || e.resident_id, res?.level || '',
       proc?.name || e.procedure_id, e.other_proc || '', e.scores?.overall || '',
+      ...EPA_EXTRA_COLS.map(c => extraVal(c.get(e))),
       e.feedback_good || '', e.feedback_improve || '', e.status
     ].map(csvEscape).join(',');
   });
@@ -2591,7 +2711,8 @@ function exportEpaCsv() {
 
 function exportMilestoneModeCsv() {
   const resList = staffUsers.filter(u => u.role === 'res');
-  const headers = ['住院醫師', '職級', '類別', '項目代碼', 'Milestone項目', '已評主治人數', '主治眾數(Mode)', '主治平均', '住院醫師自評'];
+  const attCols = msAttendingCols();
+  const headers = ['住院醫師', '職級', '類別', '項目代碼', 'Milestone項目', '已評主治人數', '主治眾數(Mode)', '主治平均', ...attCols.map(v => v.name), '住院醫師自評'];
   const rows = [];
   resList.forEach(r => {
     const msList = msEvals.filter(m => m.resident_id === r.id && m.status === 'submitted');
@@ -2601,7 +2722,8 @@ function exportMilestoneModeCsv() {
       const mode = calcMode(vals);
       const avgV = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2) : '-';
       const selfV = self?.scores?.[it.id] ?? '-';
-      rows.push([r.name, r.level || '', it.section, it.id, it.title, vals.length, mode, avgV, selfV].map(csvEscape).join(','));
+      const attVals = attCols.map(v => msAttendingVal(v.id, r.id, it.id));
+      rows.push([r.name, r.level || '', it.section, it.id, it.title, vals.length, mode, avgV, ...attVals, selfV].map(csvEscape).join(','));
     });
   });
   const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
