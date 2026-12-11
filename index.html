@@ -509,7 +509,6 @@
         <span class="dot" id="syncDot"></span>
         <span id="syncText">連線中...</span>
       </div>
-      <button class="btn btn-ghost btn-sm hidden" id="btnRefreshAll" onclick="refreshAllData()" title="重新同步">↻<span class="lbl-long"> 重新同步</span></button>
       <button class="btn btn-ghost btn-sm hidden" id="btnOpenPwd" onclick="openPwdModal()" title="修改密碼">🔑<span class="lbl-long"> 修改密碼</span></button>
       <button class="btn btn-ghost btn-sm hidden" id="btnLogout" onclick="logout()" title="登出">⎋<span class="lbl-long"> 登出</span></button>
     </div>
@@ -546,7 +545,7 @@
         </div>
       </div>
       <div id="loginRetry" class="mt-3 hidden">
-        <button class="btn btn-outline" style="width:100%" onclick="refreshAllData()">↻ 名單載入失敗？按此重新同步</button>
+        <button class="btn btn-outline" style="width:100%" onclick="refreshAllData()">↻ 名單載入失敗？按此重試</button>
       </div>
       <p class="muted mt-3" style="margin-bottom:0">
         提醒：系統僅記錄教學評核分數與回饋，請勿於評語欄位輸入病人姓名或病歷號等醫療個資。
@@ -1302,7 +1301,7 @@ async function loadAllData() {
     msSelfEvals = sRes.data || [];
 
     await ensure114SelfSeeds();
-    setSyncState('online', '雲端已同步');
+    markSynced();
   } catch (err) {
     console.error(err);
     setSyncState('offline', '連線異常');
@@ -1332,18 +1331,116 @@ async function ensure114SelfSeeds() {
   }
 }
 
-async function refreshAllData() {
-  await loadAllData();
-  if (currentUser) {
-    const fresh = staffUsers.find(u => u.id === currentUser.id);
-    if (fresh) currentUser = fresh;
-    renderCurrentRoleView();
-  } else {
-    populateLoginUsers();
-  }
-  showToast('已從雲端重新同步最新資料');
+// ---- 自動更新：不需手動按「重新同步」 ----
+// 1) Supabase Realtime（資料表有加入 supabase_realtime 發布時即時收到變更）
+// 2) 輪詢：分頁可見時每 30 秒一次；回到分頁／視窗取得焦點時立即更新
+// 只更新資料快取、清單、統計與秘書後台；不會覆蓋使用者正在填寫的 EPA／Milestone 表單。
+const AUTO_REFRESH_MS = 30000;
+const AUTO_TABLES = ['epa_evaluations', 'milestone_evaluations', 'milestone_self_evaluations', 'staff_users'];
+let autoInFlight = null, autoPending = false, autoTimer = null, autoDebounce = null, realtimeState = 'off';
+let lastSyncAt = null;
+
+function markSynced() {
+  lastSyncAt = new Date();
+  const p = n => String(n).padStart(2, '0');
+  setSyncState('online', `雲端已同步 ${p(lastSyncAt.getHours())}:${p(lastSyncAt.getMinutes())}`);
 }
 
+function dataFingerprint() {
+  try { return JSON.stringify([staffUsers, epaEvals, msEvals, msSelfEvals]); } catch (e) { return String(Date.now()); }
+}
+
+async function fetchAllTables() {
+  const [uRes, eRes, mRes, sRes] = await Promise.all([
+    sb.from('staff_users').select('*').order('sort_order', { ascending: true }).order('id', { ascending: true }),
+    sb.from('epa_evaluations').select('*').order('eval_date', { ascending: false }),
+    sb.from('milestone_evaluations').select('*'),
+    sb.from('milestone_self_evaluations').select('*')
+  ]);
+  for (const r of [uRes, eRes, mRes, sRes]) if (r.error) throw r.error;
+  return { u: uRes.data || [], e: eRes.data || [], m: mRes.data || [], s: sRes.data || [] };
+}
+
+function autoRefresh(reason) {
+  if (autoInFlight) { autoPending = true; return autoInFlight; }
+  autoInFlight = (async () => {
+    try {
+      const d = await fetchAllTables();
+      // 儲存進行中：稍後再套用，避免和儲存流程互相覆蓋
+      if (saving) { autoPending = true; setTimeout(() => { if (!saving) autoRefresh('after-save'); }, 1500); return; }
+      const before = dataFingerprint();
+      staffUsers = d.u; epaEvals = d.e; msEvals = d.m; msSelfEvals = d.s;
+      const changed = dataFingerprint() !== before;
+      if (currentUser) {
+        const fresh = staffUsers.find(u => u.id === currentUser.id);
+        if (!fresh) { logout(); showToast('您的帳號已被移除，已自動登出', 'error'); return; }
+        currentUser = fresh;
+        if (changed) applyAutoRefreshToView();
+      } else if (changed) {
+        populateLoginUsers();
+      }
+      markSynced();
+    } catch (err) {
+      console.warn('auto refresh failed', err);
+      setSyncState('offline', '連線異常，稍後自動重試');
+    } finally {
+      autoInFlight = null;
+      if (autoPending && !saving) { autoPending = false; setTimeout(() => autoRefresh('pending'), 300); }
+      else if (!saving) autoPending = false;
+    }
+  })();
+  return autoInFlight;
+}
+
+function applyAutoRefreshToView() {
+  const role = currentUser?.role;
+  if (role === 'sec') {
+    const y = window.scrollY;
+    const levelOpen = document.getElementById('levelModal')?.classList.contains('show');
+    initSecView();
+    if (levelOpen) document.getElementById('levelModal').classList.add('show');
+    window.scrollTo({ top: y, behavior: 'instant' });
+  } else if (role === 'vs') {
+    refreshVsResidentOptions();
+    renderVsHistory();
+    refreshVsMsVersionOptions();
+    renderEpaScales(); // 只重畫「上次」參考標籤，不動已填內容
+  } else if (role === 'res') {
+    refreshResSelfVersionOptions();
+  }
+  syncHeaderHeight();
+}
+
+// 舊的手動同步函式保留給登入頁「重試」按鈕使用（登入頁沒有填寫中的表單）
+async function refreshAllData() {
+  await loadAllData();
+  populateLoginUsers();
+  if (staffUsers.length) showToast('已重新載入名單');
+}
+
+function scheduleRealtimeRefresh() {
+  clearTimeout(autoDebounce);
+  autoDebounce = setTimeout(() => autoRefresh('realtime'), 400);
+}
+function setupRealtime() {
+  try {
+    if (!sb || typeof sb.channel !== 'function') { realtimeState = 'unsupported'; return; }
+    let ch = sb.channel('cgmh-ns-auto-refresh');
+    AUTO_TABLES.forEach(t => { ch = ch.on('postgres_changes', { event: '*', schema: 'public', table: t }, scheduleRealtimeRefresh); });
+    ch.subscribe(status => {
+      realtimeState = status;
+      if (status === 'SUBSCRIBED') autoRefresh('realtime-subscribed');
+    });
+  } catch (e) { realtimeState = 'error'; console.warn('realtime unavailable', e); }
+}
+function startAutoRefresh() {
+  if (autoTimer) return;
+  autoTimer = setInterval(() => { if (document.visibilityState === 'visible') autoRefresh('poll'); }, AUTO_REFRESH_MS);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') autoRefresh('visible'); });
+  window.addEventListener('focus', () => autoRefresh('focus'));
+  window.addEventListener('online', () => autoRefresh('online'));
+  setupRealtime();
+}
 // =========================================================
 // 5. AUTH & PASSWORD CHANGE
 // =========================================================
@@ -1387,6 +1484,7 @@ function populateLoginUsers() {
     if (hideName) wrap.classList.remove('hidden');
     return;
   }
+  const prevSel = sel.value;
   sel.innerHTML = list.map(u => {
     // Attendings: show the doctor's name only (no VSxx / English). value stays the real id.
     if (u.role === 'vs') return `<option value="${esc(u.id)}">${esc(u.name)}</option>`;
@@ -1394,6 +1492,7 @@ function populateLoginUsers() {
     const extra = u.level ? ` (${u.level})` : '';
     return `<option value="${esc(u.id)}">${esc(u.name)}${esc(extra)} [${esc(u.id)}]</option>`;
   }).join('');
+  if (prevSel && [...sel.options].some(o => o.value === prevSel)) sel.value = prevSel;
 }
 
 async function handleLogin() {
@@ -1408,8 +1507,7 @@ async function handleLogin() {
   currentUser = user;
   document.getElementById('loginPinInput').value = '';
   document.getElementById('loginView').classList.add('hidden');
-  document.getElementById('btnRefreshAll').classList.remove('hidden');
-  document.getElementById('btnOpenPwd').classList.remove('hidden');
+    document.getElementById('btnOpenPwd').classList.remove('hidden');
   document.getElementById('btnLogout').classList.remove('hidden');
   const chip = document.getElementById('userChip');
   chip.textContent = (user.role === 'res' ? resLabel(user) : user.name) + (user.role === 'vs' ? ' 醫師' : '');
@@ -1423,7 +1521,7 @@ async function handleLogin() {
 function logout() {
   currentUser = null;
   ['vsView', 'resView', 'secView'].forEach(id => document.getElementById(id).classList.add('hidden'));
-  ['btnRefreshAll', 'btnOpenPwd', 'btnLogout'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  ['btnOpenPwd', 'btnLogout'].forEach(id => document.getElementById(id).classList.add('hidden'));
   document.getElementById('userChip').classList.remove('show');
   document.getElementById('loginView').classList.remove('hidden');
   selectedLoginRole = null;
@@ -2088,7 +2186,7 @@ async function saveVsMilestoneCore(status) {
   const { data, error } = await q.select();
   if (error) {
     setSyncState('offline', '儲存失敗');
-    showToast(isUniqueViolation(error) && !existing ? MS_VERSION_SQL_MSG + '（若已執行過 SQL，請按右上角「重新同步」後再試）' : '儲存失敗：' + error.message, 'error');
+    showToast(isUniqueViolation(error) && !existing ? MS_VERSION_SQL_MSG + '（若已執行過 SQL，系統會自動更新，請稍後再試）' : '儲存失敗：' + error.message, 'error');
     return false;
   }
   if (!data || !data.length) {
@@ -2184,7 +2282,7 @@ async function saveResSelfCore(status) {
   const { data, error } = await q.select();
   if (error) {
     setSyncState('offline', '儲存失敗');
-    showToast(isUniqueViolation(error) && !existing ? MS_VERSION_SQL_MSG + '（若已執行過 SQL，請按右上角「重新同步」後再試）' : '儲存失敗：' + error.message, 'error');
+    showToast(isUniqueViolation(error) && !existing ? MS_VERSION_SQL_MSG + '（若已執行過 SQL，系統會自動更新，請稍後再試）' : '儲存失敗：' + error.message, 'error');
     return false;
   }
   if (!data || !data.length) {
@@ -2203,6 +2301,45 @@ async function saveResSelfCore(status) {
   MS_UI.res.open = keepOpen; rerenderMs('res');
   showToast((status === 'submitted' ? 'Milestone 自評已送出' : '已儲存自評草稿') + `（${saved.eval_date}${existing ? '，更新同日期紀錄' : '，新增一筆'}）`);
   return true;
+}
+
+// ---- 自動更新時：只更新選單／清單，不重載表單內容 ----
+function refreshVsResidentOptions() {
+  const resList = staffUsers.filter(u => u.role === 'res');
+  const sel = document.getElementById('vsResidentSelect');
+  const cur = sel.value;
+  sel.innerHTML = resList.map(r => `<option value="${esc(r.id)}">${esc(resLabel(r))}</option>`).join('');
+  if (cur && resList.some(r => r.id === cur)) sel.value = cur;
+  if (sel.value !== vsPrevRes) vsPrevRes = sel.value;
+  const hSel = document.getElementById('histRes');
+  const hPrev = hSel.value;
+  hSel.innerHTML = '<option value="">全部住院醫師</option>' + resList.map(r => `<option value="${esc(r.id)}">${esc(resLabel(r))}</option>`).join('');
+  if (hPrev && resList.some(r => r.id === hPrev)) hSel.value = hPrev;
+  updateVsResLabels();
+  const chip = document.getElementById('userChip');
+  if (chip && currentUser) chip.textContent = currentUser.name + ' 醫師';
+}
+function refreshVsMsVersionOptions() {
+  const resId = document.getElementById('vsResidentSelect').value;
+  if (!currentUser || !resId) return;
+  const vers = msVersions(currentUser.id, resId);
+  const isNew = vsMsPick === NEW_VER;
+  fillVersionSelect('vsMsVersion', vers, isNew ? '' : vsMsPick, isNew, ' Milestone 評核');
+  updateDateHint('vsMsDateHint', document.getElementById('vsMsDate').value || todayStr(), vers);
+  if (!MS_DIRTY.vs && !isNew && !vers.some(v => v.eval_date === vsMsPick)) {
+    // 目前開啟的那一筆已被刪除，且使用者沒有未儲存的變更 → 改載入最新一筆
+    loadVsMilestoneForSelected();
+  }
+}
+function refreshResSelfVersionOptions() {
+  if (!currentUser) return;
+  const vers = selfVersions(currentUser.id);
+  const isNew = resSelfPick === NEW_VER;
+  fillVersionSelect('resSelfVersion', vers, isNew ? '' : resSelfPick, isNew, '自評');
+  updateDateHint('resSelfDateHint', document.getElementById('resSelfDate').value || todayStr(), vers);
+  if (!MS_DIRTY.res && !isNew && !vers.some(v => v.eval_date === resSelfPick)) loadResSelf();
+  const chip = document.getElementById('resWelcome');
+  if (chip && currentUser) chip.textContent = `${currentUser.level || ''} ${currentUser.name} 醫師`;
 }
 
 // =========================================================
@@ -2958,6 +3095,7 @@ function exportFullJson() {
   await loadAllData();
   populateLoginUsers();
   syncHeaderHeight();
+  startAutoRefresh();
 })();
 </script>
 </body>
