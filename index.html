@@ -709,6 +709,22 @@
       </div>
       <div class="table-wrap" id="tblVsHistWrap"></div>
     </div>
+    <div id="vsTabHistoryMs" class="card hidden">
+      <div class="card-title">
+        <span>我已填寫的 Milestone 評核紀錄</span>
+        <span class="card-sub" id="vsMsHistCount"></span>
+      </div>
+      <div class="table-tools">
+        <select id="msHistRes" class="inline-select" onchange="renderVsMsHistory()"></select>
+        <select id="msHistStatus" class="inline-select" onchange="renderVsMsHistory()">
+          <option value="">全部狀態</option>
+          <option value="submitted">已送出</option>
+          <option value="draft">草稿</option>
+        </select>
+        <span class="card-sub hide-on-phone">每個評核日期各一筆｜點欄位標題可排序</span>
+      </div>
+      <div class="table-wrap" id="tblVsMsHistWrap"></div>
+    </div>
   </section>
 
   <!-- RESIDENT VIEW -->
@@ -1412,7 +1428,8 @@ function applyAutoRefreshToView() {
     refreshVsResidentOptions();
     renderVsHistory();
     refreshVsMsVersionOptions();
-    renderEpaScales(); // 只重畫「上次」參考標籤，不動已填內容
+    renderEpaScales();
+    renderVsMsHistory(); // 只重畫「上次」參考標籤，不動已填內容
   } else if (role === 'res') {
     refreshResSelfVersionOptions();
   }
@@ -1601,6 +1618,12 @@ function initVsView() {
   const hPrev = hSel.value;
   hSel.innerHTML = '<option value="">全部住院醫師</option>' + resList.map(r => `<option value="${esc(r.id)}">${esc(resLabel(r))}</option>`).join('');
   if (hPrev && resList.some(r => r.id === hPrev)) hSel.value = hPrev;
+  const mhSel = document.getElementById('msHistRes');
+  if (mhSel) {
+    const mhPrev = mhSel.value;
+    mhSel.innerHTML = '<option value="">全部住院醫師</option>' + resList.map(r => `<option value="${esc(r.id)}">${esc(resLabel(r))}</option>`).join('');
+    if (mhPrev && resList.some(r => r.id === mhPrev)) mhSel.value = mhPrev;
+  }
 
   // Populate EPA Procedures
   document.getElementById('epaProc').innerHTML = EPA_PROCEDURES.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
@@ -1608,6 +1631,7 @@ function initVsView() {
   resetMsUi('vs');
   loadVsMilestoneForSelected();
   renderVsHistory();
+  renderVsMsHistory();
   updateVsResLabels();
   setSaveStatus('', '');
 }
@@ -1623,6 +1647,8 @@ function switchVsTab(tab) {
   ['epa', 'ms', 'history'].forEach(t => {
     document.getElementById('vsTab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
   });
+  document.getElementById('vsTabHistoryMs').classList.toggle('hidden', tab !== 'history');
+  if (tab === 'history') { renderVsHistory(); renderVsMsHistory(); }
   document.getElementById('tabBtnEpa').classList.toggle('active', tab === 'epa');
   document.getElementById('tabBtnMs').classList.toggle('active', tab === 'ms');
   document.getElementById('tabBtnHistory').classList.toggle('active', tab === 'history');
@@ -2323,6 +2349,12 @@ function refreshVsResidentOptions() {
   const hPrev = hSel.value;
   hSel.innerHTML = '<option value="">全部住院醫師</option>' + resList.map(r => `<option value="${esc(r.id)}">${esc(resLabel(r))}</option>`).join('');
   if (hPrev && resList.some(r => r.id === hPrev)) hSel.value = hPrev;
+  const mhSel = document.getElementById('msHistRes');
+  if (mhSel) {
+    const mhPrev = mhSel.value;
+    mhSel.innerHTML = '<option value="">全部住院醫師</option>' + resList.map(r => `<option value="${esc(r.id)}">${esc(resLabel(r))}</option>`).join('');
+    if (mhPrev && resList.some(r => r.id === mhPrev)) mhSel.value = mhPrev;
+  }
   updateVsResLabels();
   const chip = document.getElementById('userChip');
   if (chip && currentUser) chip.textContent = currentUser.name + ' 醫師';
@@ -2348,6 +2380,50 @@ function refreshResSelfVersionOptions() {
   if (!MS_DIRTY.res && !isNew && !vers.some(v => v.eval_date === resSelfPick)) loadResSelf();
   const chip = document.getElementById('resWelcome');
   if (chip && currentUser) chip.textContent = `${currentUser.level || ''} ${currentUser.name} 醫師`;
+}
+
+// ---- 我的評核紀錄：Milestone（本人填寫的所有日期版本） ----
+function msHistKey(m) { return `${m.resident_id}|${m.eval_date}`; }
+function renderVsMsHistory() {
+  if (!currentUser || currentUser.role !== 'vs') return;
+  const fRes = document.getElementById('msHistRes').value;
+  const fSt = document.getElementById('msHistStatus').value;
+  const all = msEvals.filter(m => m.attending_id === currentUser.id && m.status !== 'empty');
+  const list = all.filter(m => (!fRes || m.resident_id === fRes) && (!fSt || (fSt === 'submitted' ? m.status === 'submitted' : m.status !== 'submitted')));
+  const nSub = all.filter(m => m.status === 'submitted').length;
+  document.getElementById('vsMsHistCount').textContent = `共 ${all.length} 筆（已送出 ${nSub}／草稿 ${all.length - nSub}）${list.length !== all.length ? `｜篩選後 ${list.length} 筆` : ''}`;
+  const stBadge = m => m.status === 'submitted' ? '<span class="badge badge-success">已送出</span>' : '<span class="badge badge-warn">草稿</span>';
+  const filled = m => ALL_MS_ITEMS.filter(it => m.scores?.[it.id] !== undefined).length;
+  const keyAttr = m => `data-key="${esc(msHistKey(m))}"`;
+  tblDraw('tblVsMsHist', [
+    { key: 'd', label: '評核日期', cls: 'nw', html: m => esc(m.eval_date || '-'), sort: m => m.eval_date || '' },
+    { key: 'r', label: '住院醫師', html: m => esc(resLabelById(m.resident_id)), sort: m => resLabelById(m.resident_id) },
+    { key: 'n', label: '已填項數', num: true, html: m => `${filled(m)} / ${ALL_MS_ITEMS.length}`, sort: m => filled(m) },
+    { key: 's', label: '狀態', html: m => stBadge(m), sort: m => m.status },
+    { key: 'a', label: '操作', html: m => `<button class="btn btn-outline btn-sm" ${keyAttr(m)} onclick="openMsHistoryRecord(this.dataset.key)">${m.status === 'submitted' ? '查看／修改' : '繼續填寫'}</button>`, sort: () => null }
+  ], list, {
+    defKey: 'd', defDir: 'desc',
+    empty: fRes ? `您尚未對 ${esc(resLabelById(fRes))} 填寫 Milestone 評核` : '尚無符合條件的 Milestone 評核紀錄',
+    cardHtml: m => `<article class="rec-card">
+        <div class="rec-card-top"><span class="rec-date">${esc(m.eval_date || '-')}</span>${stBadge(m)}</div>
+        <div class="rec-card-row"><span>住院醫師</span><b>${esc(resLabelById(m.resident_id))}</b></div>
+        <div class="rec-card-row"><span>已填項數</span><b>${filled(m)} / ${ALL_MS_ITEMS.length}</b></div>
+        <div class="rec-card-actions"><button class="btn btn-outline" ${keyAttr(m)} onclick="openMsHistoryRecord(this.dataset.key)">${m.status === 'submitted' ? '查看／修改' : '繼續填寫'}</button></div>
+      </article>`
+  });
+}
+function openMsHistoryRecord(key) {
+  const i = key.indexOf('|');
+  const resId = key.slice(0, i), date = key.slice(i + 1);
+  const rec = msEvals.find(m => m.attending_id === currentUser.id && m.resident_id === resId && m.eval_date === date);
+  if (!rec) return showToast('找不到這筆 Milestone 紀錄，請稍後再試', 'error');
+  const curRes = document.getElementById('vsResidentSelect').value;
+  if (MS_DIRTY.vs && !(curRes === resId && vsMsPick === date) && !confirm('目前 Milestone 有尚未儲存的變更，開啟這筆紀錄將會捨棄這些變更，確定要開啟嗎？')) return;
+  const sel = document.getElementById('vsResidentSelect');
+  sel.value = resId; vsPrevRes = resId;
+  loadVsMilestoneForSelected(date);
+  updateVsResLabels();
+  switchVsTab('ms');
 }
 
 // =========================================================
