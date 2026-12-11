@@ -383,6 +383,22 @@
     .rec-card-actions .btn { min-height: 48px; width: 100%; }
 
     /* Resident grade dropdown (secretary staff list) */
+    /* ---------- Previous-record reference ---------- */
+    .prev-note { font-size: 13px; font-weight: 700; color: #475569; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; padding: 8px 12px; margin: 0 0 10px; line-height: 1.5; }
+    .prev-note b { color: var(--primary); }
+    .entrust-card { position: relative; }
+    .prev-tag { position: absolute; top: -9px; right: 6px; font-style: normal; font-size: 11px; font-weight: 800; color: #fff; background: #475569; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+    .prev-ref { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: #475569; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 999px; padding: 1px 9px; white-space: nowrap; }
+    .prev-ref.none { color: var(--muted); font-weight: 600; background: #fff; }
+    .eval-row-title .prev-ref { margin-left: 6px; vertical-align: middle; }
+    /* ---------- Version (per-date records) ---------- */
+    .ver-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-end; margin: 0 0 12px; padding: 10px 12px; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; }
+    .ver-pick { flex: 0 1 320px; min-width: 220px; }
+    .ver-pick select { min-height: 44px; font-weight: 700; }
+    .ver-note { flex: 1 1 240px; font-size: 12.5px; color: #0c4a6e; line-height: 1.5; }
+    .th-sub { font-size: 11px; font-weight: 600; color: var(--muted); margin-top: 1px; }
+    .date-hint { font-size: 12.5px; margin-top: 4px; font-weight: 700; color: var(--muted); min-height: 18px; }
+    .date-hint.new { color: #166534; } .date-hint.overwrite { color: #b45309; }
     select.level-select { width: auto; min-width: 92px; min-height: 44px; padding: 6px 30px 6px 12px; font-size: 16px; font-weight: 700; }
 
     /* ---------- Modal & Toast ---------- */
@@ -569,7 +585,7 @@
       <div class="grid grid-3">
         <div>
           <label for="epaDate">評核日期</label>
-          <input type="date" id="epaDate" />
+          <input type="date" id="epaDate" onchange="renderEpaScales()" />
         </div>
         <div>
           <label for="epaHospital">訓練院區</label>
@@ -577,15 +593,16 @@
         </div>
         <div>
           <label for="epaProc">EPA 項目／手術處置</label>
-          <select id="epaProc" onchange="toggleOtherProc()"></select>
+          <select id="epaProc" onchange="toggleOtherProc(); renderEpaScales()"></select>
         </div>
       </div>
       <div id="epaOtherProcWrap" class="mt-2 hidden">
         <label for="epaOtherProc">其他項目說明</label>
-        <input type="text" id="epaOtherProc" placeholder="請輸入具體手術或臨床處置名稱" />
+        <input type="text" id="epaOtherProc" onchange="renderEpaScales()" placeholder="請輸入具體手術或臨床處置名稱" />
       </div>
 
       <div class="section-label">② 整體信賴等級（Entrustment Level 1–5）</div>
+      <div class="prev-note" id="epaPrevNote"></div>
       <div class="entrust-grid" id="epaOverallScale"></div>
 
       <div class="section-label">③ 分項核心表現評分
@@ -641,16 +658,25 @@
         <span>神經外科 Milestone 里程碑評核</span>
         <span class="badge badge-muted" id="vsMsStatusBadge">尚未填寫</span>
       </div>
+      <div class="ver-bar">
+        <div class="ver-pick">
+          <label for="vsMsVersion">評核版本（依日期）</label>
+          <select id="vsMsVersion" onchange="onVsMsVersionChange()"></select>
+        </div>
+        <div class="ver-note">每個「評核日期」各保留一筆紀錄；換一個新日期再儲存＝新增一筆，舊日期的紀錄不會被覆蓋。</div>
+      </div>
       <div class="grid grid-2">
         <div>
           <label for="vsMsDate">評核日期</label>
-          <input type="date" id="vsMsDate" />
+          <input type="date" id="vsMsDate" onchange="onVsMsDateChange()" />
+          <div class="date-hint" id="vsMsDateHint"></div>
         </div>
         <div>
           <label>受評住院醫師</label>
           <div style="min-height:46px;display:flex;align-items:center;font-weight:800;font-size:16px;color:var(--primary)" id="vsMsResidentName">-</div>
         </div>
       </div>
+      <div class="prev-note" id="vsMsPrevNote"></div>
       <div id="vsMsSummary"></div>
       <div id="vsMsTools"></div>
       <div id="vsMsContainer"></div>
@@ -698,9 +724,17 @@
         <span>我的 Milestone 里程碑自評</span>
         <span class="card-sub">含 114.12.30 基準資料</span>
       </div>
+      <div class="ver-bar">
+        <div class="ver-pick">
+          <label for="resSelfVersion">自評版本（依日期）</label>
+          <select id="resSelfVersion" onchange="onResSelfVersionChange()"></select>
+        </div>
+        <div class="ver-note">每個「自評日期」各保留一筆紀錄；換一個新日期再儲存＝新增一筆，舊日期的自評不會被覆蓋。</div>
+      </div>
       <div style="max-width:320px">
         <label for="resSelfDate">自評日期</label>
-        <input type="date" id="resSelfDate" />
+        <input type="date" id="resSelfDate" onchange="onResSelfDateChange()" />
+        <div class="date-hint" id="resSelfDateHint"></div>
       </div>
       <div id="resMsSummary"></div>
       <div id="resMsTools"></div>
@@ -726,6 +760,7 @@
       <div class="flex-gap">
         <button class="btn btn-accent btn-sm" onclick="exportEpaCsv()">⬇ EPA 明細 CSV</button>
         <button class="btn btn-primary btn-sm" onclick="exportMilestoneModeCsv()">⬇ Milestone 眾數 CSV</button>
+        <button class="btn btn-primary btn-sm" onclick="exportMilestoneAllVersionsCsv()">⬇ Milestone 全部版本 CSV</button>
         <button class="btn btn-outline btn-sm" onclick="exportFullJson()">⬇ 備份 JSON</button>
       </div>
     </div>
@@ -777,11 +812,11 @@
           <div id="dashDist"></div>
         </div>
         <div class="card">
-          <div class="card-title"><span>EPA 月趨勢</span><span class="card-sub">長條＝筆數｜折線＝平均等級</span></div>
+          <div class="card-title"><span>EPA 月趨勢</span><span class="card-sub">長條＝筆數｜折線＝眾數等級</span></div>
           <div id="dashTrend"></div>
         </div>
         <div class="card">
-          <div class="card-title"><span>各住院醫師 EPA 筆數</span><span class="card-sub">右側為平均等級</span></div>
+          <div class="card-title"><span>各住院醫師 EPA 筆數</span><span class="card-sub">右側為眾數等級</span></div>
           <div id="dashResBars"></div>
         </div>
         <div class="card">
@@ -827,12 +862,8 @@
       <div class="stat-cards" id="sumCards"></div>
       <div class="grid grid-2">
         <div class="card">
-          <div class="card-title"><span>EPA 核心能力雷達圖（平均信賴等級）</span></div>
+          <div class="card-title"><span>EPA 核心能力雷達圖（信賴等級眾數）</span></div>
           <div class="radar-wrap" id="secEpaRadar"></div>
-        </div>
-        <div class="card">
-          <div class="card-title"><span>Milestone 各類別：主治平均 vs 自評</span></div>
-          <div id="sumDomainCmp"></div>
         </div>
       </div>
       <div class="card">
@@ -854,6 +885,17 @@
           <button class="btn btn-outline btn-sm" onclick="exportTbl('tblSumMs','Milestone彙總')">⬇ CSV</button>
         </div>
         <div class="table-wrap" id="tblSumMsWrap"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <span>Milestone 評核版本紀錄（所有日期）</span>
+          <span class="card-sub">每個評核日期各保留一筆；上方統計預設採計「各主治醫師最新一筆（已送出）」</span>
+        </div>
+        <div class="table-tools">
+          <button class="btn btn-outline btn-sm" onclick="exportTbl('tblMsVer','Milestone版本紀錄')">⬇ 本表 CSV</button>
+          <button class="btn btn-outline btn-sm" onclick="exportMilestoneAllVersionsCsv()">⬇ 全部住院醫師（含各項分數）CSV</button>
+        </div>
+        <div class="table-wrap" id="tblMsVerWrap"></div>
       </div>
     </div>
 
@@ -879,7 +921,7 @@
             <option value="proc">手術項目（70）</option>
           </select>
         </div>
-        <p class="muted" style="margin-top:-2px">主治平均／眾數採計已送出之主治評核；自評為住院醫師自評數值；差距＝主治平均 − 自評平均。</p>
+        <p class="muted" style="margin-top:-2px">眾數採計已送出之主治評核（每位主治醫師採最新一筆）。</p>
         <div class="table-wrap" id="tblItemMsWrap"></div>
       </div>
     </div>
@@ -1073,6 +1115,31 @@ let staffUsers = [];
 let epaEvals = [];
 let msEvals = [];
 let msSelfEvals = [];
+
+// ---- 多版本紀錄：Milestone 每個「評核日期」各保留一筆 ----
+const recStamp = r => `${r?.eval_date || ''}|${r?.updated_at || ''}`;
+function latestOf(list) { return list.reduce((b, r) => (!b || recStamp(r) > recStamp(b)) ? r : b, null); }
+// 主治 Milestone：每位（主治×住院醫師）取最新一筆
+function msLatest(list) {
+  const m = new Map();
+  list.forEach(r => { const k = r.attending_id + '|' + r.resident_id; const c = m.get(k); if (!c || recStamp(r) > recStamp(c)) m.set(k, r); });
+  return [...m.values()];
+}
+function msVersions(attId, resId) {
+  return msEvals.filter(m => m.attending_id === attId && m.resident_id === resId && m.status !== 'empty')
+    .sort((a, b) => recStamp(b).localeCompare(recStamp(a)));
+}
+function selfVersions(resId) {
+  return msSelfEvals.filter(s => s.resident_id === resId).sort((a, b) => recStamp(b).localeCompare(recStamp(a)));
+}
+// 住院醫師自評：優先採最新「已送出」，沒有才用最新草稿
+function selfLatest(resId) {
+  const l = msSelfEvals.filter(s => s.resident_id === resId);
+  const sub = l.filter(s => s.status === 'submitted');
+  return latestOf(sub.length ? sub : l);
+}
+const MS_VERSION_SQL_MSG = '資料庫尚未升級為「每個日期一筆」的多版本紀錄：請先請管理者在 Supabase 執行 SQL 遷移（migration_multi_version.sql）。在此之前，只能修改同一天日期的那一筆。';
+function isUniqueViolation(err) { return !!err && (err.code === '23505' || /duplicate key|unique constraint|already exists/i.test(err.message || '')); }
 let currentUser = null;
 let selectedLoginRole = null;
 let currentEpaOverall = 3;
@@ -1096,8 +1163,13 @@ function avg(arr) { return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.len
 function fmt1(v) { return v === null || v === undefined || isNaN(v) ? '-' : (Math.round(v * 100) / 100).toFixed(2); }
 function lvChip(v, prefix = 'Lv.') {
   if (v === null || v === undefined || v === '-' || v === '' || (typeof v === 'number' && isNaN(v))) return '<span class="lv lv-none">-</span>';
-  const n = Math.min(5, Math.max(1, Math.round(Number(String(v).split('/')[0]))));
+  const n = Math.min(5, Math.max(1, Math.round(modeKey(v))));
   return `<span class="lv lv-${n}">${prefix}${typeof v === 'number' && !Number.isInteger(v) ? v.toFixed(2) : v}</span>`;
+}
+// 眾數若有並列，顯示為「3、4」（用頓號，Excel 不會誤判成日期）；排序／配色以其中最高者為準
+function modeKey(v) {
+  const n = String(v).split(/[、\/,\s]+/).map(Number).filter(x => !isNaN(x));
+  return n.length ? Math.max(...n) : NaN;
 }
 function lvChipMode(modeStr) { return modeStr === '-' ? lvChip('-') : lvChip(modeStr); }
 function distCounts(vals) { const c = [0, 0, 0, 0, 0]; vals.forEach(v => { if (v >= 1 && v <= 5) c[Math.round(v) - 1]++; }); return c; }
@@ -1163,7 +1235,7 @@ function tblSort(id, key) {
 function exportTbl(id, name) {
   const t = TBL[id]; if (!t) return;
   const rows = tblSorted(id);
-  const strip = h => String(h).replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
+  const strip = h => String(h).replace(/<\/?(?:div|br)[^>]*>/g, ' ').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim();
   const lines = [t.cols.map(c => csvEscape(strip(c.label))).join(',')];
   rows.forEach(r => lines.push(t.cols.map(c => csvEscape(c.csv ? c.csv(r) : strip(c.html(r)))).join(',')));
   downloadFile(`CGMH_NS_${name}_${todayStr()}.csv`, '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8;');
@@ -1240,29 +1312,23 @@ async function loadAllData() {
 
 async function ensure114SelfSeeds() {
   const residents = staffUsers.filter(u => u.role === 'res');
-  const toUpsert = [];
   for (const r of residents) {
-    const existing = msSelfEvals.find(s => s.resident_id === r.id);
-    const hasExact86 = existing && existing.scores && existing.scores['M01'] !== undefined;
-    if (!hasExact86 && DEFAULT_SELF_114_12_30[r.id]) {
-      toUpsert.push({
-        resident_id: r.id,
-        eval_date: '2025-12-30',
-        scores: DEFAULT_SELF_114_12_30[r.id],
-        as_counts: existing?.as_counts || {},
-        status: 'submitted'
-      });
-    }
-  }
-  if (toUpsert.length > 0) {
-    const { data, error } = await sb.from('milestone_self_evaluations').upsert(toUpsert).select();
-    if (!error && data) {
-      data.forEach(saved => {
-        const idx = msSelfEvals.findIndex(s => s.resident_id === saved.resident_id);
-        if (idx >= 0) msSelfEvals[idx] = saved;
-        else msSelfEvals.push(saved);
-      });
-    }
+    if (!DEFAULT_SELF_114_12_30[r.id]) continue;
+    const mine = msSelfEvals.filter(s => s.resident_id === r.id);
+    // 只要該住院醫師已有任何一筆採 86 項格式的自評，就不再植入預設值
+    if (mine.some(s => s.scores && s.scores['M01'] !== undefined)) continue;
+    const seedDate = '2025-12-30';
+    const same = mine.find(s => s.eval_date === seedDate);
+    try {
+      const q = same
+        ? sb.from('milestone_self_evaluations').update({ scores: DEFAULT_SELF_114_12_30[r.id], status: 'submitted' }).eq('resident_id', r.id).eq('eval_date', seedDate)
+        : sb.from('milestone_self_evaluations').insert({ resident_id: r.id, eval_date: seedDate, scores: DEFAULT_SELF_114_12_30[r.id], as_counts: {}, status: 'submitted' });
+      const { data, error } = await q.select();
+      if (error || !data || !data[0]) continue;
+      const saved = data[0];
+      const idx = msSelfEvals.findIndex(s => s.resident_id === saved.resident_id && s.eval_date === saved.eval_date);
+      if (idx >= 0) msSelfEvals[idx] = saved; else msSelfEvals.push(saved);
+    } catch (e) { console.warn('seed self eval skipped', e); }
   }
 }
 
@@ -1467,6 +1533,7 @@ function onVsResidentChange() {
   vsPrevRes = sel.value;
   loadVsMilestoneForSelected();
   updateVsResLabels();
+  renderEpaScales();
   setSaveStatus('', '');
 }
 
@@ -1504,10 +1571,34 @@ const ENTRUST_TEXT = {
 };
 const DIM_WORD = { 1: '劣', 2: '差', 3: '可', 4: '良', 5: '優' };
 
+// ---- 上次紀錄參考 ----
+const slashDate = d => String(d || '').replace(/-/g, '/');
+function lvRoman(v) { return v === '未評' ? '未評' : (ROMAN_LEVELS[v] || v); }
+// EPA：同一位主治 × 同一位住院醫師 × 同一個 EPA 項目，日期早於目前表單日期的最近一筆
+function epaPrevRecord() {
+  if (!currentUser) return null;
+  const resId = document.getElementById('vsResidentSelect').value;
+  const proc = document.getElementById('epaProc').value;
+  const other = (document.getElementById('epaOtherProc').value || '').trim().toLowerCase();
+  const date = document.getElementById('epaDate').value || todayStr();
+  const editId = document.getElementById('epaEditId').value;
+  return latestOf(epaEvals.filter(e => e.attending_id === currentUser.id && e.resident_id === resId && e.procedure_id === proc
+    && (proc !== 'OTHER' || (e.other_proc || '').trim().toLowerCase() === other)
+    && e.id !== editId && (e.eval_date || '') < date));
+}
+const prevRef = (txt, none) => `<span class="prev-ref ${none ? 'none' : ''}">${txt}</span>`;
+
 function renderEpaScales() {
+  const prev = epaPrevRecord();
+  const pd = prev ? `（${slashDate(prev.eval_date)}）` : '';
+  const prevTxt = v => !prev ? prevRef('上次：無', true) : (v === undefined || v === null ? prevRef('上次：未填' + pd, true) : prevRef(`上次：${v}${pd}`));
+  const note = document.getElementById('epaPrevNote');
+  if (note) note.innerHTML = prev
+    ? `上次評核（同一住院醫師、同一 EPA 項目）：<b>${slashDate(prev.eval_date)}</b>｜信賴等級 <b>Lv.${prev.scores?.overall ?? '-'}</b>${prev.status === 'submitted' ? '' : '（草稿）'}`
+    : '上次評核：<b>無</b>（您尚未評核過此住院醫師的這個 EPA 項目）';
   const ovWrap = document.getElementById('epaOverallScale');
   ovWrap.innerHTML = [1, 2, 3, 4, 5].map(v =>
-    `<button type="button" class="entrust-card ${currentEpaOverall === v ? 'selected v' + v : ''}" title="${ENTRUST_TEXT[v][1]}" onclick="setEpaOverall(${v})"><b>Lv.${v}</b><span>${ENTRUST_TEXT[v][0]}</span></button>`
+    `<button type="button" class="entrust-card ${currentEpaOverall === v ? 'selected v' + v : ''}" title="${ENTRUST_TEXT[v][1]}" onclick="setEpaOverall(${v})">${prev && prev.scores?.overall === v ? `<i class="prev-tag">上次 ${slashDate(prev.eval_date).slice(5)}</i>` : ''}<b>Lv.${v}</b><span>${ENTRUST_TEXT[v][0]}</span></button>`
   ).join('');
 
   const dimWrap = document.getElementById('epaDimensionsList');
@@ -1520,7 +1611,7 @@ function renderEpaScales() {
       <div class="eval-row">
         <div class="dim-row">
           <div>
-            <div class="eval-row-title">${d.title}</div>
+            <div class="eval-row-title">${d.title}${prevTxt(prev?.scores?.dims?.[d.key])}</div>
             <div class="eval-row-sub">${d.desc}</div>
           </div>
           <div class="scale-group fill-m">${btns}</div>
@@ -1539,14 +1630,21 @@ function saveEpa(status) { return runSave(() => saveEpaCore(status)); }
 async function saveEpaCore(status) {
   const resId = document.getElementById('vsResidentSelect').value;
   if (!resId) return showToast('請選擇住院醫師');
-  const editId = document.getElementById('epaEditId').value;
+  let editId = document.getElementById('epaEditId').value;
+  const dateVal = document.getElementById('epaDate').value || todayStr();
+  const orig = editId ? epaEvals.find(e => e.id === editId) : null;
+  // 編輯舊紀錄時若改了日期：讓使用者選擇「另存新紀錄（保留原日期那筆）」或「直接改原紀錄的日期」
+  if (orig && orig.eval_date && orig.eval_date !== dateVal) {
+    const asNew = confirm(`這筆 EPA 原本的評核日期是 ${orig.eval_date}，你改成了 ${dateVal}。\n\n按「確定」＝另存為一筆新紀錄（${dateVal}），原 ${orig.eval_date} 那筆保留。\n按「取消」＝直接把原紀錄的日期改成 ${dateVal}（不新增）。`);
+    if (asNew) editId = '';
+  }
   const id = editId || `EPA_${currentUser.id}_${resId}_${Date.now()}`;
   const payload = {
     id,
     attending_id: currentUser.id,
     resident_id: resId,
     hospital: document.getElementById('epaHospital').value.trim() || '嘉義長庚紀念醫院',
-    eval_date: document.getElementById('epaDate').value || todayStr(),
+    eval_date: dateVal,
     procedure_id: document.getElementById('epaProc').value,
     other_proc: document.getElementById('epaOtherProc').value.trim(),
     scores: { overall: currentEpaOverall, dims: currentEpaDims },
@@ -1573,7 +1671,7 @@ async function saveEpaCore(status) {
   else epaEvals.unshift(saved);
 
   setSyncState('online', '雲端已同步');
-  showToast(status === 'submitted' ? `EPA 評核已正式送出（${resLabelById(resId)}）` : `已儲存 EPA 草稿（${resLabelById(resId)}）`);
+  showToast(status === 'submitted' ? `EPA 評核已正式送出（${resLabelById(resId)}｜${dateVal}）` : `已儲存 EPA 草稿（${resLabelById(resId)}｜${dateVal}）`);
   resetEpaForm();
   renderVsHistory();
   return true;
@@ -1586,7 +1684,7 @@ function editEpaRecord(id) {
   vsPrevRes = rec.resident_id;
   updateVsResLabels();
   document.getElementById('epaEditId').value = rec.id;
-  document.getElementById('epaEditBadge').textContent = '編輯現有紀錄';
+  document.getElementById('epaEditBadge').textContent = `編輯現有紀錄 ${rec.eval_date || ''}`;
   document.getElementById('epaDate').value = rec.eval_date;
   document.getElementById('epaHospital').value = rec.hospital || '嘉義長庚紀念醫院';
   document.getElementById('epaProc').value = rec.procedure_id;
@@ -1622,7 +1720,7 @@ function renderVsHistory() {
         <button class="btn btn-danger btn-sm" data-id="${esc(e.id)}" onclick="askDeleteEpaRecord(this.dataset.id)">刪除</button>
       </div>`, sort: () => null }
   ], myList, {
-    defKey: 'd', defDir: 'desc', empty: '尚無符合條件的 EPA 評核紀錄',
+    defKey: 'd', defDir: 'desc', empty: fRes && !all.some(e => e.resident_id === fRes) ? `您尚未評核過 ${esc(resLabelById(fRes))}（此頁只列出您本人填寫的 EPA 紀錄；每次評核日期各自一筆）` : '尚無符合條件的 EPA 評核紀錄',
     cardHtml: e => {
       const st = e.status === 'submitted'
         ? '<span class="badge badge-success">已送出</span>'
@@ -1770,12 +1868,30 @@ function msItemVisible(it, val, ui) {
   return true;
 }
 
+// Milestone：同一位主治 × 同一位住院醫師，日期早於目前表單日期的最近一筆
+function msPrevRecord(resId) {
+  const date = document.getElementById('vsMsDate').value || todayStr();
+  return latestOf(msVersions(currentUser.id, resId).filter(m => (m.eval_date || '') < date));
+}
+function prevMsHtml(prevRec, itemId, key) {
+  if (key !== 'vs') return '';
+  if (!prevRec) return prevRef('上次：無', true);
+  const v = prevRec.scores?.[itemId];
+  const pd = `（${slashDate(prevRec.eval_date)}）`;
+  if (v === undefined || v === null) return prevRef('上次：未填' + pd, true);
+  return prevRef(`上次：${lvRoman(v)}${v === '未評' ? '' : ' Lv' + v}${pd}`);
+}
 function renderMilestoneForm(containerId, scoresObj, fnName, resIdForRef = null, asObj = null, asFnName = null) {
   const key = containerId.startsWith('vs') ? 'vs' : 'res';
   MS_ARGS[key] = [containerId, scoresObj, fnName, resIdForRef, asObj, asFnName];
   const ui = MS_UI[key];
   const filtering = !!ui.q || ui.mode !== 'all';
-  const selfRec = resIdForRef ? msSelfEvals.find(s => s.resident_id === resIdForRef) : null;
+  const selfRec = resIdForRef ? selfLatest(resIdForRef) : null;
+  const prevRec = (key === 'vs' && resIdForRef) ? msPrevRecord(resIdForRef) : null;
+  const prevNote = document.getElementById('vsMsPrevNote');
+  if (key === 'vs' && prevNote) prevNote.innerHTML = prevRec
+    ? `上次評核（您評此住院醫師）：<b>${slashDate(prevRec.eval_date)}</b>${prevRec.status === 'submitted' ? '' : '（草稿）'}｜每題右側「上次」為該次的評分`
+    : (resIdForRef ? '上次評核：<b>無</b>（您尚未評核過此住院醫師，或這是最早一筆）' : '');
   const wrap = document.getElementById(containerId);
   const keepY = window.scrollY;
 
@@ -1811,7 +1927,7 @@ function renderMilestoneForm(containerId, scoresObj, fnName, resIdForRef = null,
         </div>` : '';
       return `
         <div class="ms-item ${val === undefined ? 'unfilled' : ''}" id="${key}-${it.id}">
-          <div class="ms-item-title"><span class="badge badge-muted code">${it.id}</span><span>${esc(it.title)}</span> ${selfVal}</div>
+          <div class="ms-item-title"><span class="badge badge-muted code">${it.id}</span><span>${esc(it.title)}</span> ${selfVal}${prevMsHtml(prevRec, it.id, key)}</div>
           <div class="scale-group">${opts}</div>
           ${asInputs}
         </div>`;
@@ -1878,11 +1994,33 @@ function jumpNextUnfilled(key) {
   if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('highlight'); setTimeout(() => el.classList.remove('highlight'), 1500); }
 }
 
+// ---- 版本（每個評核日期一筆）共用 ----
+const NEW_VER = '__new__';
+function fillVersionSelect(selId, vers, curDate, isNew, noun) {
+  const sel = document.getElementById(selId);
+  sel.innerHTML = vers.map(r => `<option value="${esc(r.eval_date)}">${esc(r.eval_date)}｜${r.status === 'submitted' ? '已送出' : '草稿'}</option>`).join('')
+    + `<option value="${NEW_VER}">＋ 新增另一個日期的${noun}（空白）</option>`;
+  sel.value = isNew ? NEW_VER : curDate;
+}
+function updateDateHint(hintId, date, vers) {
+  const el = document.getElementById(hintId); if (!el) return;
+  const hit = vers.some(r => r.eval_date === date);
+  el.className = 'date-hint ' + (hit ? 'overwrite' : 'new');
+  el.textContent = hit ? `此日期（${date}）已有紀錄：儲存會更新該筆` : `此日期（${date}）尚無紀錄：儲存會新增一筆（其他日期的紀錄不受影響）`;
+}
+
 // VS Milestone
-function loadVsMilestoneForSelected() {
+let vsMsPick = '';
+function loadVsMilestoneForSelected(pick) {
   const resId = document.getElementById('vsResidentSelect').value;
-  const existing = msEvals.find(m => m.attending_id === currentUser.id && m.resident_id === resId);
+  const vers = msVersions(currentUser.id, resId);
+  let existing = null;
+  if (pick !== NEW_VER) existing = pick ? (vers.find(v => v.eval_date === pick) || null) : latestOf(vers);
+  const isNew = !existing;
+  vsMsPick = isNew ? NEW_VER : existing.eval_date;
+  fillVersionSelect('vsMsVersion', vers, existing?.eval_date, isNew, ' Milestone 評核');
   document.getElementById('vsMsDate').value = existing?.eval_date || todayStr();
+  updateDateHint('vsMsDateHint', document.getElementById('vsMsDate').value, vers);
   currentVsMsScores = { ...(existing?.scores || {}) };
   currentVsMsAs = JSON.parse(JSON.stringify(existing?.as_counts || {}));
   MS_DIRTY.vs = false;
@@ -1890,16 +2028,28 @@ function loadVsMilestoneForSelected() {
   const badge = document.getElementById('vsMsStatusBadge');
   if (!existing || existing.status === 'empty') {
     badge.className = 'badge badge-muted';
-    badge.textContent = '尚未填寫';
+    badge.textContent = vers.length ? '新評核（未儲存）' : '尚未填寫';
   } else if (existing.status === 'draft') {
     badge.className = 'badge badge-warn';
-    badge.textContent = '草稿中';
+    badge.textContent = `草稿中 ${existing.eval_date}`;
   } else {
     badge.className = 'badge badge-success';
-    badge.textContent = '已送出';
+    badge.textContent = `已送出 ${existing.eval_date}`;
   }
   renderMilestoneForm('vsMsContainer', currentVsMsScores, 'setVsMsScore', resId, currentVsMsAs, 'setVsMsAs');
   updateMsProgress('vs', currentVsMsScores);
+}
+function onVsMsVersionChange() {
+  const sel = document.getElementById('vsMsVersion');
+  if (MS_DIRTY.vs && !confirm('目前 Milestone 有尚未儲存的變更，切換版本將會捨棄這些變更，確定要切換嗎？')) { sel.value = vsMsPick; return; }
+  loadVsMilestoneForSelected(sel.value);
+  setSaveStatus('', '');
+}
+function onVsMsDateChange() {
+  const resId = document.getElementById('vsResidentSelect').value;
+  updateDateHint('vsMsDateHint', document.getElementById('vsMsDate').value || todayStr(), msVersions(currentUser.id, resId));
+  MS_DIRTY.vs = true; updateMsProgress('vs', currentVsMsScores);
+  rerenderMs('vs');
 }
 
 function toggleSelfRef() {
@@ -1926,34 +2076,35 @@ function saveVsMilestone(status) { return runSave(() => saveVsMilestoneCore(stat
 async function saveVsMilestoneCore(status) {
   const resId = document.getElementById('vsResidentSelect').value;
   if (!resId) return false;
-  const asCounts = currentVsMsAs;
-  const payload = {
-    id: `MS_${currentUser.id}_${resId}`,
-    attending_id: currentUser.id,
-    resident_id: resId,
-    eval_date: document.getElementById('vsMsDate').value || todayStr(),
-    scores: currentVsMsScores,
-    as_counts: asCounts,
-    status,
-    updated_at: new Date().toISOString()
-  };
+  const date = document.getElementById('vsMsDate').value || todayStr();
+  // 每個「主治 × 住院醫師 × 評核日期」各自一筆：同日期 = 更新該筆；新日期 = 新增一筆
+  const existing = msEvals.find(m => m.attending_id === currentUser.id && m.resident_id === resId && m.eval_date === date);
+  const fields = { eval_date: date, scores: currentVsMsScores, as_counts: currentVsMsAs, status, updated_at: new Date().toISOString() };
 
   setSyncState('syncing', '儲存 Milestone...');
-  const { data, error } = await sb.from('milestone_evaluations').upsert(payload, { onConflict: 'attending_id,resident_id' }).select();
+  const q = existing
+    ? sb.from('milestone_evaluations').update(fields).eq('id', existing.id)
+    : sb.from('milestone_evaluations').insert({ id: `MS_${currentUser.id}_${resId}_${date.replace(/-/g, '')}`, attending_id: currentUser.id, resident_id: resId, ...fields });
+  const { data, error } = await q.select();
   if (error) {
     setSyncState('offline', '儲存失敗');
-    showToast('儲存失敗：' + error.message);
+    showToast(isUniqueViolation(error) && !existing ? MS_VERSION_SQL_MSG + '（若已執行過 SQL，請按右上角「重新同步」後再試）' : '儲存失敗：' + error.message, 'error');
+    return false;
+  }
+  if (!data || !data.length) {
+    setSyncState('offline', '儲存未生效');
+    showToast('儲存未生效：資料庫沒有寫入任何資料（可能是權限／RLS 尚未允許）。', 'error');
     return false;
   }
   const saved = data[0];
-  const idx = msEvals.findIndex(m => m.attending_id === saved.attending_id && m.resident_id === saved.resident_id);
+  const idx = msEvals.findIndex(m => m.id === saved.id);
   if (idx >= 0) msEvals[idx] = saved;
   else msEvals.push(saved);
 
   setSyncState('online', '雲端已同步');
-  loadVsMilestoneForSelected();
+  loadVsMilestoneForSelected(saved.eval_date);
   const left = ALL_MS_ITEMS.length - ALL_MS_ITEMS.filter(it => saved.scores?.[it.id] !== undefined).length;
-  showToast((status === 'submitted' ? 'Milestone 評核已送出' : '已儲存 Milestone 草稿') + `（${resLabelById(resId)}${left ? `，尚有 ${left} 項未填` : ''}）`);
+  showToast((status === 'submitted' ? 'Milestone 評核已送出' : '已儲存 Milestone 草稿') + `（${resLabelById(resId)}｜${saved.eval_date}${existing ? '，更新同日期紀錄' : '，新增一筆'}${left ? `，尚有 ${left} 項未填` : ''}）`);
   return true;
 }
 
@@ -1965,18 +2116,29 @@ function initResView() {
   document.getElementById('resWelcome').textContent = `${currentUser.level || ''} ${currentUser.name} 醫師`;
   document.getElementById('resSubInfo').textContent = `帳號代碼：${currentUser.id}${currentUser.eng ? ' ｜ ' + currentUser.eng : ''}`;
 
-  const existing = msSelfEvals.find(s => s.resident_id === currentUser.id);
-  document.getElementById('resSelfDate').value = existing?.eval_date || '2025-12-30';
+  loadResSelf();
+}
+
+let resSelfPick = '';
+function loadResSelf(pick) {
+  const vers = selfVersions(currentUser.id);
+  let existing = null;
+  if (pick !== NEW_VER) existing = pick ? (vers.find(v => v.eval_date === pick) || null) : latestOf(vers);
+  const isNew = !existing;
+  resSelfPick = isNew ? NEW_VER : existing.eval_date;
+  fillVersionSelect('resSelfVersion', vers, existing?.eval_date, isNew, '自評');
+  document.getElementById('resSelfDate').value = existing?.eval_date || todayStr();
+  updateDateHint('resSelfDateHint', document.getElementById('resSelfDate').value, vers);
   currentResMsScores = { ...(existing?.scores || {}) };
   currentResMsAs = JSON.parse(JSON.stringify(existing?.as_counts || {}));
 
   const badge = document.getElementById('resSelfBadge');
   if (!existing) {
     badge.className = 'badge badge-muted';
-    badge.textContent = '尚未填寫';
+    badge.textContent = vers.length ? '新自評（未儲存）' : '尚未填寫';
   } else if (existing.status === 'draft') {
     badge.className = 'badge badge-warn';
-    badge.textContent = '自評草稿';
+    badge.textContent = `自評草稿 ${existing.eval_date}`;
   } else {
     badge.className = 'badge badge-success';
     badge.textContent = `已送出 (${existing.eval_date})`;
@@ -1986,6 +2148,15 @@ function initResView() {
   renderMilestoneForm('resMsContainer', currentResMsScores, 'setResMsScore', null, currentResMsAs, 'setResMsAs');
   updateMsProgress('res', currentResMsScores);
   setSaveStatus('', '');
+}
+function onResSelfVersionChange() {
+  const sel = document.getElementById('resSelfVersion');
+  if (MS_DIRTY.res && !confirm('目前自評有尚未儲存的變更，切換版本將會捨棄這些變更，確定要切換嗎？')) { sel.value = resSelfPick; return; }
+  loadResSelf(sel.value);
+}
+function onResSelfDateChange() {
+  updateDateHint('resSelfDateHint', document.getElementById('resSelfDate').value || todayStr(), selfVersions(currentUser.id));
+  MS_DIRTY.res = true; updateMsProgress('res', currentResMsScores);
 }
 
 function setResMsAs(itemId, field, val) {
@@ -2002,32 +2173,35 @@ function setResMsScore(itemId, val) {
 
 function saveResSelf(status) { return runSave(() => saveResSelfCore(status)); }
 async function saveResSelfCore(status) {
-  const asCounts = currentResMsAs;
-  const payload = {
-    resident_id: currentUser.id,
-    eval_date: document.getElementById('resSelfDate').value || todayStr(),
-    scores: currentResMsScores,
-    as_counts: asCounts,
-    status,
-    updated_at: new Date().toISOString()
-  };
+  const date = document.getElementById('resSelfDate').value || todayStr();
+  // 每個「住院醫師 × 自評日期」各自一筆：同日期 = 更新該筆；新日期 = 新增一筆
+  const existing = msSelfEvals.find(s => s.resident_id === currentUser.id && s.eval_date === date);
+  const fields = { eval_date: date, scores: currentResMsScores, as_counts: currentResMsAs, status, updated_at: new Date().toISOString() };
   setSyncState('syncing', '儲存自評...');
-  const { data, error } = await sb.from('milestone_self_evaluations').upsert(payload).select();
+  const q = existing
+    ? sb.from('milestone_self_evaluations').update(fields).eq('resident_id', currentUser.id).eq('eval_date', date)
+    : sb.from('milestone_self_evaluations').insert({ resident_id: currentUser.id, ...fields });
+  const { data, error } = await q.select();
   if (error) {
     setSyncState('offline', '儲存失敗');
-    showToast('儲存失敗：' + error.message);
+    showToast(isUniqueViolation(error) && !existing ? MS_VERSION_SQL_MSG + '（若已執行過 SQL，請按右上角「重新同步」後再試）' : '儲存失敗：' + error.message, 'error');
+    return false;
+  }
+  if (!data || !data.length) {
+    setSyncState('offline', '儲存未生效');
+    showToast('儲存未生效：資料庫沒有寫入任何資料（可能是權限／RLS 尚未允許）。', 'error');
     return false;
   }
   const saved = data[0];
-  const idx = msSelfEvals.findIndex(s => s.resident_id === saved.resident_id);
+  const idx = msSelfEvals.findIndex(s => s.resident_id === saved.resident_id && s.eval_date === saved.eval_date);
   if (idx >= 0) msSelfEvals[idx] = saved;
   else msSelfEvals.push(saved);
 
   setSyncState('online', '雲端已同步');
   const keepOpen = MS_UI.res.open;
-  initResView();
+  loadResSelf(saved.eval_date);
   MS_UI.res.open = keepOpen; rerenderMs('res');
-  showToast(status === 'submitted' ? 'Milestone 自評已送出' : '已儲存自評草稿');
+  showToast((status === 'submitted' ? 'Milestone 自評已送出' : '已儲存自評草稿') + `（${saved.eval_date}${existing ? '，更新同日期紀錄' : '，新增一筆'}）`);
   return true;
 }
 
@@ -2120,9 +2294,9 @@ function epaScope(mode) { // 'submitted' | 'draft' | 'all'
 }
 function curEpas() { return epaScope(DASH.status === 'all' ? 'all' : 'submitted'); }
 function msScope(ignoreDate) {
-  return msEvals.filter(m =>
+  return msLatest(msEvals.filter(m =>
     (DASH.status === 'all' ? m.status !== 'empty' : m.status === 'submitted') &&
-    (!DASH.res || m.resident_id === DASH.res) && (!DASH.vs || m.attending_id === DASH.vs) && (ignoreDate || inRange(m.eval_date)));
+    (!DASH.res || m.resident_id === DASH.res) && (!DASH.vs || m.attending_id === DASH.vs) && (ignoreDate || inRange(m.eval_date))));
 }
 function scopeResidents() { return staffUsers.filter(u => u.role === 'res' && (!DASH.res || u.id === DASH.res)); }
 function scopeAttendings() { return staffUsers.filter(u => u.role === 'vs' && (!DASH.vs || u.id === DASH.vs)); }
@@ -2149,24 +2323,22 @@ function renderDashboard() {
   const resWith = resList.filter(r => epas.some(e => e.resident_id === r.id));
   const vsWith = vsList.filter(v => epas.some(e => e.attending_id === v.id));
   const pairs = resList.length * vsList.length;
-  const msDone = msEvals.filter(m => m.status === 'submitted' && resList.some(r => r.id === m.resident_id) && vsList.some(v => v.id === m.attending_id)).length;
-  const msDraft = msEvals.filter(m => m.status === 'draft' && resList.some(r => r.id === m.resident_id) && vsList.some(v => v.id === m.attending_id)).length;
-  const selfDone = resList.filter(r => msSelfEvals.find(s => s.resident_id === r.id)?.status === 'submitted').length;
-  const selfDraft = resList.filter(r => msSelfEvals.find(s => s.resident_id === r.id)?.status === 'draft').length;
-  const tEval = avg(epas.map(e => e.time_eval).filter(v => typeof v === 'number'));
-  const tFb = avg(epas.map(e => e.time_fb).filter(v => typeof v === 'number'));
-  const sat = avg(epas.map(e => e.sat_teacher).filter(v => typeof v === 'number'));
+  const inScope = m => resList.some(r => r.id === m.resident_id) && vsList.some(v => v.id === m.attending_id);
+  const msSubPairs = msLatest(msEvals.filter(m => m.status === 'submitted' && inScope(m)));
+  const msDone = msSubPairs.length;
+  const msDraft = msLatest(msEvals.filter(m => m.status === 'draft' && inScope(m))).filter(m => !msSubPairs.some(x => x.attending_id === m.attending_id && x.resident_id === m.resident_id)).length;
+  const selfDone = resList.filter(r => selfLatest(r.id)?.status === 'submitted').length;
+  const selfDraft = resList.filter(r => selfLatest(r.id)?.status === 'draft').length;
   const pct = (a, b) => b ? Math.round(a / b * 100) + '<small>%</small>' : '-';
 
   document.getElementById('dashCards').innerHTML =
     statCard('', 'EPA 評核筆數', `${epas.length}<small>筆</small>`, `已送出 ${sub.length}｜草稿 ${dr.length}`) +
-    statCard('accent', '平均信賴等級', vals.length ? fmt1(avg(vals)) : '-', vals.length ? `眾數 Lv.${calcMode(vals)}｜共 ${vals.length} 筆` : '尚無資料') +
-    statCard('', '近 30 天 EPA', `${last30}<small>筆</small>`, resList.length ? `平均每位住院醫師 ${(last30 / resList.length).toFixed(1)} 筆` : '') +
+    statCard('accent', '信賴等級眾數', vals.length ? `Lv.${calcMode(vals)}` : '-', vals.length ? `共 ${vals.length} 筆` : '尚無資料') +
+    statCard('', '近 30 天 EPA', `${last30}<small>筆</small>`, '') +
     statCard('violet', 'EPA 涵蓋住院醫師', `${resWith.length}<small> / ${resList.length} 位</small>`, resList.length - resWith.length ? `尚無 EPA：${resList.length - resWith.length} 位` : '全員皆有評核') +
     statCard('accent', 'Milestone 主治評核完成率', pct(msDone, pairs), `${msDone} / ${pairs} 組已送出｜草稿 ${msDraft}｜未填 ${Math.max(0, pairs - msDone - msDraft)}`) +
     statCard('', '住院醫師自評完成率', pct(selfDone, resList.length), `${selfDone} / ${resList.length} 位已送出｜草稿 ${selfDraft}`) +
-    statCard('warn', '參與評核主治醫師', `${vsWith.length}<small> / ${vsList.length} 位</small>`, vsList.length - vsWith.length ? `尚無 EPA：${vsList.length - vsWith.length} 位` : '全員皆有評核') +
-    statCard('violet', '平均評核時間', tEval === null ? '-' : `${Math.round(tEval)}<small>分</small>`, `回饋 ${tFb === null ? '-' : Math.round(tFb)} 分｜教學滿意度 ${sat === null ? '-' : sat.toFixed(1)}/10`);
+    statCard('warn', '參與評核主治醫師', `${vsWith.length}<small> / ${vsList.length} 位</small>`, vsList.length - vsWith.length ? `尚無 EPA：${vsList.length - vsWith.length} 位` : '全員皆有評核');
 
   // attention box
   const noEpaRes = resList.filter(r => !resWith.includes(r)).map(r => r.name);
@@ -2178,7 +2350,7 @@ function renderDashboard() {
 
   // level distribution
   const dc = distCounts(vals); const tot = vals.length;
-  document.getElementById('dashDistSub').textContent = tot ? `共 ${tot} 筆｜平均 ${fmt1(avg(vals))}` : '';
+  document.getElementById('dashDistSub').textContent = tot ? `共 ${tot} 筆` : '';
   document.getElementById('dashDist').innerHTML = tot
     ? [1, 2, 3, 4, 5].map(l => barRow(`Lv.${l} ${ENTRUST_TEXT[l][0]}`, `${dc[l - 1]} 筆 (${Math.round(dc[l - 1] / tot * 100)}%)`, dc[l - 1] / Math.max(...dc) * 100, LV_COLOR[l])).join('')
     : '<div class="empty-note">依目前篩選尚無 EPA 資料</div>';
@@ -2186,10 +2358,10 @@ function renderDashboard() {
   document.getElementById('dashTrend').innerHTML = trendSvg(epas);
 
   // per resident bars
-  const resRows = resList.map(r => { const l = epas.filter(e => e.resident_id === r.id); return { r, n: l.length, a: avg(overallVals(l)) }; }).sort((a, b) => b.n - a.n);
+  const resRows = resList.map(r => { const l = epas.filter(e => e.resident_id === r.id); return { r, n: l.length, m: calcMode(overallVals(l)) }; }).sort((a, b) => b.n - a.n);
   const maxR = Math.max(1, ...resRows.map(x => x.n));
   document.getElementById('dashResBars').innerHTML = resRows.length
-    ? resRows.map(x => barRow(resLabel(x.r), `${x.n} 筆　${x.a === null ? '<span class="lv lv-none">-</span>' : lvChip(Number(fmt1(x.a)))}`, x.n / maxR * 100, x.a === null ? '#cbd5e1' : lvColor(x.a))).join('')
+    ? resRows.map(x => barRow(resLabel(x.r), `${x.n} 筆　${x.m === '-' ? '<span class="lv lv-none">-</span>' : lvChip(x.m)}`, x.n / maxR * 100, x.m === '-' ? '#cbd5e1' : lvColor(modeKey(x.m)))).join('')
     : '<div class="empty-note">尚無住院醫師</div>';
 
   const vsRows = vsList.map(v => ({ v, n: epas.filter(e => e.attending_id === v.id).length })).sort((a, b) => b.n - a.n);
@@ -2222,11 +2394,11 @@ function trendSvg(epas) {
     s += `<rect x="${cx - bw / 2}" y="${T + ph - bh}" width="${bw}" height="${bh}" rx="4" fill="#0f4c81" opacity="0.22"/>`;
     s += `<text x="${cx}" y="${T + ph - bh - 4}" text-anchor="middle" font-size="12" font-weight="700" fill="#0f4c81">${counts[i]}</text>`;
     s += `<text x="${cx}" y="${H - 18}" text-anchor="middle" font-size="12" fill="#475569">${m.slice(2, 4)}/${m.slice(5)}</text>`;
-    const a = avg(overallVals(byM[m]));
-    if (a !== null) pts.push({ cx, cy: y(a), a });
+    const mv = overallVals(byM[m]);
+    if (mv.length) { const a = modeKey(calcMode(mv)); pts.push({ cx, cy: y(a), m: calcMode(mv) }); }
   });
   if (pts.length > 1) s += `<polyline points="${pts.map(p => `${p.cx},${p.cy}`).join(' ')}" fill="none" stroke="#0d9488" stroke-width="3" stroke-linejoin="round"/>`;
-  pts.forEach(p => { s += `<circle cx="${p.cx}" cy="${p.cy}" r="5" fill="#fff" stroke="#0d9488" stroke-width="3"/><text x="${p.cx}" y="${p.cy - 10}" text-anchor="middle" font-size="12" font-weight="800" fill="#0f766e">${p.a.toFixed(1)}</text>`; });
+  pts.forEach(p => { s += `<circle cx="${p.cx}" cy="${p.cy}" r="5" fill="#fff" stroke="#0d9488" stroke-width="3"/><text x="${p.cx}" y="${p.cy - 10}" text-anchor="middle" font-size="12" font-weight="800" fill="#0f766e">${p.m}</text>`; });
   s += `<text x="${W / 2}" y="${H - 2}" text-anchor="middle" font-size="11" fill="#94a3b8">年／月（YY/MM）</text></svg>`;
   return s;
 }
@@ -2240,23 +2412,19 @@ function renderResTable(resList) {
     const vals = overallVals(sub);
     const dates = sub.map(e => e.eval_date).filter(Boolean).sort();
     const procs = new Set(sub.map(e => e.procedure_id).filter(p => p && p !== 'OTHER')).size;
-    const ms = msEvals.filter(m => m.resident_id === r.id && m.status === 'submitted' && (!DASH.vs || m.attending_id === DASH.vs));
-    const msAll = ms.flatMap(m => numericScores(m.scores));
-    const self = msSelfEvals.find(s => s.resident_id === r.id);
+    const ms = msLatest(msEvals.filter(m => m.resident_id === r.id && m.status === 'submitted' && (!DASH.vs || m.attending_id === DASH.vs)));
+    const self = selfLatest(r.id);
     const selfAvg = self ? avg(numericScores(self.scores)) : null;
-    return { r, n: sub.length, dr, avg: avg(vals), last: dates.length ? dates[dates.length - 1] : '', procs, msDone: ms.length, vsTotal, msAvg: avg(msAll), self, selfAvg };
+    return { r, n: sub.length, dr, avg: avg(vals), last: dates.length ? dates[dates.length - 1] : '', procs, msDone: ms.length, vsTotal, self, selfAvg };
   });
   tblDraw('tblRes', [
     { key: 'name', label: '住院醫師', cls: 'nw', html: x => `<b>${esc(resLabel(x.r))}</b>`, sort: x => resLabel(x.r) },
     { key: 'n', label: 'EPA 已送出', num: true, html: x => `<b>${x.n}</b>`, sort: x => x.n, csv: x => x.n },
     { key: 'dr', label: 'EPA 草稿', num: true, html: x => x.dr ? `<span class="badge badge-warn">${x.dr}</span>` : '0', sort: x => x.dr, csv: x => x.dr },
-    { key: 'avg', label: '平均等級', num: true, html: x => x.avg === null ? lvChip('-') : lvChip(Number(fmt1(x.avg))), sort: x => x.avg, csv: x => fmt1(x.avg) },
     { key: 'procs', label: '涵蓋 EPA 項目', num: true, html: x => `${x.procs} / ${EPA_PROCEDURES.length - 1}`, sort: x => x.procs, csv: x => `${x.procs}/${EPA_PROCEDURES.length - 1}` },
     { key: 'last', label: '最近評核', cls: 'nw', html: x => esc(x.last || '-'), sort: x => x.last, csv: x => x.last },
     { key: 'ms', label: 'Milestone 主治完成', html: x => `<div style="min-width:110px"><b>${x.msDone} / ${x.vsTotal}</b><div class="progress-track sm" style="margin-top:4px"><div class="progress-fill" style="width:${x.vsTotal ? Math.round(x.msDone / x.vsTotal * 100) : 0}%"></div></div></div>`, sort: x => x.vsTotal ? x.msDone / x.vsTotal : 0, csv: x => `${x.msDone}/${x.vsTotal}` },
-    { key: 'msAvg', label: 'Milestone 主治平均', num: true, html: x => x.msAvg === null ? lvChip('-') : lvChip(Number(fmt1(x.msAvg)), ''), sort: x => x.msAvg, csv: x => fmt1(x.msAvg) },
     { key: 'self', label: '自評', html: x => x.self?.status === 'submitted' ? `<span class="badge badge-accent">已送出 ${esc(x.self.eval_date || '')}</span>` : (x.self?.status === 'draft' ? '<span class="badge badge-warn">草稿</span>' : '<span class="badge badge-muted">未填</span>'), sort: x => x.self?.status || '', csv: x => x.self?.status || '未填' },
-    { key: 'selfAvg', label: '自評平均', num: true, html: x => x.selfAvg === null ? lvChip('-') : lvChip(Number(fmt1(x.selfAvg)), ''), sort: x => x.selfAvg, csv: x => fmt1(x.selfAvg) }
   ], rows, { defKey: 'n', defDir: 'desc', rowAttr: x => `class="clickable" onclick="gotoResident('${esc(x.r.id)}')"`, empty: '尚無住院醫師' });
 }
 
@@ -2281,13 +2449,15 @@ function renderSecMatrix() {
     resList.forEach(r => {
       const epaSub = epaEvals.filter(e => e.attending_id === vs.id && e.resident_id === r.id && e.status === 'submitted').length;
       const epaDraft = epaEvals.filter(e => e.attending_id === vs.id && e.resident_id === r.id && e.status === 'draft').length;
-      const ms = msEvals.find(m => m.attending_id === vs.id && m.resident_id === r.id);
+      const msAllV = msVersions(vs.id, r.id);
+      const msSubV = msAllV.filter(m => m.status === 'submitted');
+      const ms = msSubV.length ? latestOf(msSubV) : latestOf(msAllV);
 
       const epaTag = epaSub > 0
         ? `<span class="badge badge-success">EPA ${epaSub}</span>`
         : (epaDraft > 0 ? `<span class="badge badge-warn">EPA 草稿</span>` : `<span class="badge badge-muted">EPA 0</span>`);
       const msTag = ms?.status === 'submitted'
-        ? `<span class="badge badge-success">MS 完成</span>`
+        ? `<span class="badge badge-success">MS 完成${msSubV.length > 1 ? ' ×' + msSubV.length : ''}</span>`
         : (ms?.status === 'draft' ? `<span class="badge badge-warn">MS 草稿</span>` : `<span class="badge badge-muted">MS 未填</span>`);
 
       html += `<td><div class="mcell">${epaTag}${msTag}</div></td>`;
@@ -2299,12 +2469,12 @@ function renderSecMatrix() {
   html += '<tr style="background:#f8fafc"><td><strong>合計（已送出）</strong></td>';
   resList.forEach(r => {
     const e = epaEvals.filter(x => x.resident_id === r.id && x.status === 'submitted').length;
-    const m = msEvals.filter(x => x.resident_id === r.id && x.status === 'submitted').length;
+    const m = msLatest(msEvals.filter(x => x.resident_id === r.id && x.status === 'submitted')).length;
     html += `<td><b>EPA ${e}</b><br><span class="muted">MS ${m} / ${vsList.length}</span></td>`;
   });
   html += '</tr><tr style="background:#f0fdfa"><td><strong>住院醫師自評</strong></td>';
   resList.forEach(r => {
-    const self = msSelfEvals.find(s => s.resident_id === r.id);
+    const self = selfLatest(r.id);
     const tag = self?.status === 'submitted'
       ? `<span class="badge badge-accent">已送出<br>${esc(self.eval_date || '')}</span>`
       : (self?.status === 'draft' ? `<span class="badge badge-warn">草稿</span>` : `<span class="badge badge-muted">未填</span>`);
@@ -2322,8 +2492,8 @@ function calcMode(nums) {
     freq[n] = (freq[n] || 0) + 1;
     if (freq[n] > maxF) maxF = freq[n];
   });
-  const modes = Object.keys(freq).filter(k => freq[k] === maxF).map(Number).sort((a, b) => b - a);
-  return modes.join(' / ');
+  const modes = Object.keys(freq).filter(k => freq[k] === maxF).map(Number).sort((a, b) => a - b);
+  return modes.join('、');
 }
 
 // ---------- per-resident summary ----------
@@ -2335,40 +2505,37 @@ function renderSecSummary() {
   if (!resId) return;
 
   const resEpas = epaEvals.filter(e => e.resident_id === resId && e.status === 'submitted');
-  const resMsList = msEvals.filter(m => m.resident_id === resId && m.status === 'submitted');
-  const selfRec = msSelfEvals.find(s => s.resident_id === resId);
+  const resMsList = msLatest(msEvals.filter(m => m.resident_id === resId && m.status === 'submitted'));
+  const selfRec = selfLatest(resId);
   const vsTotal = staffUsers.filter(u => u.role === 'vs').length;
 
   document.getElementById('secResStats').textContent = `已送出 EPA：${resEpas.length} 筆 ｜ 已送出 Milestone：${resMsList.length} 位主治醫師`;
   const allVals = overallVals(resEpas);
-  const msAvgAll = avg(resMsList.flatMap(m => numericScores(m.scores)));
-  const selfAvgAll = selfRec ? avg(numericScores(selfRec.scores)) : null;
   document.getElementById('sumCards').innerHTML =
     statCard('', 'EPA 已送出', `${resEpas.length}<small>筆</small>`, `涵蓋 ${new Set(resEpas.map(e => e.procedure_id).filter(p => p && p !== 'OTHER')).size} / ${EPA_PROCEDURES.length - 1} 個項目`) +
-    statCard('accent', 'EPA 平均信賴等級', allVals.length ? fmt1(avg(allVals)) : '-', allVals.length ? `眾數 Lv.${calcMode(allVals)}` : '尚無資料') +
-    statCard('', 'Milestone 主治完成', `${resMsList.length}<small> / ${vsTotal} 位</small>`, `主治平均 ${fmt1(msAvgAll)}`) +
-    statCard('violet', 'Milestone 自評', selfRec?.status === 'submitted' ? '已送出' : (selfRec?.status === 'draft' ? '草稿' : '未填'), `自評平均 ${fmt1(selfAvgAll)}${selfRec?.eval_date ? '｜' + esc(selfRec.eval_date) : ''}`);
+    statCard('accent', 'EPA 信賴等級眾數', allVals.length ? `Lv.${calcMode(allVals)}` : '-', allVals.length ? `共 ${allVals.length} 筆` : '尚無資料') +
+    statCard('', 'Milestone 主治完成', `${resMsList.length}<small> / ${vsTotal} 位</small>`, '採計各主治醫師最新一筆') +
+    statCard('violet', 'Milestone 自評', selfRec?.status === 'submitted' ? '已送出' : (selfRec?.status === 'draft' ? '草稿' : '未填'), `${selfRec?.eval_date ? '自評日期 ' + esc(selfRec.eval_date) : ''}`);
 
   // EPA per procedure + radar
   const radarLabels = [], radarValues = [];
   const epaRows = EPA_PROCEDURES.filter(p => p.id !== 'OTHER').map(p => {
     const vals = overallVals(resEpas.filter(e => e.procedure_id === p.id));
-    radarLabels.push(p.id); radarValues.push(vals.length ? avg(vals) : 0);
+    radarLabels.push(p.id); radarValues.push(vals.length ? modeKey(calcMode(vals)) : 0);
     return { p, vals, mode: calcMode(vals), avg: avg(vals) };
   });
   drawRadarSvg('secEpaRadar', radarLabels, radarValues, 5);
   tblDraw('tblSumEpa', [
     { key: 'p', label: 'EPA 項目', cls: 'cell-title', html: x => esc(x.p.name), sort: x => x.p.id, csv: x => x.p.name },
     { key: 'n', label: '評核次數', num: true, html: x => x.vals.length, sort: x => x.vals.length },
-    { key: 'm', label: '眾數 (Mode)', html: x => lvChipMode(x.mode), sort: x => x.vals.length ? Number(String(x.mode).split('/')[0]) : null, csv: x => x.mode === '-' ? '-' : 'Lv.' + x.mode },
-    { key: 'a', label: '平均', num: true, html: x => x.avg === null ? lvChip('-') : lvChip(Number(fmt1(x.avg)), ''), sort: x => x.avg, csv: x => fmt1(x.avg) },
+    { key: 'm', label: '眾數 (Mode)', html: x => lvChipMode(x.mode), sort: x => x.vals.length ? modeKey(x.mode) : null, csv: x => x.mode === '-' ? '-' : 'Lv.' + x.mode },
     { key: 'd', label: '分布 (Lv1→5)', html: x => miniDist(x.vals), sort: () => null, csv: x => distCounts(x.vals).join('/') }
   ], epaRows, { defKey: 'p', defDir: 'asc' });
 
   // EPA details
   const detRows = resEpas.slice();
   tblDraw('tblSumDet', [
-    { key: 'd', label: '日期', cls: 'nw', html: e => esc(e.eval_date), sort: e => e.eval_date || '', csv: e => e.eval_date },
+    { key: 'd', label: '評核日期', cls: 'nw', html: e => esc(e.eval_date), sort: e => e.eval_date || '', csv: e => e.eval_date },
     { key: 'v', label: '主治醫師', html: e => esc(userName(e.attending_id)), sort: e => userName(e.attending_id) },
     { key: 'p', label: '項目', html: e => esc(e.procedure_id === 'OTHER' ? (e.other_proc || '其他') : e.procedure_id), sort: e => e.procedure_id },
     { key: 'l', label: '信賴等級', html: e => lvChip(e.scores?.overall), sort: e => e.scores?.overall ?? null, csv: e => e.scores?.overall ?? '' },
@@ -2376,14 +2543,6 @@ function renderSecSummary() {
     { key: 'g', label: '優良回饋', cls: 'cell-text', html: e => esc(e.feedback_good || '-'), sort: e => e.feedback_good || '' },
     { key: 'i', label: '改進建議', cls: 'cell-text', html: e => esc(e.feedback_improve || '-'), sort: e => e.feedback_improve || '' }
   ], detRows, { defKey: 'd', defDir: 'desc', empty: '尚無已送出之 EPA 紀錄' });
-
-  // Domain comparison bars
-  document.getElementById('sumDomainCmp').innerHTML = MILESTONE_DOMAINS.map(d => {
-    const a = avg(resMsList.flatMap(m => d.items.map(it => m.scores?.[it.id]).filter(v => typeof v === 'number')));
-    const s = selfRec ? avg(d.items.map(it => selfRec.scores?.[it.id]).filter(v => typeof v === 'number')) : null;
-    const tr = (v, color) => `<div class="tr"><i style="width:${v === null ? 0 : v / 5 * 100}%;background:${color}"></i><em>${v === null ? '-' : v.toFixed(2)}</em></div>`;
-    return `<div class="cmp-bar"><div class="nm">${esc(d.name)}</div><div class="tracks">${tr(a, 'var(--primary)')}${tr(s, 'var(--accent)')}</div></div>`;
-  }).join('') + '<div class="legend"><span><span class="sw" style="background:var(--primary)"></span>主治平均（已送出）</span><span><span class="sw" style="background:var(--accent)"></span>住院醫師自評</span><span>刻度 0–5</span></div>';
 
   // Milestone table with filter
   const q = document.getElementById('sumMsQ').value.trim().toLowerCase();
@@ -2396,11 +2555,11 @@ function renderSecSummary() {
     { key: 'sec', label: '類別', html: x => `<span class="badge badge-muted">${esc(x.it.section)}</span>`, sort: x => x.it.section, csv: x => x.it.section },
     { key: 'id', label: '項目（86項）', cls: 'cell-title', html: x => `<b>${x.it.id}</b> ${esc(x.it.title)}`, sort: x => x.it.id, csv: x => `${x.it.id} ${x.it.title}` },
     { key: 'n', label: '已評主治數', num: true, html: x => x.vals.length, sort: x => x.vals.length },
-    { key: 'm', label: '主治眾數 (Mode)', html: x => lvChipMode(x.mode), sort: x => x.vals.length ? Number(String(x.mode).split('/')[0]) : null, csv: x => x.mode === '-' ? '-' : 'Lv.' + x.mode },
-    { key: 'a', label: '主治平均', num: true, html: x => x.avg === null ? lvChip('-') : lvChip(Number(fmt1(x.avg)), ''), sort: x => x.avg, csv: x => fmt1(x.avg) },
-    ...msAttendingCols(resId).map(v => ({ key: 'att_' + v.id, label: esc(v.name), num: true, html: x => msAttendingCell(msAttendingVal(v.id, resId, x.it.id)), sort: x => { const val = msAttendingVal(v.id, resId, x.it.id); return typeof val === 'number' ? val : null; }, csv: x => msAttendingVal(v.id, resId, x.it.id) })),
-    { key: 's', label: '住院醫師自評 (114.12.30)', html: x => typeof x.self === 'number' ? lvChip(x.self) : (x.self === undefined ? lvChip('-') : `<span class="lv lv-none">${esc(x.self)}</span>`), sort: x => typeof x.self === 'number' ? x.self : null, csv: x => selfText(x.self) }
+    { key: 'm', label: '主治眾數 (Mode)', html: x => lvChipMode(x.mode), sort: x => x.vals.length ? modeKey(x.mode) : null, csv: x => x.mode === '-' ? '-' : 'Lv.' + x.mode },
+    ...msAttendingCols(resId).map(v => ({ key: 'att_' + v.id, label: esc(v.name) + `<div class="th-sub">${esc(msAttendingDate(v.id, resId))}</div>`, num: true, html: x => msAttendingCell(msAttendingVal(v.id, resId, x.it.id)), sort: x => { const val = msAttendingVal(v.id, resId, x.it.id); return typeof val === 'number' ? val : null; }, csv: x => msAttendingVal(v.id, resId, x.it.id) })),
+    { key: 's', label: `住院醫師自評${selfRec?.eval_date ? ` <div class="th-sub">${esc(selfRec.eval_date)}</div>` : ''}`, html: x => typeof x.self === 'number' ? lvChip(x.self) : (x.self === undefined ? lvChip('-') : `<span class="lv lv-none">${esc(x.self)}</span>`), sort: x => typeof x.self === 'number' ? x.self : null, csv: x => selfText(x.self) }
   ], msRows, { defKey: 'id', defDir: 'asc', empty: '沒有符合條件的項目' });
+  renderMsVersionTable(resId);
 }
 
 function drawRadarSvg(containerId, labels, values, maxVal) {
@@ -2455,8 +2614,7 @@ function renderItemStats() {
     { key: 'p', label: 'EPA 項目', cls: 'cell-title', html: x => esc(x.p.name), sort: x => x.p.id, csv: x => x.p.name },
     { key: 'n', label: '評核次數', num: true, html: x => `<b>${x.n}</b>`, sort: x => x.n },
     { key: 'r', label: '住院醫師數', num: true, html: x => x.residents, sort: x => x.residents },
-    { key: 'm', label: '眾數 (Mode)', html: x => lvChipMode(x.mode), sort: x => x.n ? Number(String(x.mode).split('/')[0]) : null, csv: x => x.mode === '-' ? '-' : 'Lv.' + x.mode },
-    { key: 'a', label: '平均', num: true, html: x => x.avg === null ? lvChip('-') : lvChip(Number(fmt1(x.avg)), ''), sort: x => x.avg, csv: x => fmt1(x.avg) },
+    { key: 'm', label: '眾數 (Mode)', html: x => lvChipMode(x.mode), sort: x => x.n ? modeKey(x.mode) : null, csv: x => x.mode === '-' ? '-' : 'Lv.' + x.mode },
     { key: 'd', label: '分布 (Lv1→5)', html: x => miniDist(x.vals), sort: () => null, csv: x => distCounts(x.vals).join('/') },
     { key: 'l', label: '最近評核', cls: 'nw', html: x => esc(x.last || '-'), sort: x => x.last, csv: x => x.last }
   ], epaRows, { defKey: 'n', defDir: 'desc' });
@@ -2464,22 +2622,19 @@ function renderItemStats() {
   const q = document.getElementById('itemMsQ').value.trim().toLowerCase();
   const type = document.getElementById('itemMsType').value;
   const msList = msScope();
-  const selfList = msSelfEvals.filter(s => (!DASH.res || s.resident_id === DASH.res) && (DASH.status === 'all' || s.status === 'submitted'));
+  const selfList = scopeResidents().map(r => selfLatest(r.id)).filter(s => s && (DASH.status === 'all' || s.status === 'submitted'));
   const rows = ALL_MS_ITEMS.filter(it => (!type || (type === 'proc') === !!it.is_proc) && (!q || it.id.toLowerCase().includes(q) || it.title.toLowerCase().includes(q) || it.section.toLowerCase().includes(q))).map(it => {
     const vals = msList.map(m => m.scores?.[it.id]).filter(v => typeof v === 'number');
     const sv = selfList.map(s => s.scores?.[it.id]).filter(v => typeof v === 'number');
-    const a = avg(vals), sa = avg(sv);
-    return { it, vals, mode: calcMode(vals), avg: a, selfAvg: sa, gap: a !== null && sa !== null ? a - sa : null };
+    const sa = avg(sv);
+    return { it, vals, mode: calcMode(vals), selfAvg: sa };
   });
   tblDraw('tblItemMs', [
     { key: 'id', label: '代碼', html: x => `<b>${x.it.id}</b>`, sort: x => x.it.id },
     { key: 'sec', label: '類別', html: x => `<span class="badge badge-muted">${esc(x.it.section)}</span>`, sort: x => x.it.section, csv: x => x.it.section },
     { key: 't', label: '項目', cls: 'cell-title', html: x => esc(x.it.title), sort: x => x.it.title },
     { key: 'n', label: '評核份數', num: true, html: x => x.vals.length, sort: x => x.vals.length },
-    { key: 'm', label: '主治眾數', html: x => lvChipMode(x.mode), sort: x => x.vals.length ? Number(String(x.mode).split('/')[0]) : null, csv: x => x.mode === '-' ? '-' : 'Lv.' + x.mode },
-    { key: 'a', label: '主治平均', num: true, html: x => x.avg === null ? lvChip('-') : lvChip(Number(fmt1(x.avg)), ''), sort: x => x.avg, csv: x => fmt1(x.avg) },
-    { key: 's', label: '自評平均', num: true, html: x => x.selfAvg === null ? lvChip('-') : lvChip(Number(fmt1(x.selfAvg)), ''), sort: x => x.selfAvg, csv: x => fmt1(x.selfAvg) },
-    { key: 'g', label: '差距', num: true, html: x => x.gap === null ? '-' : `<span class="${x.gap >= 0 ? 'gap-up' : 'gap-down'}">${x.gap >= 0 ? '+' : ''}${x.gap.toFixed(2)}</span>`, sort: x => x.gap, csv: x => x.gap === null ? '' : x.gap.toFixed(2) }
+    { key: 'm', label: '主治眾數', html: x => lvChipMode(x.mode), sort: x => x.vals.length ? modeKey(x.mode) : null, csv: x => x.mode === '-' ? '-' : 'Lv.' + x.mode },
   ], rows, { defKey: 'id', defDir: 'asc', empty: '沒有符合條件的項目' });
 }
 
@@ -2638,19 +2793,44 @@ const EPA_EXTRA_COLS = [
 const extraVal = v => (v === undefined || v === null || v === '') ? '' : v;
 
 // ---------- Milestone：每位主治醫師的個別分數欄位 ----------
-// 只採計已送出（submitted）之主治評核，與眾數／平均一致；未評核顯示空白。
+// 只採計已送出（submitted）之主治評核；同一位主治對同一位住院醫師有多個日期時，採「最新一筆」。未評核顯示空白。
+function msLatestSubmitted(attId, resId) {
+  return latestOf(msEvals.filter(m => m.attending_id === attId && m.resident_id === resId && m.status === 'submitted'));
+}
 function msAttendingCols(resId = '') {
   return staffUsers.filter(u => u.role === 'vs').filter(v =>
     msEvals.some(m => m.attending_id === v.id && m.status === 'submitted' && (!resId || m.resident_id === resId)));
 }
 function msAttendingVal(attId, resId, itemId) {
-  const m = msEvals.find(x => x.attending_id === attId && x.resident_id === resId && x.status === 'submitted');
-  const v = m?.scores?.[itemId];
+  const v = msLatestSubmitted(attId, resId)?.scores?.[itemId];
   return (v === undefined || v === null) ? '' : v;
 }
+function msAttendingDate(attId, resId) { return msLatestSubmitted(attId, resId)?.eval_date || ''; }
 function msAttendingCell(v) {
   if (v === '') return '<span class="muted">-</span>';
   return typeof v === 'number' ? lvChip(v, '') : `<span class="lv lv-none">${esc(v)}</span>`;
+}
+
+// ---------- Milestone 全部版本（每個日期一筆） ----------
+function msFilledCount(rec) { return ALL_MS_ITEMS.filter(it => rec.scores?.[it.id] !== undefined).length; }
+function renderMsVersionTable(resId) {
+  const latestIds = new Set();
+  staffUsers.filter(u => u.role === 'vs').forEach(v => { const m = msLatestSubmitted(v.id, resId); if (m) latestIds.add('A' + m.id); });
+  const selfCur = selfLatest(resId);
+  const rows = [
+    ...msEvals.filter(m => m.resident_id === resId && m.status !== 'empty').map(m => ({ kind: '主治評核', who: userName(m.attending_id), rec: m, cur: latestIds.has('A' + m.id) })),
+    ...msSelfEvals.filter(m => m.resident_id === resId).map(m => ({ kind: '住院醫師自評', who: '住院醫師本人', rec: m, cur: selfCur === m }))
+  ];
+  const stBadge = st => st === 'submitted' ? '<span class="badge badge-success">已送出</span>' : '<span class="badge badge-warn">草稿</span>';
+  tblDraw('tblMsVer', [
+    { key: 'd', label: '評核日期', cls: 'nw', html: x => esc(x.rec.eval_date || '-'), sort: x => x.rec.eval_date || '', csv: x => x.rec.eval_date },
+    { key: 'k', label: '類型', cls: 'nw', html: x => esc(x.kind), sort: x => x.kind, csv: x => x.kind },
+    { key: 'w', label: '評核者', cls: 'nw', html: x => esc(x.who), sort: x => x.who, csv: x => x.who },
+    { key: 's', label: '狀態', html: x => stBadge(x.rec.status), sort: x => x.rec.status, csv: x => x.rec.status === 'submitted' ? '已送出' : '草稿' },
+    { key: 'n', label: '已填項數', num: true, html: x => `${msFilledCount(x.rec)} / ${ALL_MS_ITEMS.length}`, sort: x => msFilledCount(x.rec), csv: x => `${msFilledCount(x.rec)}／${ALL_MS_ITEMS.length}` },
+    { key: 'c', label: '採計於統計', html: x => x.cur ? '<span class="badge badge-primary">採計（最新）</span>' : '<span class="muted">歷史版本</span>', sort: x => x.cur ? 1 : 0, csv: x => x.cur ? '採計（最新）' : '歷史版本' },
+    { key: 'u', label: '最後更新', cls: 'nw', html: x => esc((x.rec.updated_at || '').slice(0, 16).replace('T', ' ') || '-'), sort: x => x.rec.updated_at || '', csv: x => (x.rec.updated_at || '').slice(0, 16).replace('T', ' ') }
+  ], rows, { defKey: 'd', defDir: 'desc', empty: '此住院醫師尚無 Milestone 紀錄' });
 }
 
 function renderSecStaffList() {
@@ -2687,13 +2867,17 @@ function downloadFile(filename, content, mimeType) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// 避免 Excel 自動轉換：
+//  1) 以 = + - @ 開頭的文字會被當成公式 → 前面補一個半形單引號
+//  2) 純文字的「3/4」「4-3」這類會被轉成日期 → 眾數並列一律改用「3、4」（頓號），不使用 / 或 -
 function csvEscape(v) {
-  const s = String(v ?? '').replace(/"/g, '""');
-  return `"${s}"`;
+  let t = String(v ?? '');
+  if ((/^[=+@\t\r]/.test(t) || /^-./.test(t)) && !/^[-+]?\d+(\.\d+)?$/.test(t)) t = "'" + t;
+  return `"${t.replace(/"/g, '""')}"`;
 }
 
 function exportEpaCsv() {
-  const headers = ['ID', '日期', '主治醫師', '住院醫師', '職級', 'EPA項目', '其他項目', '整體信賴等級', ...EPA_EXTRA_COLS.map(c => c.label), '優良回饋', '改進建議', '狀態'];
+  const headers = ['ID', '評核日期', '主治醫師', '住院醫師', '職級', 'EPA項目', '其他項目', '整體信賴等級', ...EPA_EXTRA_COLS.map(c => c.label), '優良回饋', '改進建議', '狀態'];
   const rows = epaEvals.map(e => {
     const vs = staffUsers.find(u => u.id === e.attending_id);
     const res = staffUsers.find(u => u.id === e.resident_id);
@@ -2712,22 +2896,47 @@ function exportEpaCsv() {
 function exportMilestoneModeCsv() {
   const resList = staffUsers.filter(u => u.role === 'res');
   const attCols = msAttendingCols();
-  const headers = ['住院醫師', '職級', '類別', '項目代碼', 'Milestone項目', '已評主治人數', '主治眾數(Mode)', '主治平均', ...attCols.map(v => v.name), '住院醫師自評'];
+  const headers = ['住院醫師', '職級', '類別', '項目代碼', 'Milestone項目', '已評主治人數', '主治眾數(Mode)', ...attCols.map(v => v.name), '住院醫師自評', '採計評核日期'];
   const rows = [];
   resList.forEach(r => {
-    const msList = msEvals.filter(m => m.resident_id === r.id && m.status === 'submitted');
-    const self = msSelfEvals.find(s => s.resident_id === r.id);
+    const msList = msLatest(msEvals.filter(m => m.resident_id === r.id && m.status === 'submitted'));
+    const self = selfLatest(r.id);
+    const dateNote = [
+      ...attCols.map(v => { const d = msAttendingDate(v.id, r.id); return d ? `${v.name} ${d}` : ''; }).filter(Boolean),
+      self?.eval_date ? `自評 ${self.eval_date}` : ''
+    ].filter(Boolean).join('；');
     ALL_MS_ITEMS.forEach(it => {
       const vals = msList.map(m => m.scores?.[it.id]).filter(v => typeof v === 'number');
-      const mode = calcMode(vals);
-      const avgV = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2) : '-';
+      const mode = calcMode(vals); // 並列時為「3、4」
       const selfV = self?.scores?.[it.id] ?? '-';
       const attVals = attCols.map(v => msAttendingVal(v.id, r.id, it.id));
-      rows.push([r.name, r.level || '', it.section, it.id, it.title, vals.length, mode, avgV, ...attVals, selfV].map(csvEscape).join(','));
+      rows.push([r.name, r.level || '', it.section, it.id, it.title, vals.length, mode, ...attVals, selfV, dateNote].map(csvEscape).join(','));
     });
   });
-  const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+  const csv = '\uFEFF' + [headers.map(csvEscape).join(','), ...rows].join('\n');
   downloadFile(`CGMH_NS_Milestone_Mode_${todayStr()}.csv`, csv, 'text/csv;charset=utf-8;');
+}
+
+// 全部版本（長表）：每個「評核者 × 評核日期 × 項目」一列，含主治評核與住院醫師自評
+function exportMilestoneAllVersionsCsv() {
+  const headers = ['住院醫師', '職級', '類型', '評核者', '評核日期', '狀態', '項目代碼', '類別', 'Milestone項目', '分數', 'A次數', 'S次數', '最後更新'];
+  const rows = [];
+  const push = (r, kind, who, rec, extra) => {
+    ALL_MS_ITEMS.forEach(it => {
+      const v = rec.scores?.[it.id];
+      const as = rec.as_counts?.[it.id] || {};
+      rows.push([r.name, r.level || '', kind, who, rec.eval_date || '', rec.status === 'submitted' ? '已送出' : '草稿', it.id, it.section, it.title,
+        v === undefined || v === null ? '' : v, as.A ?? '', as.S ?? '', (rec.updated_at || '').slice(0, 16).replace('T', ' ')].map(csvEscape).join(','));
+    });
+  };
+  staffUsers.filter(u => u.role === 'res').forEach(r => {
+    msEvals.filter(m => m.resident_id === r.id && m.status !== 'empty')
+      .sort((a, b) => userName(a.attending_id).localeCompare(userName(b.attending_id), 'zh-Hant') || (a.eval_date || '').localeCompare(b.eval_date || ''))
+      .forEach(m => push(r, '主治評核', userName(m.attending_id), m));
+    selfVersions(r.id).slice().reverse().forEach(m => push(r, '住院醫師自評', '住院醫師本人', m));
+  });
+  const csv = '\uFEFF' + [headers.map(csvEscape).join(','), ...rows].join('\n');
+  downloadFile(`CGMH_NS_Milestone_AllVersions_${todayStr()}.csv`, csv, 'text/csv;charset=utf-8;');
 }
 
 function exportFullJson() {
