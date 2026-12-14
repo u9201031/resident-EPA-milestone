@@ -1,0 +1,12 @@
+{
+  "name": "resident-epa-milestone",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/app.test.js",
+    "shots": "node test/screenshots.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}
