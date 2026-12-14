@@ -18,6 +18,7 @@ const STUB = `
     if ((window.__FAIL_TABLES__ || []).includes(table) && state.op === 'select') {
       return { data: null, error: { message: 'forced read failure', code: 'TEST' } };
     }
+    if (state.op !== 'select' && !state.selected) return { data: null, error: null };
     const db = window.__DB__;
     if (!db[table]) return { data: null, error: { message: 'unknown table', code: 'TEST' } };
     if (window.__EMPTY_WRITES__ && state.op !== 'select') {
@@ -53,9 +54,9 @@ const STUB = `
     return { data: null, error: { message: 'unknown op', code: 'TEST' } };
   }
   function from(table) {
-    const state = { op: 'select', payload: null, eqs: [] };
+    const state = { op: 'select', payload: null, eqs: [], selected: false };
     const api = {
-      select() { return api; },
+      select() { state.selected = true; return api; },
       order() { return api; },
       eq(k, v) { state.eqs.push([k, v]); return api; },
       insert(row) { state.op = 'insert'; state.payload = row; return api; },

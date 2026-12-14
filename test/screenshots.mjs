@@ -33,7 +33,7 @@ try {
       });
       await page.waitForTimeout(400);
       const file = path.join(dir, `${width}-${view.id}.png`);
-      await page.screenshot({ path: file, fullPage: view.id === 'vs-history' });
+      await page.screenshot({ path: file, fullPage: view.id === 'vs-history' || view.id === 'sec-items' });
       await context.close();
       process.stdout.write(file + '\n');
     }

@@ -99,6 +99,13 @@ describe('EPA and Milestone app', { timeout: 180000 }, () => {
     assert.equal(await countOf(), '1');
     assert.match(await modeOf(), /2/);
     assert.match(await page.locator('#itemMsNote').innerText(), /2026-11/);
+
+    await page.locator('#fFrom').fill('');
+    await page.locator('#fTo').fill('');
+    await page.locator('#fRes').selectOption('R02');
+    await page.locator('#fStatus').selectOption('all');
+    assert.equal(await countOf(), '1');
+    assert.match(await modeOf(), /3/);
     await context.close();
   });
 
@@ -158,13 +165,14 @@ describe('EPA and Milestone app', { timeout: 180000 }, () => {
   it('reports an EPA save that writes zero rows and leaves the new record out of history', async () => {
     const { page, context } = await session();
     await login(page, 'vs', '1234');
+    await page.locator('#epaDate').fill('2026-08-08');
     await page.evaluate(() => { window.__EMPTY_WRITES__ = true; });
     await page.getByRole('button', { name: '儲存草稿' }).click();
     await page.waitForFunction(() => /儲存/.test(document.getElementById('toast').textContent));
     assert.match(await page.locator('#toast').innerText(), /儲存未生效/);
     await page.locator('#tabBtnHistory').click();
     const dates = await page.locator('#tblVsHistWrap').innerText();
-    assert.doesNotMatch(dates, /2026-12-14|2026-12-15/);
+    assert.doesNotMatch(dates, /2026-08-08/);
     assert.match(dates, /2026-12-01/);
     await context.close();
   });
@@ -202,6 +210,36 @@ describe('EPA and Milestone app', { timeout: 180000 }, () => {
     await page.evaluate(() => window.__releaseWrites());
     await page.waitForTimeout(800);
     assert.match(await page.locator('#tblVsHistWrap').innerText(), /延遲刷新標記/);
+    await context.close();
+  });
+
+  it('saves an EPA draft when the write returns the new row', async () => {
+    const { page, context } = await session();
+    await login(page, 'vs', '1234');
+    await page.locator('#epaDate').fill('2026-08-08');
+    await page.getByRole('button', { name: '儲存草稿' }).click();
+    await page.waitForFunction(() => document.getElementById('toast').textContent.includes('已儲存 EPA 草稿'));
+    await page.locator('#tabBtnHistory').click();
+    assert.match(await page.locator('#tblVsHistWrap').innerText(), /2026-08-08/);
+    await context.close();
+  });
+
+  it('changes the PIN when the update returns the row', async () => {
+    const { page, context } = await session();
+    await login(page, 'vs', '1234');
+    await page.locator('#btnOpenPwd').click();
+    await page.locator('#oldPinInput').fill('1234');
+    await page.locator('#newPinInput').fill('5678');
+    await page.locator('#confirmPinInput').fill('5678');
+    await page.getByRole('button', { name: '儲存新密碼' }).click();
+    await page.waitForFunction(() => document.getElementById('toast').textContent.includes('密碼已成功修改'));
+    await page.locator('#btnLogout').click();
+    await page.locator('.role-pill[data-role="vs"]').click();
+    await page.locator('#loginPinInput').fill('1234');
+    await page.getByRole('button', { name: '登入系統' }).click();
+    await page.waitForFunction(() => document.getElementById('toast').textContent.includes('密碼錯誤'));
+    await login(page, 'vs', '5678');
+    assert.match(await page.locator('#vsWelcome').innerText(), /測試主治/);
     await context.close();
   });
 });

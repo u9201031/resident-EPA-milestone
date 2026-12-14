@@ -2523,7 +2523,8 @@ function msFiltered(status) {
     (!DASH.res || m.resident_id === DASH.res) && (!DASH.vs || m.attending_id === DASH.vs) && inRange(m.eval_date));
 }
 function itemStatsMonth() {
-  const months = [...new Set(msFiltered('submitted').map(m => monthOf(m.eval_date)).filter(Boolean))].sort();
+  // 月份看全科已送出紀錄，再受日期篩選限制。住院醫師篩選只影響有哪些列，不能把月份清空。
+  const months = [...new Set(msEvals.filter(m => m.status === 'submitted' && inRange(m.eval_date)).map(m => monthOf(m.eval_date)).filter(Boolean))].sort();
   return months.length ? months[months.length - 1] : '';
 }
 function scopeResidents() { return staffUsers.filter(u => u.role === 'res' && (!DASH.res || u.id === DASH.res)); }

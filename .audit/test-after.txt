@@ -3,75 +3,87 @@ TAP version 13
     # Subtest: logs in by role and rejects a wrong PIN
     ok 1 - logs in by role and rejects a wrong PIN
       ---
-      duration_ms: 3685.731416
+      duration_ms: 3733.98665
       type: 'test'
       ...
     # Subtest: shows the earlier EPA score as the previous reference
     ok 2 - shows the earlier EPA score as the previous reference
       ---
-      duration_ms: 3340.917139
+      duration_ms: 3342.690147
       type: 'test'
       ...
     # Subtest: lists Milestone records with resident and status filters and no delete button
     ok 3 - lists Milestone records with resident and status filters and no delete button
       ---
-      duration_ms: 3594.547897
+      duration_ms: 3501.030033
       type: 'test'
       ...
     # Subtest: uses the latest in-month Milestone when the date filter excludes a later month
     ok 4 - uses the latest in-month Milestone when the date filter excludes a later month
       ---
-      duration_ms: 3556.773278
+      duration_ms: 3531.233455
       type: 'test'
       ...
     # Subtest: does not seed self scores when that read fails
     ok 5 - does not seed self scores when that read fails
       ---
-      duration_ms: 219.794653
+      duration_ms: 182.442924
       type: 'test'
       ...
     # Subtest: does not change the PIN when the password update writes zero rows
     ok 6 - does not change the PIN when the password update writes zero rows
       ---
-      duration_ms: 6667.823806
+      duration_ms: 6618.71162
       type: 'test'
       ...
     # Subtest: keeps the staff row when a delete writes zero rows
     ok 7 - keeps the staff row when a delete writes zero rows
       ---
-      duration_ms: 3418.280962
+      duration_ms: 3432.315412
       type: 'test'
       ...
     # Subtest: does not add a staff row when the insert writes zero rows
     ok 8 - does not add a staff row when the insert writes zero rows
       ---
-      duration_ms: 3829.761391
+      duration_ms: 3810.989132
       type: 'test'
       ...
     # Subtest: reports an EPA save that writes zero rows and leaves the new record out of history
     ok 9 - reports an EPA save that writes zero rows and leaves the new record out of history
       ---
-      duration_ms: 3432.546251
+      duration_ms: 3417.595411
       type: 'test'
       ...
     # Subtest: applies a refresh that arrived during a slow save after the save finishes
     ok 10 - applies a refresh that arrived during a slow save after the save finishes
       ---
-      duration_ms: 5871.084792
+      duration_ms: 5908.388933
       type: 'test'
       ...
-    1..10
+    # Subtest: saves an EPA draft when the write returns the new row
+    ok 11 - saves an EPA draft when the write returns the new row
+      ---
+      duration_ms: 3510.237045
+      type: 'test'
+      ...
+    # Subtest: changes the PIN when the update returns the row
+    ok 12 - changes the PIN when the update returns the row
+      ---
+      duration_ms: 6867.131872
+      type: 'test'
+      ...
+    1..12
 ok 1 - EPA and Milestone app
   ---
-  duration_ms: 37823.156763
+  duration_ms: 48070.260177
   type: 'suite'
   ...
 1..1
-# tests 10
+# tests 12
 # suites 1
-# pass 10
+# pass 12
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 38265.283797
+# duration_ms 48528.562335

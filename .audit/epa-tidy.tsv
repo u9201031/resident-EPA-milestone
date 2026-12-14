@@ -7,3 +7,4 @@ ts	phase	decision	why	evidence	result
 2026-12-14T04:20:00Z	subtract	刪掉沒人用的 CORE_TOTAL、PROC_TOTAL、.month-note，以及沒有被讀取的 autoRefresh 參數	載入四張表只留 fetchAllTables 一條路。寫入是否成功只留 rowsWritten。	index.html	dead names gone
 2026-12-14T04:24:00Z	prove	16 張前後截圖在頂列時鐘以下像素相同	頂列的同步時間會變，所以比較時略過最上 70 像素。項目統計的說明文字在第一屏之外。	/opt/cursor/artifacts/before	pixel diff 0
 2026-12-14T04:24:30Z	open	沒有改的項目留在 PR 問題裡	刪除人員是否連帶刪評核、總覽完成率是否要改成按月、Milestone 表單的上次分數要不要在自動刷新時重畫、英文題名拼字、以及讀取成功時仍會植入 2025-12-30 預設自評。	PR body	unchanged
+2026-12-14T04:40:00Z	correct	項目統計的月份仍看全科已送出，日期篩選才會縮小月份。含草稿時，只有草稿的住院醫師仍算進該月。	上一列把「任一張表失敗」寫成「四張一起失敗」，那個說法是反的。任一張讀取失敗就整次載入失敗。測試假客戶端現在沒有呼叫 select() 的寫入會回傳空 data。	.audit/test-after.txt	tests 12 pass
