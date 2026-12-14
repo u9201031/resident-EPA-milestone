@@ -27,7 +27,11 @@ try {
         viewport: { width, height: width === 390 ? 844 : 800 }
       });
       await view.prep(page);
-      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.evaluate(() => {
+        document.getElementById('toast')?.classList.remove('show');
+        window.scrollTo(0, 0);
+      });
+      await page.waitForTimeout(400);
       const file = path.join(dir, `${width}-${view.id}.png`);
       await page.screenshot({ path: file, fullPage: view.id === 'vs-history' });
       await context.close();

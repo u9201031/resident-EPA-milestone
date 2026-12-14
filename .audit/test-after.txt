@@ -1,0 +1,77 @@
+TAP version 13
+# Subtest: EPA and Milestone app
+    # Subtest: logs in by role and rejects a wrong PIN
+    ok 1 - logs in by role and rejects a wrong PIN
+      ---
+      duration_ms: 3685.731416
+      type: 'test'
+      ...
+    # Subtest: shows the earlier EPA score as the previous reference
+    ok 2 - shows the earlier EPA score as the previous reference
+      ---
+      duration_ms: 3340.917139
+      type: 'test'
+      ...
+    # Subtest: lists Milestone records with resident and status filters and no delete button
+    ok 3 - lists Milestone records with resident and status filters and no delete button
+      ---
+      duration_ms: 3594.547897
+      type: 'test'
+      ...
+    # Subtest: uses the latest in-month Milestone when the date filter excludes a later month
+    ok 4 - uses the latest in-month Milestone when the date filter excludes a later month
+      ---
+      duration_ms: 3556.773278
+      type: 'test'
+      ...
+    # Subtest: does not seed self scores when that read fails
+    ok 5 - does not seed self scores when that read fails
+      ---
+      duration_ms: 219.794653
+      type: 'test'
+      ...
+    # Subtest: does not change the PIN when the password update writes zero rows
+    ok 6 - does not change the PIN when the password update writes zero rows
+      ---
+      duration_ms: 6667.823806
+      type: 'test'
+      ...
+    # Subtest: keeps the staff row when a delete writes zero rows
+    ok 7 - keeps the staff row when a delete writes zero rows
+      ---
+      duration_ms: 3418.280962
+      type: 'test'
+      ...
+    # Subtest: does not add a staff row when the insert writes zero rows
+    ok 8 - does not add a staff row when the insert writes zero rows
+      ---
+      duration_ms: 3829.761391
+      type: 'test'
+      ...
+    # Subtest: reports an EPA save that writes zero rows and leaves the new record out of history
+    ok 9 - reports an EPA save that writes zero rows and leaves the new record out of history
+      ---
+      duration_ms: 3432.546251
+      type: 'test'
+      ...
+    # Subtest: applies a refresh that arrived during a slow save after the save finishes
+    ok 10 - applies a refresh that arrived during a slow save after the save finishes
+      ---
+      duration_ms: 5871.084792
+      type: 'test'
+      ...
+    1..10
+ok 1 - EPA and Milestone app
+  ---
+  duration_ms: 37823.156763
+  type: 'suite'
+  ...
+1..1
+# tests 10
+# suites 1
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38265.283797

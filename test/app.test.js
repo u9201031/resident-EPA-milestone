@@ -1,7 +1,6 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startServer, launchBrowser, openPage, login } from './harness.js';
-import { makeFixture } from './fixture.js';
 
 describe('EPA and Milestone app', { timeout: 180000 }, () => {
   let server;
@@ -123,6 +122,7 @@ describe('EPA and Milestone app', { timeout: 180000 }, () => {
     await page.getByRole('button', { name: '儲存新密碼' }).click();
     await page.waitForFunction(() => /密碼/.test(document.getElementById('toast').textContent));
     assert.match(await page.locator('#toast').innerText(), /密碼未更新/);
+    await page.locator('#pwdModal').getByRole('button', { name: '取消' }).click();
     await page.locator('#btnLogout').click();
     await login(page, 'vs', '1234');
     assert.match(await page.locator('#vsWelcome').innerText(), /測試主治/);
@@ -196,7 +196,7 @@ describe('EPA and Milestone app', { timeout: 180000 }, () => {
         status: 'submitted',
         updated_at: '2026-10-10T01:00:00.000Z'
       });
-      return autoRefresh('test');
+      return autoRefresh();
     });
     await page.waitForTimeout(1700);
     await page.evaluate(() => window.__releaseWrites());

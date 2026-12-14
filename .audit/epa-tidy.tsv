@@ -1,0 +1,9 @@
+ts	phase	decision	why	evidence	result
+2026-12-14T03:57:00Z	start	開始整理嘉義長庚住院醫師 EPA 與 Milestone 頁面	倉庫只有 index.html 與 .nojekyll，沒有 parts 或 build.py。線上頁面必須繼續由這個檔案直接提供。	index.html	repo is one file
+2026-12-14T04:05:00Z	frame	先寫假資料測試，再改頁面	這是醫師在用的頁面。行為只在有失敗測試的地方改。不連 live Supabase，不改 schema。	test/harness.js	tests use a fake client
+2026-12-14T04:10:00Z	harness	用本機 Chrome 載入 index.html，Supabase CDN 換成假客戶端	假資料才能截圖，也才能在不寫入資料庫的情況下重現錯誤。	test/fixture.js	before screenshots saved
+2026-12-14T04:12:00Z	bugs	修程式前先跑測試，6 個錯誤測試失敗	失敗內容是：11 月篩選後 M01 份數為 0；自評讀取失敗仍 insert 兩筆；密碼顯示已成功修改；刪除顯示已刪除；新增人員沒有錯誤提示；EPA 儲存丟出 reading id；慢速存檔後看不到延遲刷新標記。	.audit/test-before.txt	red
+2026-12-14T04:18:00Z	fix	四張表一起失敗才算載入失敗，0 列寫入不改本機狀態，項目統計改用篩選內的月份，存檔結束再刷新	這些是測試裡看到的第一個錯誤決定，不是在畫面上多加檢查。	index.html	tests 10 pass
+2026-12-14T04:20:00Z	subtract	刪掉沒人用的 CORE_TOTAL、PROC_TOTAL、.month-note，以及沒有被讀取的 autoRefresh 參數	載入四張表只留 fetchAllTables 一條路。寫入是否成功只留 rowsWritten。	index.html	dead names gone
+2026-12-14T04:24:00Z	prove	16 張前後截圖在頂列時鐘以下像素相同	頂列的同步時間會變，所以比較時略過最上 70 像素。項目統計的說明文字在第一屏之外。	/opt/cursor/artifacts/before	pixel diff 0
+2026-12-14T04:24:30Z	open	沒有改的項目留在 PR 問題裡	刪除人員是否連帶刪評核、總覽完成率是否要改成按月、Milestone 表單的上次分數要不要在自動刷新時重畫、英文題名拼字、以及讀取成功時仍會植入 2025-12-30 預設自評。	PR body	unchanged

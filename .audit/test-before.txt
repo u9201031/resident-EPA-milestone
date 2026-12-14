@@ -1,0 +1,325 @@
+TAP version 13
+# Subtest: EPA and Milestone app
+    # Subtest: logs in by role and rejects a wrong PIN
+    ok 1 - logs in by role and rejects a wrong PIN
+      ---
+      duration_ms: 3775.61947
+      type: 'test'
+      ...
+    # Subtest: lists Milestone records with resident and status filters and no delete button
+    ok 2 - lists Milestone records with resident and status filters and no delete button
+      ---
+      duration_ms: 3510.842016
+      type: 'test'
+      ...
+    # Subtest: uses the latest in-month Milestone when the date filter excludes a later month
+    not ok 3 - uses the latest in-month Milestone when the date filter excludes a later month
+      ---
+      duration_ms: 3456.744751
+      type: 'test'
+      location: '/agent/repos/resident-EPA-milestone/test/app.test.js:83:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly equal:
+        
+        '0' !== '1'
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: '1'
+      actual: '0'
+      operator: 'strictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///agent/repos/resident-EPA-milestone/test/app.test.js:100:12)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    # Subtest: does not seed self scores when that read fails
+    not ok 4 - does not seed self scores when that read fails
+      ---
+      duration_ms: 176.893026
+      type: 'test'
+      location: '/agent/repos/resident-EPA-milestone/test/app.test.js:106:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        Expected values to be strictly deep-equal:
+        + actual - expected
+        
+        + [
+        +   {
+        +     op: 'insert',
+        +     table: 'milestone_self_evaluations'
+        +   },
+        +   {
+        +     op: 'insert',
+        +     table: 'milestone_self_evaluations'
+        +   }
+        + ]
+        - []
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+      actual:
+        0:
+          table: 'milestone_self_evaluations'
+          op: 'insert'
+        1:
+          table: 'milestone_self_evaluations'
+          op: 'insert'
+      operator: 'deepStrictEqual'
+      stack: |-
+        TestContext.<anonymous> (file:///agent/repos/resident-EPA-milestone/test/app.test.js:109:12)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    # Subtest: does not change the PIN when the password update writes zero rows
+    not ok 5 - does not change the PIN when the password update writes zero rows
+      ---
+      duration_ms: 3471.381955
+      type: 'test'
+      location: '/agent/repos/resident-EPA-milestone/test/app.test.js:115:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        The input did not match the regular expression /密碼未更新/. Input:
+        
+        '✔ 密碼已成功修改'
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+      actual: '✔ 密碼已成功修改'
+      operator: 'match'
+      stack: |-
+        TestContext.<anonymous> (file:///agent/repos/resident-EPA-milestone/test/app.test.js:125:12)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    # Subtest: keeps the staff row when a delete writes zero rows
+    not ok 6 - keeps the staff row when a delete writes zero rows
+      ---
+      duration_ms: 3585.769999
+      type: 'test'
+      location: '/agent/repos/resident-EPA-milestone/test/app.test.js:132:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        The input did not match the regular expression /刪除未生效/. Input:
+        
+        '✔ 已刪除 測試住院乙'
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+      actual: '✔ 已刪除 測試住院乙'
+      operator: 'match'
+      stack: |-
+        TestContext.<anonymous> (file:///agent/repos/resident-EPA-milestone/test/app.test.js:140:12)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    # Subtest: does not add a staff row when the insert writes zero rows
+    not ok 7 - does not add a staff row when the insert writes zero rows
+      ---
+      duration_ms: 3892.71378
+      type: 'test'
+      location: '/agent/repos/resident-EPA-milestone/test/app.test.js:145:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        The input did not match the regular expression /新增未生效/. Input:
+        
+        '✔ 歡迎登入，測試秘書'
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+      actual: '✔ 歡迎登入，測試秘書'
+      operator: 'match'
+      stack: |-
+        TestContext.<anonymous> (file:///agent/repos/resident-EPA-milestone/test/app.test.js:153:12)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    # Subtest: reports an EPA save that writes zero rows and leaves the new record out of history
+    not ok 8 - reports an EPA save that writes zero rows and leaves the new record out of history
+      ---
+      duration_ms: 3383.399472
+      type: 'test'
+      location: '/agent/repos/resident-EPA-milestone/test/app.test.js:158:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        The input did not match the regular expression /儲存未生效/. Input:
+        
+        "⚠ 儲存失敗：Cannot read properties of undefined (reading 'id')"
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+      actual: "⚠ 儲存失敗：Cannot read properties of undefined (reading 'id')"
+      operator: 'match'
+      stack: |-
+        TestContext.<anonymous> (file:///agent/repos/resident-EPA-milestone/test/app.test.js:164:12)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    # Subtest: applies a refresh that arrived during a slow save after the save finishes
+    not ok 9 - applies a refresh that arrived during a slow save after the save finishes
+      ---
+      duration_ms: 5942.638891
+      type: 'test'
+      location: '/agent/repos/resident-EPA-milestone/test/app.test.js:172:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        The input did not match the regular expression /延遲刷新標記/. Input:
+        
+        '\n' +
+          '        \n' +
+          '          2026-12-14\n' +
+          '          草稿\n' +
+          '          Lv.3\n' +
+          '        \n' +
+          '        住院醫師R3 測試住院\n' +
+          '        EPA 項目[2] 腦室腹腔分流術 (R3)\n' +
+          '        \n' +
+          '          編輯\n' +
+          '          刪除\n' +
+          '        \n' +
+          '      \n' +
+          '        \n' +
+          '          2026-12-05\n' +
+          '          草稿\n' +
+          '          Lv.3\n' +
+          '        \n' +
+          '        住院醫師R2 測試住院乙\n' +
+          '        EPA 項目[3] 硬腦膜外血腫清除術 (R3)\n' +
+          '        \n' +
+          '          編輯\n' +
+          '          刪除\n' +
+          '        \n' +
+          '      \n' +
+          '        \n' +
+          '          2026-12-01\n' +
+          '          已送出\n' +
+          '          Lv.4\n' +
+          '        \n' +
+          '        住院醫師R3 測試住院\n' +
+          '        EPA 項目[2] 腦室腹腔分流術 (R3)\n' +
+          '        \n' +
+          '          編輯\n' +
+          '          刪除\n' +
+          '        \n' +
+          '      \n' +
+          '        \n' +
+          '          2026-11-01\n' +
+          '          已送出\n' +
+          '          Lv.2\n' +
+          '        \n' +
+          '        住院醫師R3 測試住院\n' +
+          '        EPA 項目[2] 腦室腹腔分流術 (R3)\n' +
+          '        \n' +
+          '          編輯\n' +
+          '          刪除\n' +
+          '        \n' +
+          '      表格可左右滑動日期▼住院醫師EPA 項目信賴等級狀態操作2026-12-14R3 測試住院[2] 腦室腹腔分流術 (R3)Lv.3草稿\n' +
+          '        編輯\n' +
+          '        刪除\n' +
+          '      2026-12-05R2 測試住院乙[3] 硬腦膜外血腫清除術 (R3)Lv.3草稿\n' +
+          '        編輯\n' +
+          '        刪除\n' +
+          '      2026-12-01R3 測試住院[2] 腦室腹腔分流術 (R3)Lv.4已送出\n' +
+          '        編輯\n' +
+          '        刪除\n' +
+          '      2026-11-01R3 測試住院[2] 腦室腹腔分流術 (R3)Lv.2已送出\n' +
+          '        編輯\n' +
+          '        刪除\n' +
+          '      '
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+      actual: |-
+        
+                
+                  2026-12-14
+                  草稿
+                  Lv.3
+                
+                住院醫師R3 測試住院
+                EPA 項目[2] 腦室腹腔分流術 (R3)
+                
+                  編輯
+                  刪除
+                
+              
+                
+                  2026-12-05
+                  草稿
+                  Lv.3
+                
+                住院醫師R2 測試住院乙
+                EPA 項目[3] 硬腦膜外血腫清除術 (R3)
+                
+                  編輯
+                  刪除
+                
+              
+                
+                  2026-12-01
+                  已送出
+                  Lv.4
+                
+                住院醫師R3 測試住院
+                EPA 項目[2] 腦室腹腔分流術 (R3)
+                
+                  編輯
+                  刪除
+                
+              
+                
+                  2026-11-01
+                  已送出
+                  Lv.2
+                
+                住院醫師R3 測試住院
+                EPA 項目[2] 腦室腹腔分流術 (R3)
+                
+                  編輯
+                  刪除
+                
+              表格可左右滑動日期▼住院醫師EPA 項目信賴等級狀態操作2026-12-14R3 測試住院[2] 腦室腹腔分流術 (R3)Lv.3草稿
+                編輯
+                刪除
+              2026-12-05R2 測試住院乙[3] 硬腦膜外血腫清除術 (R3)Lv.3草稿
+                編輯
+                刪除
+              2026-12-01R3 測試住院[2] 腦室腹腔分流術 (R3)Lv.4已送出
+                編輯
+                刪除
+              2026-11-01R3 測試住院[2] 腦室腹腔分流術 (R3)Lv.2已送出
+                編輯
+                刪除
+              
+      operator: 'match'
+      stack: |-
+        TestContext.<anonymous> (file:///agent/repos/resident-EPA-milestone/test/app.test.js:204:12)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    1..9
+not ok 1 - EPA and Milestone app
+  ---
+  duration_ms: 31572.762192
+  type: 'suite'
+  location: '/agent/repos/resident-EPA-milestone/test/app.test.js:6:1'
+  failureType: 'subtestsFailed'
+  error: '7 subtests failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..1
+# tests 9
+# suites 1
+# pass 2
+# fail 7
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 32118.002801

@@ -126,16 +126,15 @@ export async function openPage(browser, url, opts = {}) {
     locale: 'zh-TW'
   });
   const leaks = [];
-  await context.addInitScript(({ db, failTables, emptyWrites }) => {
+  await context.addInitScript(({ db, failTables }) => {
     window.__DB__ = db;
     window.__FAIL_TABLES__ = failTables;
-    window.__EMPTY_WRITES__ = emptyWrites;
+    window.__EMPTY_WRITES__ = false;
     window.__WRITES__ = [];
     window.__HOLD_WRITES = null;
   }, {
     db: opts.db || makeFixture(),
-    failTables: opts.failTables || [],
-    emptyWrites: !!opts.emptyWrites
+    failTables: opts.failTables || []
   });
   await context.route('https://cdn.jsdelivr.net/**', (route) => route.fulfill({
     status: 200,
@@ -165,9 +164,4 @@ export async function login(page, role, pin) {
   await page.locator(view).waitFor({ state: 'visible' });
   await page.waitForFunction(() => document.getElementById('toast')?.classList.contains('show'));
   await page.waitForFunction(() => !document.getElementById('toast')?.classList.contains('show'));
-}
-
-export async function shot(page, file) {
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: file, fullPage: false });
 }
