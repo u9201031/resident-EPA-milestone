@@ -51,6 +51,16 @@ export function makeFixture() {
         scores: { overall: 3, dims: { mk: 3 } },
         status: 'draft',
         updated_at: '2026-12-05T01:00:00.000Z'
+      }),
+      epa({
+        id: 'EPA_NA',
+        attending_id: 'VS01',
+        resident_id: 'R01',
+        eval_date: '2026-10-15',
+        procedure_id: 'EPA02',
+        scores: { overall: '未評', dims: { mk: '未評', pc: 4, ics1: 4, ics2: 4, pbli: 4, sbp: 4, tech1: 4, tech2: 4, tech3: 4, prof: 4 } },
+        status: 'submitted',
+        updated_at: '2026-10-15T01:00:00.000Z'
       })
     ],
     milestone_evaluations: [

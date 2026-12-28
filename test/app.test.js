@@ -46,28 +46,30 @@ describe('EPA and Milestone app', { timeout: 180000 }, () => {
     await context.close();
   });
 
-  it('lists Milestone records with resident and status filters and no delete button', async () => {
+  it('lists Milestone records with resident and status filters plus modify and delete', async () => {
     const { page, context } = await session();
     await login(page, 'vs', '1234');
     await page.locator('#tabBtnHistory').click();
     const ms = page.locator('#tblVsMsHistWrap');
     await ms.waitFor();
     const visible = (name) => ms.locator('button:visible', { hasText: name });
-    assert.equal(await visible('刪除').count(), 0);
-    assert.equal(await visible('查看／修改').count(), 2);
+    assert.equal(await visible('刪除').count(), 3);
+    assert.equal(await visible('修改').count(), 2);
     assert.equal(await visible('繼續填寫').count(), 1);
     assert.match(await page.locator('#vsMsHistCount').innerText(), /草稿 1/);
 
     await page.locator('#msHistRes').selectOption('R02');
     assert.equal(await visible('繼續填寫').count(), 1);
-    assert.equal(await visible('查看／修改').count(), 0);
+    assert.equal(await visible('修改').count(), 0);
+    assert.equal(await visible('刪除').count(), 1);
     assert.match(await ms.innerText(), /測試住院乙/);
     assert.doesNotMatch(await ms.innerText(), /測試住院(?!乙)/);
 
     await page.locator('#msHistRes').selectOption('');
     await page.locator('#msHistStatus').selectOption('submitted');
-    assert.equal(await visible('查看／修改').count(), 2);
+    assert.equal(await visible('修改').count(), 2);
     assert.equal(await visible('繼續填寫').count(), 0);
+    assert.equal(await visible('刪除').count(), 2);
 
     const epa = page.locator('#tblVsHistWrap');
     assert.ok(await epa.locator('button:visible', { hasText: '刪除' }).count() > 0);
@@ -210,6 +212,118 @@ describe('EPA and Milestone app', { timeout: 180000 }, () => {
     await page.evaluate(() => window.__releaseWrites());
     await page.waitForTimeout(800);
     assert.match(await page.locator('#tblVsHistWrap').innerText(), /延遲刷新標記/);
+    await context.close();
+  });
+
+  it('offers EPA 未評 on overall and dimensions, and keeps it out of the average', async () => {
+    const { page, context } = await session();
+    await login(page, 'vs', '1234');
+    assert.equal(await page.locator('#epaOverallScale .entrust-card', { hasText: '未評' }).count(), 1);
+    assert.equal(await page.locator('#epaDimensionsList .eval-row').first().locator('button', { hasText: '未評' }).count(), 1);
+    assert.equal((await page.locator('#epaDimAvg').innerText()).trim(), '3.00');
+
+    await page.locator('#epaOverallScale .entrust-card', { hasText: '未評' }).click();
+    await page.locator('#epaDimensionsList .eval-row').first().locator('button', { hasText: '未評' }).click();
+    assert.equal((await page.locator('#epaDimAvg').innerText()).trim(), '3.00');
+
+    const dimButtons = page.locator('#epaDimensionsList .eval-row button', { hasText: '未評' });
+    const dimCount = await dimButtons.count();
+    for (let i = 0; i < dimCount; i++) await dimButtons.nth(i).click();
+    assert.equal((await page.locator('#epaDimAvg').innerText()).trim(), '-');
+
+    await page.locator('#epaDate').fill('2026-08-18');
+    await page.getByRole('button', { name: '儲存草稿' }).click();
+    await page.waitForFunction(() => document.getElementById('toast').textContent.includes('已儲存 EPA 草稿'));
+    const saved = await page.evaluate(() => window.__DB__.epa_evaluations.find(e => e.eval_date === '2026-08-18'));
+    assert.equal(saved.scores.overall, '未評');
+    assert.equal(saved.scores.dims.mk, '未評');
+    assert.equal(saved.scores.dims.prof, '未評');
+
+    await page.locator('#tabBtnHistory').click();
+    const hist = await page.locator('#tblVsHistWrap').innerText();
+    assert.match(hist, /2026-08-18/);
+    assert.match(hist, /未評/);
+    await context.close();
+  });
+
+  it('keeps EPA 未評 out of mode statistics and shows it in secretary details', async () => {
+    const { page, context } = await session();
+    await login(page, 'sec', '8888');
+    const dash = await page.locator('#dashCards').innerText();
+    assert.match(dash, /未評 1 筆不列入/);
+    assert.match(await page.locator('#dashDist').innerText(), /未評/);
+    assert.doesNotMatch(await page.locator('#dashDist').innerText(), /Lv\.0/);
+
+    await page.locator('#secTabBtnSummary').click();
+    await page.locator('#secResSelect').selectOption('R01');
+    const epa02 = page.locator('#tblSumEpaWrap tbody tr').filter({ hasText: '腦室腹腔分流術' });
+    assert.equal((await epa02.locator('td').nth(1).innerText()).trim(), '3');
+    assert.equal((await epa02.locator('td').nth(2).innerText()).trim(), '1');
+    assert.match(await epa02.innerText(), /2、4|4、2/);
+    assert.match(await page.locator('#tblSumDetWrap').innerText(), /未評/);
+    assert.match(await page.locator('#tblSumDetWrap').innerText(), /2026-10-15/);
+
+    await page.locator('#secTabBtnItems').click();
+    const itemEpa02 = page.locator('#tblItemEpaWrap tbody tr').filter({ hasText: '腦室腹腔分流術' });
+    assert.equal((await itemEpa02.locator('td').nth(1).innerText()).trim(), '3');
+    assert.equal((await itemEpa02.locator('td').nth(2).innerText()).trim(), '1');
+    await context.close();
+  });
+
+  it('lets an attending modify a submitted Milestone date record and refresh the list', async () => {
+    const { page, context } = await session();
+    await login(page, 'vs', '1234');
+    await page.locator('#tabBtnHistory').click();
+    const row = page.locator('#tblVsMsHistWrap tbody tr', { hasText: '2026-12-20' });
+    await row.getByRole('button', { name: '修改' }).click();
+    assert.match(await page.locator('#vsMsStatusBadge').innerText(), /已送出 2026-12-20/);
+    const m01 = page.locator('#vsMsContainer .ms-item', { hasText: 'M01' });
+    await m01.locator('button.scale-btn', { hasText: 'IV' }).click();
+    await page.locator('#vsTabMs').getByRole('button', { name: '正式送出' }).click();
+    await page.waitForFunction(() => document.getElementById('toast').textContent.includes('Milestone 評核已送出'));
+    const saved = await page.evaluate(() => window.__DB__.milestone_evaluations.find(m => m.id === 'MS_DEC'));
+    assert.equal(saved.scores.M01, 4);
+    assert.equal(saved.eval_date, '2026-12-20');
+    assert.equal(saved.status, 'submitted');
+    await page.locator('#tabBtnHistory').click();
+    assert.match(await page.locator('#tblVsMsHistWrap').innerText(), /2026-12-20/);
+    await context.close();
+  });
+
+  it('asks before deleting a Milestone date record and refreshes history afterwards', async () => {
+    const { page, context } = await session();
+    await login(page, 'vs', '1234');
+    await page.locator('#tabBtnHistory').click();
+    const row = page.locator('#tblVsMsHistWrap tbody tr', { hasText: '2026-11-20' });
+    await row.getByRole('button', { name: '刪除' }).click();
+    await page.locator('#msDelModal').waitFor({ state: 'visible' });
+    assert.match(await page.locator('#msDelModal').innerText(), /2026-11-20/);
+    assert.match(await page.locator('#msDelModal').innerText(), /測試住院/);
+    await page.locator('#msDelModal').getByRole('button', { name: '取消' }).click();
+    assert.equal(await page.locator('#tblVsMsHistWrap tbody tr', { hasText: '2026-11-20' }).count(), 1);
+
+    await row.getByRole('button', { name: '刪除' }).click();
+    await page.locator('#msDelConfirmBtn').click();
+    await page.waitForFunction(() => document.getElementById('toast').textContent.includes('已刪除 Milestone'));
+    assert.equal(await page.locator('#tblVsMsHistWrap tbody tr', { hasText: '2026-11-20' }).count(), 0);
+    const left = await page.evaluate(() => window.__DB__.milestone_evaluations.some(m => m.id === 'MS_NOV'));
+    assert.equal(left, false);
+    await context.close();
+  });
+
+  it('keeps a Milestone date record when delete writes zero rows', async () => {
+    const { page, context } = await session();
+    await login(page, 'vs', '1234');
+    await page.locator('#tabBtnHistory').click();
+    await page.evaluate(() => { window.__EMPTY_WRITES__ = true; });
+    const row = page.locator('#tblVsMsHistWrap tbody tr', { hasText: '2026-12-20' });
+    await row.getByRole('button', { name: '刪除' }).click();
+    await page.locator('#msDelConfirmBtn').click();
+    await page.waitForFunction(() => /刪除/.test(document.getElementById('toast').textContent));
+    assert.match(await page.locator('#toast').innerText(), /刪除未生效/);
+    assert.equal(await page.locator('#tblVsMsHistWrap tbody tr', { hasText: '2026-12-20' }).count(), 1);
+    const kept = await page.evaluate(() => window.__DB__.milestone_evaluations.some(m => m.id === 'MS_DEC'));
+    assert.equal(kept, true);
     await context.close();
   });
 
