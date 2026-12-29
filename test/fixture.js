@@ -49,6 +49,8 @@ export function makeFixture() {
         eval_date: '2026-12-05',
         procedure_id: 'EPA03',
         scores: { overall: 3, dims: { mk: 3 } },
+        sat_trainee: '9',
+        sat_teacher: null,
         status: 'draft',
         updated_at: '2026-12-05T01:00:00.000Z'
       }),
@@ -83,6 +85,16 @@ export function makeFixture() {
         scores: { M01: 5 },
         as_counts: {},
         updated_at: '2026-12-20T01:00:00.000Z'
+      },
+      {
+        id: 'MS_DEC_EARLY',
+        attending_id: 'VS01',
+        resident_id: 'R01',
+        eval_date: '2026-12-05',
+        status: 'submitted',
+        scores: { M01: 1 },
+        as_counts: {},
+        updated_at: '2026-12-05T01:00:00.000Z'
       },
       {
         id: 'MS_DRAFT',

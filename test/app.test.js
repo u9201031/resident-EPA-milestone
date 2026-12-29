@@ -53,8 +53,8 @@ describe('EPA and Milestone app', { timeout: 180000 }, () => {
     const ms = page.locator('#tblVsMsHistWrap');
     await ms.waitFor();
     const visible = (name) => ms.locator('button:visible', { hasText: name });
-    assert.equal(await visible('刪除').count(), 3);
-    assert.equal(await visible('修改').count(), 2);
+    assert.equal(await visible('刪除').count(), 4);
+    assert.equal(await visible('修改').count(), 3);
     assert.equal(await visible('繼續填寫').count(), 1);
     assert.match(await page.locator('#vsMsHistCount').innerText(), /草稿 1/);
 
@@ -67,16 +67,16 @@ describe('EPA and Milestone app', { timeout: 180000 }, () => {
 
     await page.locator('#msHistRes').selectOption('');
     await page.locator('#msHistStatus').selectOption('submitted');
-    assert.equal(await visible('修改').count(), 2);
+    assert.equal(await visible('修改').count(), 3);
     assert.equal(await visible('繼續填寫').count(), 0);
-    assert.equal(await visible('刪除').count(), 2);
+    assert.equal(await visible('刪除').count(), 3);
 
     const epa = page.locator('#tblVsHistWrap');
     assert.ok(await epa.locator('button:visible', { hasText: '刪除' }).count() > 0);
 
     await page.locator('#msHistStatus').selectOption('draft');
     await visible('繼續填寫').click();
-    assert.match(await page.locator('#vsMsStatusBadge').innerText(), /草稿中 2026-12-02/);
+    assert.match(await page.locator('#vsMsStatusBadge').innerText(), /草稿中 2026-12/);
     assert.equal(await page.locator('#vsTabMs').isVisible(), true);
     await context.close();
   });
@@ -274,9 +274,11 @@ describe('EPA and Milestone app', { timeout: 180000 }, () => {
     const { page, context } = await session();
     await login(page, 'vs', '1234');
     await page.locator('#tabBtnHistory').click();
-    const row = page.locator('#tblVsMsHistWrap tbody tr', { hasText: '2026-12-20' });
+    const row = page.locator('#tblVsMsHistWrap tbody tr', { hasText: '原 2026-12-20' });
     await row.getByRole('button', { name: '修改' }).click();
-    assert.match(await page.locator('#vsMsStatusBadge').innerText(), /已送出 2026-12-20/);
+    assert.match(await page.locator('#vsMsStatusBadge').innerText(), /已送出 2026-12/);
+    assert.equal(await page.locator('#vsMsDate').inputValue(), '2026-12');
+    assert.equal(await page.locator('#vsMsDate').getAttribute('type'), 'month');
     const m01 = page.locator('#vsMsContainer .ms-item', { hasText: 'M01' });
     await m01.locator('button.scale-btn', { hasText: 'IV' }).click();
     await page.locator('#vsTabMs').getByRole('button', { name: '正式送出' }).click();
@@ -286,7 +288,8 @@ describe('EPA and Milestone app', { timeout: 180000 }, () => {
     assert.equal(saved.eval_date, '2026-12-20');
     assert.equal(saved.status, 'submitted');
     await page.locator('#tabBtnHistory').click();
-    assert.match(await page.locator('#tblVsMsHistWrap').innerText(), /2026-12-20/);
+    assert.match(await page.locator('#tblVsMsHistWrap').innerText(), /2026-12/);
+    assert.match(await page.locator('#tblVsMsHistWrap').innerText(), /原 2026-12-20/);
     await context.close();
   });
 
@@ -294,18 +297,18 @@ describe('EPA and Milestone app', { timeout: 180000 }, () => {
     const { page, context } = await session();
     await login(page, 'vs', '1234');
     await page.locator('#tabBtnHistory').click();
-    const row = page.locator('#tblVsMsHistWrap tbody tr', { hasText: '2026-11-20' });
+    const row = page.locator('#tblVsMsHistWrap tbody tr', { hasText: '原 2026-11-20' });
     await row.getByRole('button', { name: '刪除' }).click();
     await page.locator('#msDelModal').waitFor({ state: 'visible' });
-    assert.match(await page.locator('#msDelModal').innerText(), /2026-11-20/);
+    assert.match(await page.locator('#msDelModal').innerText(), /2026-11/);
     assert.match(await page.locator('#msDelModal').innerText(), /測試住院/);
     await page.locator('#msDelModal').getByRole('button', { name: '取消' }).click();
-    assert.equal(await page.locator('#tblVsMsHistWrap tbody tr', { hasText: '2026-11-20' }).count(), 1);
+    assert.equal(await page.locator('#tblVsMsHistWrap tbody tr', { hasText: '原 2026-11-20' }).count(), 1);
 
     await row.getByRole('button', { name: '刪除' }).click();
     await page.locator('#msDelConfirmBtn').click();
     await page.waitForFunction(() => document.getElementById('toast').textContent.includes('已刪除 Milestone'));
-    assert.equal(await page.locator('#tblVsMsHistWrap tbody tr', { hasText: '2026-11-20' }).count(), 0);
+    assert.equal(await page.locator('#tblVsMsHistWrap tbody tr', { hasText: '原 2026-11-20' }).count(), 0);
     const left = await page.evaluate(() => window.__DB__.milestone_evaluations.some(m => m.id === 'MS_NOV'));
     assert.equal(left, false);
     await context.close();
@@ -316,12 +319,12 @@ describe('EPA and Milestone app', { timeout: 180000 }, () => {
     await login(page, 'vs', '1234');
     await page.locator('#tabBtnHistory').click();
     await page.evaluate(() => { window.__EMPTY_WRITES__ = true; });
-    const row = page.locator('#tblVsMsHistWrap tbody tr', { hasText: '2026-12-20' });
+    const row = page.locator('#tblVsMsHistWrap tbody tr', { hasText: '原 2026-12-20' });
     await row.getByRole('button', { name: '刪除' }).click();
     await page.locator('#msDelConfirmBtn').click();
     await page.waitForFunction(() => /刪除/.test(document.getElementById('toast').textContent));
     assert.match(await page.locator('#toast').innerText(), /刪除未生效/);
-    assert.equal(await page.locator('#tblVsMsHistWrap tbody tr', { hasText: '2026-12-20' }).count(), 1);
+    assert.equal(await page.locator('#tblVsMsHistWrap tbody tr', { hasText: '原 2026-12-20' }).count(), 1);
     const kept = await page.evaluate(() => window.__DB__.milestone_evaluations.some(m => m.id === 'MS_DEC'));
     assert.equal(kept, true);
     await context.close();
@@ -354,6 +357,159 @@ describe('EPA and Milestone app', { timeout: 180000 }, () => {
     await page.waitForFunction(() => document.getElementById('toast').textContent.includes('密碼錯誤'));
     await login(page, 'vs', '5678');
     assert.match(await page.locator('#vsWelcome').innerText(), /測試主治/);
+    await context.close();
+  });
+
+  it('shows paper EPA satisfaction labels with 1-10 choices and saves the selected scores', async () => {
+    const { page, context } = await session();
+    await login(page, 'vs', '1234');
+    const form = await page.locator('#vsTabEpa').innerText();
+    assert.match(form, /學員對評估的滿意度/);
+    assert.match(form, /教師對評估的滿意度/);
+    assert.doesNotMatch(form, /評核者對學員滿意度/);
+    assert.doesNotMatch(form, /教學互動滿意度/);
+    assert.equal(await page.locator('#epaSatTraineeScale button').count(), 10);
+    assert.equal(await page.locator('#epaSatTeacherScale button').count(), 10);
+    assert.equal(await page.locator('#epaSatTraineeScale button.selected').count(), 0);
+
+    await page.locator('#epaSatTraineeScale button[data-score="7"]').click();
+    await page.locator('#epaSatTeacherScale button[data-score="10"]').click();
+    await page.locator('#epaDate').fill('2026-08-21');
+    await page.getByRole('button', { name: '儲存草稿' }).click();
+    await page.waitForFunction(() => document.getElementById('toast').textContent.includes('已儲存 EPA 草稿'));
+    const saved = await page.evaluate(() => window.__DB__.epa_evaluations.find(e => e.eval_date === '2026-08-21'));
+    assert.equal(saved.sat_trainee, 7);
+    assert.equal(saved.sat_teacher, 10);
+
+    await page.locator('#tabBtnHistory').click();
+    const hist = await page.locator('#tblVsHistWrap').innerText();
+    assert.match(hist, /學員對評估的滿意度/);
+    assert.match(hist, /教師對評估的滿意度/);
+    const row = page.locator('#tblVsHistWrap tbody tr', { hasText: '2026-08-21' });
+    assert.match(await row.innerText(), /7/);
+    assert.match(await row.innerText(), /10/);
+    await row.getByRole('button', { name: '編輯' }).click();
+    assert.equal(await page.locator('#epaSatTraineeScale button.selected').innerText(), '7');
+    assert.equal(await page.locator('#epaSatTeacherScale button.selected').innerText(), '10');
+    await context.close();
+  });
+
+  it('loads legacy EPA satisfaction values and shows them in secretary details', async () => {
+    const { page, context } = await session();
+    await login(page, 'vs', '1234');
+    await page.locator('#tabBtnHistory').click();
+    const draft = page.locator('#tblVsHistWrap tbody tr', { hasText: '2026-12-05' });
+    assert.match(await draft.innerText(), /9/);
+    await draft.getByRole('button', { name: '編輯' }).click();
+    assert.equal(await page.locator('#epaSatTraineeScale button.selected').innerText(), '9');
+    assert.equal(await page.locator('#epaSatTeacherScale button.selected').count(), 0);
+    await context.close();
+
+    const sec = await session();
+    await login(sec.page, 'sec', '8888');
+    await sec.page.locator('#secTabBtnSummary').click();
+    await sec.page.locator('#secResSelect').selectOption('R01');
+    const detail = await sec.page.locator('#tblSumDetWrap').innerText();
+    assert.match(detail, /學員對評估的滿意度/);
+    assert.match(detail, /教師對評估的滿意度/);
+    assert.doesNotMatch(detail, /評核者對學員滿意度/);
+    assert.doesNotMatch(detail, /教學互動滿意度/);
+    await sec.context.close();
+  });
+
+  it('keeps same-month legacy Milestone rows and counts the latest one for the monthly mode', async () => {
+    const { page, context } = await session();
+    await login(page, 'vs', '1234');
+    await page.locator('#tabBtnHistory').click();
+    const hist = await page.locator('#tblVsMsHistWrap').innerText();
+    assert.match(hist, /評核月份/);
+    assert.match(hist, /原 2026-12-05/);
+    assert.match(hist, /原 2026-12-20/);
+    assert.equal(await page.locator('#tblVsMsHistWrap tbody tr', { hasText: '原 2026-12-05' }).count(), 1);
+    assert.equal(await page.locator('#tblVsMsHistWrap tbody tr', { hasText: '原 2026-12-20' }).count(), 1);
+
+    await page.locator('#tabBtnMs').click();
+    assert.equal(await page.locator('#vsMsDate').getAttribute('type'), 'month');
+    await page.locator('#vsResidentSelect').selectOption('R01');
+    await page.locator('#vsMsVersion').selectOption('__new__');
+    await page.locator('#vsMsDate').fill('2026-09');
+    await page.locator('#vsTabMs').getByRole('button', { name: '儲存草稿' }).click();
+    await page.waitForFunction(() => document.getElementById('toast').textContent.includes('已儲存 Milestone 草稿'));
+    const created = await page.evaluate(() => window.__DB__.milestone_evaluations.find(m => m.resident_id === 'R01' && String(m.eval_date).startsWith('2026-09')));
+    assert.equal(created.eval_date, '2026-09-01');
+    const kept = await page.evaluate(() => window.__DB__.milestone_evaluations.filter(m => m.id === 'MS_DEC' || m.id === 'MS_DEC_EARLY').length);
+    assert.equal(kept, 2);
+    await context.close();
+
+    const sec = await session();
+    await login(sec.page, 'sec', '8888');
+    await sec.page.locator('#secTabBtnItems').click();
+    const m01 = sec.page.locator('#tblItemMsWrap tbody tr').filter({ has: sec.page.locator('td b', { hasText: /^M01$/ }) });
+    assert.equal((await m01.locator('td').nth(3).innerText()).trim(), '1');
+    assert.match(await m01.locator('td').nth(4).innerText(), /5/);
+    await sec.page.locator('#secTabBtnSummary').click();
+    await sec.page.locator('#secResSelect').selectOption('R01');
+    const versions = await sec.page.locator('#tblMsVerWrap').innerText();
+    assert.match(versions, /評核月份/);
+    assert.match(versions, /2026-12/);
+    assert.match(versions, /原 2026-12-05/);
+    assert.match(versions, /原 2026-12-20/);
+    await sec.context.close();
+  });
+
+  it('lets a resident save self Milestone by month and still open the old full-date record', async () => {
+    const { page, context } = await session();
+    await login(page, 'res', '1234');
+    assert.equal(await page.locator('#resSelfDate').getAttribute('type'), 'month');
+    assert.equal(await page.locator('#resSelfDate').inputValue(), '2025-12');
+    assert.match(await page.locator('#resSelfBadge').innerText(), /2025-12/);
+    await page.locator('#resSelfVersion').selectOption('__new__');
+    await page.locator('#resSelfDate').fill('2026-08');
+    await page.locator('#resView').getByRole('button', { name: '儲存自評草稿' }).click();
+    await page.waitForFunction(() => document.getElementById('toast').textContent.includes('已儲存自評草稿'));
+    const saved = await page.evaluate(() => window.__DB__.milestone_self_evaluations.find(s => s.resident_id === 'R01' && String(s.eval_date).startsWith('2026-08')));
+    assert.equal(saved.eval_date, '2026-08-01');
+    const old = await page.evaluate(() => window.__DB__.milestone_self_evaluations.find(s => s.resident_id === 'R01' && s.eval_date === '2025-12-30'));
+    assert.equal(old.status, 'submitted');
+    await context.close();
+  });
+
+  it('exports one all-month Milestone mode CSV with a compact counted-month field', async () => {
+    const { page, context } = await session();
+    await login(page, 'sec', '8888');
+    assert.equal(await page.getByRole('button', { name: '所選月份' }).count(), 0);
+    assert.equal(await page.getByRole('button', { name: 'Milestone 眾數 CSV（全部月份）' }).count(), 1);
+
+    await page.locator('#secTabBtnSummary').click();
+    await page.locator('#secResSelect').selectOption('R01');
+    await page.locator('#sumMsMonth').waitFor();
+    assert.equal(await page.getByRole('button', { name: '所選月份眾數 CSV' }).count(), 0);
+    assert.equal(await page.getByRole('button', { name: '全部月份眾數 CSV' }).count(), 1);
+    assert.match(await page.locator('#tblSumMsWrap').innerText(), /主治眾數/);
+
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: '全部月份眾數 CSV' }).click()
+    ]);
+    const csv = await download.createReadStream().then(stream => new Promise((resolve, reject) => {
+      const chunks = [];
+      stream.on('data', c => chunks.push(c));
+      stream.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+      stream.on('error', reject);
+    }));
+    const lines = csv.replace(/^\uFEFF/, '').trim().split(/\n/);
+    assert.match(lines[0], /評核範圍/);
+    assert.match(lines[0], /採計月份/);
+    assert.doesNotMatch(lines[0], /評核月份/);
+    assert.doesNotMatch(lines[0], /採計評核/);
+    const m01 = lines.filter(line => line.includes('"M01"') && line.includes('測試住院"') && !line.includes('測試住院乙'));
+    assert.equal(m01.length, 1);
+    assert.match(m01[0], /全部月份/);
+    assert.match(m01[0], /2、5|5、2/);
+    assert.match(m01[0], /2026-11～2026-12（共 2 個月）/);
+    assert.doesNotMatch(m01[0], /測試主治 2026/);
+    assert.doesNotMatch(csv, /"2026-11","測試住院"/);
+    assert.doesNotMatch(csv, /"2026-12","測試住院"/);
     await context.close();
   });
 });
