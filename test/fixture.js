@@ -67,6 +67,16 @@ export function makeFixture() {
     ],
     milestone_evaluations: [
       {
+        id: 'MS_JUL',
+        attending_id: 'VS01',
+        resident_id: 'R01',
+        eval_date: '2026-07-15',
+        status: 'submitted',
+        scores: { M01: 4 },
+        as_counts: {},
+        updated_at: '2026-07-15T01:00:00.000Z'
+      },
+      {
         id: 'MS_NOV',
         attending_id: 'VS01',
         resident_id: 'R01',
@@ -115,6 +125,14 @@ export function makeFixture() {
         scores: { M01: 4 },
         as_counts: {},
         updated_at: '2025-12-30T01:00:00.000Z'
+      },
+      {
+        resident_id: 'R01',
+        eval_date: '2026-07-01',
+        status: 'submitted',
+        scores: { M01: 1 },
+        as_counts: {},
+        updated_at: '2026-07-01T01:00:00.000Z'
       },
       {
         resident_id: 'R02',

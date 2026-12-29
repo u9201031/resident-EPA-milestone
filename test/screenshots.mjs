@@ -13,7 +13,7 @@ const views = [
   { id: 'vs-history', prep: async (page) => { await login(page, 'vs', '1234'); await page.locator('#tabBtnHistory').click(); await page.locator('#tblVsMsHistWrap').waitFor(); } },
   { id: 'res-self', prep: async (page) => { await login(page, 'res', '1234'); await page.locator('#resSelfBadge').waitFor(); } },
   { id: 'sec-dash', prep: async (page) => { await login(page, 'sec', '8888'); await page.locator('#dashCards').waitFor(); } },
-  { id: 'sec-summary', prep: async (page) => { await login(page, 'sec', '8888'); await page.locator('#secTabBtnSummary').click(); await page.locator('#sumMsMonth').waitFor(); } },
+  { id: 'sec-summary', prep: async (page) => { await login(page, 'sec', '8888'); await page.locator('#secTabBtnSummary').click(); await page.locator('#sumMsPeriod').waitFor(); } },
   { id: 'sec-items', prep: async (page) => { await login(page, 'sec', '8888'); await page.locator('#secTabBtnItems').click(); await page.locator('#tblItemMsWrap').waitFor(); } }
 ];
 
