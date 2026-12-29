@@ -3377,11 +3377,11 @@ function fillMsPeriodSelect() {
     sel.innerHTML = periods.length ? periods.map(p => `<option value="${p}">${esc(msPeriodLabel(p))}</option>`).join('') : '<option value="">（尚無採計期）</option>';
     sel.value = cur;
   });
-  const label = msPeriodLabel(cur);
+  const year = String(cur || '').slice(0, 4);
   const top = document.getElementById('btnExportMsModeTop');
   const sum = document.getElementById('btnExportMsMode');
-  if (top) top.textContent = label ? `⬇ Milestone 眾數 CSV（${label}）` : '⬇ Milestone 眾數 CSV';
-  if (sum) sum.textContent = label ? `⬇ 眾數 CSV（${label}）` : '⬇ 眾數 CSV';
+  if (top) top.textContent = year ? `⬇ Milestone 眾數 CSV（${year} 年）` : '⬇ Milestone 眾數 CSV';
+  if (sum) sum.textContent = year ? `⬇ 眾數 CSV（${year} 年上下半年）` : '⬇ 眾數 CSV';
   return cur;
 }
 function onMsPeriodChange() {
@@ -3536,30 +3536,57 @@ function compactMonthList(months) {
   const contiguous = list.every((m, i) => i === 0 || nextMonth(list[i - 1]) === m);
   return contiguous ? `${list[0]}～${list[list.length - 1]}（共 ${list.length} 個月）` : list.join('、');
 }
+function msHalfExportStats(resId, period, itemId) {
+  const counted = msPeriodCounted(resId, period);
+  const vals = counted.map(x => x.rec.scores?.[itemId]).filter(v => typeof v === 'number');
+  const attendings = new Set(counted.filter(x => typeof x.rec.scores?.[itemId] === 'number').map(x => x.rec.attending_id));
+  const selfRec = selfForPeriod(resId, period).rec;
+  return {
+    attendings: attendings.size,
+    mode: calcMode(vals),
+    self: selfRec?.scores?.[itemId] ?? '-',
+    selfMonth: selfRec ? msMonthText(selfRec.eval_date) : '',
+    months: compactMonthList([...new Set(counted.map(x => x.month))])
+  };
+}
 function exportMilestoneModeCsv() {
   const resList = staffUsers.filter(u => u.role === 'res');
   const period = fillMsPeriodSelect();
-  const periodLabel = msPeriodLabel(period) || '未選期';
-  // 只合併所選採計期內各月最新一筆已送出評核。不同期不混算。
-  const attCols = staffUsers.filter(u => u.role === 'vs').filter(v => msEvals.some(m => m.attending_id === v.id && m.status === 'submitted' && msPeriodId(m.eval_date) === period));
-  const headers = ['採計期', '住院醫師', '職級', '類別', '項目代碼', 'Milestone項目', '已評主治人數', '主治眾數(Mode)', ...attCols.map(v => v.name), '住院醫師自評', '採計月份'];
+  const year = String(period || currentMsPeriod() || '').slice(0, 4) || '未選年';
+  const h1 = `${year}-H1`;
+  const h2 = `${year}-H2`;
+  // 同一年度上下半年並列；各期獨立計算，不混算。
+  const attCols = staffUsers.filter(u => u.role === 'vs').filter(v =>
+    msEvals.some(m => m.attending_id === v.id && m.status === 'submitted' && monthOf(m.eval_date).startsWith(year)));
+  const headers = [
+    '年度', '住院醫師', '職級', '類別', '項目代碼', 'Milestone項目',
+    '上半年已評主治人數', '上半年（1–7 月）眾數',
+    '下半年已評主治人數', '下半年（8–12 月）眾數',
+    ...attCols.flatMap(v => [`${v.name}｜上半年`, `${v.name}｜下半年`]),
+    '上半年住院醫師自評', '上半年自評月份',
+    '下半年住院醫師自評', '下半年自評月份',
+    '上半年採計月份', '下半年採計月份'
+  ];
   const rows = [];
   resList.forEach(r => {
-    const counted = msPeriodCounted(r.id, period);
-    const months = [...new Set(counted.map(x => x.month))];
-    const selfRec = selfForPeriod(r.id, period).rec;
-    const monthNote = compactMonthList(months);
     ALL_MS_ITEMS.forEach(it => {
-      const vals = counted.map(x => x.rec.scores?.[it.id]).filter(v => typeof v === 'number');
-      const attendings = new Set(counted.filter(x => typeof x.rec.scores?.[it.id] === 'number').map(x => x.rec.attending_id));
-      const mode = calcMode(vals); // 並列時為「3、4」
-      const selfV = selfRec?.scores?.[it.id] ?? '-';
-      const attVals = attCols.map(v => msAttendingPeriodText(v.id, r.id, period, it.id));
-      rows.push([periodLabel, r.name, r.level || '', it.section, it.id, it.title, attendings.size, mode, ...attVals, selfV, monthNote].map(csvEscape).join(','));
+      const a = msHalfExportStats(r.id, h1, it.id);
+      const b = msHalfExportStats(r.id, h2, it.id);
+      const attVals = attCols.flatMap(v => [
+        msAttendingPeriodText(v.id, r.id, h1, it.id),
+        msAttendingPeriodText(v.id, r.id, h2, it.id)
+      ]);
+      rows.push([
+        year, r.name, r.level || '', it.section, it.id, it.title,
+        a.attendings, a.mode, b.attendings, b.mode,
+        ...attVals,
+        a.self, a.selfMonth, b.self, b.selfMonth,
+        a.months, b.months
+      ].map(csvEscape).join(','));
     });
   });
   const csv = '\uFEFF' + [headers.map(csvEscape).join(','), ...rows].join('\n');
-  downloadFile(`CGMH_NS_Milestone_Mode_${msPeriodFileTag(period)}_${todayStr()}.csv`, csv, 'text/csv;charset=utf-8;');
+  downloadFile(`CGMH_NS_Milestone_Mode_${year}_${todayStr()}.csv`, csv, 'text/csv;charset=utf-8;');
 }
 
 // 全部版本（長表）：每個「評核者 × 評核月份 × 項目」一列，含主治評核與住院醫師自評
