@@ -802,7 +802,7 @@
       </div>
       <div class="flex-gap">
         <button class="btn btn-accent btn-sm" onclick="exportEpaCsv()">⬇ EPA 明細 CSV</button>
-        <button class="btn btn-primary btn-sm" onclick="exportMilestoneModeCsv()">⬇ Milestone 眾數 CSV（全部月份）</button>
+        <button class="btn btn-primary btn-sm" id="btnExportMsModeTop" onclick="exportMilestoneModeCsv()">⬇ Milestone 眾數 CSV</button>
         <button class="btn btn-primary btn-sm" onclick="exportMilestoneAllVersionsCsv()">⬇ Milestone 全部版本 CSV</button>
         <button class="btn btn-outline btn-sm" onclick="exportFullJson()">⬇ 備份 JSON</button>
       </div>
@@ -919,23 +919,23 @@
       </div>
       <div class="card">
         <div class="card-title">
-          <span>Milestone 眾數彙總 vs. 住院醫師自評</span>
-          <span class="card-sub">依「評核月份」統計：每位主治醫師採該月最新一筆已送出評核</span>
+          <span id="sumMsTitle">Milestone 眾數彙總 vs. 住院醫師自評</span>
+          <span class="card-sub" id="sumMsPeriodNote">依採計期統計：每年 1–7 月、8–12 月各一期；同期內各月取最新一筆已送出後合併計算眾數</span>
         </div>
         <div class="table-tools">
           <input type="search" id="sumMsQ" class="search" placeholder="搜尋項目（代碼／名稱）" oninput="renderSecSummary()" />
-          <label class="month-label" for="sumMsMonth">評核月份</label>
-          <select id="sumMsMonth" class="inline-select month-select" onchange="renderSecSummary()"></select>
+          <label class="month-label" for="sumMsPeriod">採計期</label>
+          <select id="sumMsPeriod" class="inline-select month-select" onchange="onMsPeriodChange()"></select>
           <select id="sumMsSec" class="inline-select" onchange="renderSecSummary()"></select>
           <button class="btn btn-outline btn-sm" onclick="exportTbl('tblSumMs','Milestone彙總')">⬇ 本表 CSV</button>
-          <button class="btn btn-outline btn-sm" onclick="exportMilestoneModeCsv()">⬇ 全部月份眾數 CSV</button>
+          <button class="btn btn-outline btn-sm" id="btnExportMsMode" onclick="exportMilestoneModeCsv()">⬇ 眾數 CSV</button>
         </div>
         <div class="table-wrap" id="tblSumMsWrap"></div>
       </div>
       <div class="card">
         <div class="card-title">
           <span>Milestone 評核版本紀錄（所有月份）</span>
-          <span class="card-sub">畫面以評核月份顯示；舊資料同月多筆會全部保留。「採計」標示所選月份中採用的那一筆</span>
+          <span class="card-sub">畫面以評核月份顯示；舊資料同月多筆會全部保留。「採計」標示所選採計期內、各月採用的那一筆</span>
         </div>
         <div class="table-tools">
           <button class="btn btn-outline btn-sm" onclick="exportTbl('tblMsVer','Milestone版本紀錄')">⬇ 本表 CSV</button>
@@ -960,6 +960,8 @@
           <button class="btn btn-outline btn-sm" onclick="exportTbl('tblItemMs','Milestone項目統計')">⬇ CSV</button>
         </div>
         <div class="table-tools">
+          <label class="month-label" for="itemMsPeriod">採計期</label>
+          <select id="itemMsPeriod" class="inline-select month-select" onchange="onMsPeriodChange()"></select>
           <input type="search" id="itemMsQ" class="search" placeholder="搜尋項目（代碼／名稱）" oninput="renderItemStats()" />
           <select id="itemMsType" class="inline-select" onchange="renderItemStats()">
             <option value="">全部（86）</option>
@@ -2795,10 +2797,19 @@ function msFiltered(status) {
     (status === 'all' ? m.status !== 'empty' : m.status === 'submitted') &&
     (!DASH.res || m.resident_id === DASH.res) && (!DASH.vs || m.attending_id === DASH.vs) && msInRange(m.eval_date));
 }
-function itemStatsMonth() {
-  // 月份看全科已送出紀錄，再受日期篩選限制。住院醫師篩選只影響有哪些列，不能把月份清空。
-  const months = [...new Set(msEvals.filter(m => m.status === 'submitted' && msInRange(m.eval_date)).map(m => monthOf(m.eval_date)).filter(Boolean))].sort();
-  return months.length ? months[months.length - 1] : '';
+function itemStatsMonths() {
+  // 只採所選採計期內、且符合日期篩選的月份。不同期不混算。
+  const period = currentMsPeriodChoice();
+  return [...new Set(msEvals.filter(m => m.status === 'submitted' && msInRange(m.eval_date) && msPeriodId(m.eval_date) === period).map(m => monthOf(m.eval_date)).filter(Boolean))].sort();
+}
+function msLatestPerMonth(list) {
+  const map = new Map();
+  list.forEach(r => {
+    const k = r.attending_id + '|' + r.resident_id + '|' + monthOf(r.eval_date);
+    const c = map.get(k);
+    if (!c || recStamp(r) > recStamp(c)) map.set(k, r);
+  });
+  return [...map.values()];
 }
 function scopeResidents() { return staffUsers.filter(u => u.role === 'res' && (!DASH.res || u.id === DASH.res)); }
 function scopeAttendings() { return staffUsers.filter(u => u.role === 'vs' && (!DASH.vs || u.id === DASH.vs)); }
@@ -3010,20 +3021,21 @@ function renderSecSummary() {
   if (!resId) return;
 
   const resEpas = epaEvals.filter(e => e.resident_id === resId && e.status === 'submitted');
-  const msMonth = fillMsMonthSelect();
-  const resMsList = msMonthRecords(resId, msMonth);
-  const selfPick = selfForMonth(resId, msMonth);
+  const msPeriod = fillMsPeriodSelect();
+  const resMsList = msPeriodCounted(resId, msPeriod);
+  const selfPick = selfForPeriod(resId, msPeriod);
   const selfRec = selfPick.rec;
   const vsTotal = staffUsers.filter(u => u.role === 'vs').length;
+  const attendingDone = new Set(resMsList.map(x => x.rec.attending_id)).size;
 
-  document.getElementById('secResStats').textContent = `已送出 EPA：${resEpas.length} 筆 ｜ 評核月份 ${msMonth || '-'}：Milestone 已送出 ${resMsList.length} 位主治醫師`;
+  document.getElementById('secResStats').textContent = `已送出 EPA：${resEpas.length} 筆 ｜ 採計期 ${msPeriodLabel(msPeriod) || '-'}：Milestone 已送出 ${attendingDone} 位主治醫師`;
   const allVals = overallVals(resEpas);
   const allNa = epaNaCount(resEpas);
   document.getElementById('sumCards').innerHTML =
     statCard('', 'EPA 已送出', `${resEpas.length}<small>筆</small>`, `涵蓋 ${new Set(resEpas.map(e => e.procedure_id).filter(p => p && p !== 'OTHER')).size} / ${EPA_PROCEDURES.length - 1} 個項目`) +
     statCard('accent', 'EPA 信賴等級眾數', allVals.length ? `Lv.${calcMode(allVals)}` : '-', allVals.length ? `共 ${allVals.length} 筆已評${allNa ? `｜未評 ${allNa} 筆不列入` : ''}` : (allNa ? `未評 ${allNa} 筆不列入` : '尚無資料')) +
-    statCard('', 'Milestone 主治完成', `${resMsList.length}<small> / ${vsTotal} 位</small>`, '採計各主治醫師最新一筆') +
-    statCard('violet', 'Milestone 自評', selfRec?.status === 'submitted' ? '已送出' : (selfRec?.status === 'draft' ? '草稿' : '未填'), `${selfRec?.eval_date ? '自評月份 ' + esc(msMonthText(selfRec.eval_date)) : ''}`);
+    statCard('', 'Milestone 主治完成', `${attendingDone}<small> / ${vsTotal} 位</small>`, `採計期 ${esc(msPeriodLabel(msPeriod) || '-')}`) +
+    statCard('violet', 'Milestone 自評', selfRec?.status === 'submitted' ? '已送出' : '未填', `${selfRec?.eval_date ? '自評月份 ' + esc(msMonthText(selfRec.eval_date)) : '本期尚無自評，不跨期沿用'}`);
 
   // EPA per procedure + radar
   const radarLabels = [], radarValues = [];
@@ -3058,18 +3070,20 @@ function renderSecSummary() {
   const q = document.getElementById('sumMsQ').value.trim().toLowerCase();
   const secF = document.getElementById('sumMsSec').value;
   const msRows = ALL_MS_ITEMS.filter(it => (!secF || it.section === secF) && (!q || it.id.toLowerCase().includes(q) || it.title.toLowerCase().includes(q))).map(it => {
-    const vals = resMsList.map(m => m.scores?.[it.id]).filter(v => typeof v === 'number');
-    return { it, vals, mode: calcMode(vals), avg: avg(vals), self: selfRec?.scores?.[it.id] };
+    const vals = resMsList.map(x => x.rec.scores?.[it.id]).filter(v => typeof v === 'number');
+    const attendings = new Set(resMsList.filter(x => typeof x.rec.scores?.[it.id] === 'number').map(x => x.rec.attending_id)).size;
+    return { it, vals, attendings, mode: calcMode(vals), avg: avg(vals), self: selfRec?.scores?.[it.id] };
   });
+  document.getElementById('sumMsTitle').textContent = `Milestone 眾數彙總 vs. 住院醫師自評｜${msPeriodLabel(msPeriod) || '尚無採計期'}`;
   tblDraw('tblSumMs', [
     { key: 'sec', label: '類別', html: x => `<span class="badge badge-muted">${esc(x.it.section)}</span>`, sort: x => x.it.section, csv: x => x.it.section },
     { key: 'id', label: '項目（86項）', cls: 'cell-title', html: x => `<b>${x.it.id}</b> ${esc(x.it.title)}`, sort: x => x.it.id, csv: x => `${x.it.id} ${x.it.title}` },
-    { key: 'n', label: '已評主治數', num: true, html: x => x.vals.length, sort: x => x.vals.length },
+    { key: 'n', label: '已評主治數', num: true, html: x => x.attendings, sort: x => x.attendings },
     { key: 'm', label: '主治眾數 (Mode)', html: x => lvChipMode(x.mode), sort: x => x.vals.length ? modeKey(x.mode) : null, csv: x => x.mode === '-' ? '-' : 'Lv.' + x.mode },
-    ...msAttendingColsMonth(resId, msMonth).map(v => ({ key: 'att_' + v.id, label: esc(v.name) + `<div class="th-sub">${esc(msAttendingDateMonth(v.id, resId, msMonth))}</div>`, num: true, html: x => msAttendingCell(msAttendingValMonth(v.id, resId, msMonth, x.it.id)), sort: x => { const val = msAttendingValMonth(v.id, resId, msMonth, x.it.id); return typeof val === 'number' ? val : null; }, csv: x => msAttendingValMonth(v.id, resId, msMonth, x.it.id) })),
-    { key: 's', label: `住院醫師自評${selfRec?.eval_date ? ` <div class="th-sub">${esc(msMonthText(selfRec.eval_date))}${selfPick.carried ? '（沿用前次）' : ''}</div>` : ''}`, html: x => typeof x.self === 'number' ? lvChip(x.self) : (x.self === undefined ? lvChip('-') : `<span class="lv lv-none">${esc(x.self)}</span>`), sort: x => typeof x.self === 'number' ? x.self : null, csv: x => selfText(x.self) }
+    ...msAttendingColsPeriod(resId, msPeriod).map(v => ({ key: 'att_' + v.id, label: esc(v.name) + `<div class="th-sub">${esc(compactMonthList(msPeriodMonths(msPeriod).filter(month => msLatestSubmittedMonth(v.id, resId, month))))}</div>`, html: x => msAttendingCell(msAttendingPeriodText(v.id, resId, msPeriod, x.it.id)), sort: () => null, csv: x => msAttendingPeriodText(v.id, resId, msPeriod, x.it.id) })),
+    { key: 's', label: `住院醫師自評${selfRec?.eval_date ? ` <div class="th-sub">${esc(msMonthText(selfRec.eval_date))}</div>` : ''}`, html: x => typeof x.self === 'number' ? lvChip(x.self) : (x.self === undefined ? lvChip('-') : `<span class="lv lv-none">${esc(x.self)}</span>`), sort: x => typeof x.self === 'number' ? x.self : null, csv: x => selfText(x.self) }
   ], msRows, { defKey: 'id', defDir: 'asc', empty: '沒有符合條件的項目' });
-  renderMsVersionTable(resId, msMonth);
+  renderMsVersionTable(resId, msPeriod);
 }
 
 function drawRadarSvg(containerId, labels, values, maxVal) {
@@ -3132,12 +3146,14 @@ function renderItemStats() {
 
   const q = document.getElementById('itemMsQ').value.trim().toLowerCase();
   const type = document.getElementById('itemMsType').value;
-  const itemMonth = itemStatsMonth();
-  document.getElementById('itemMsNote').textContent = itemMonth
-    ? `評核月份 ${itemMonth}：該月每位主治醫師最新一筆${DASH.status === 'all' ? '（篩選含草稿）' : '已送出評核'}。`
-    : '依目前篩選，沒有已送出的 Milestone 評核。';
-  const msList = msLatest(msFiltered(DASH.status).filter(m => monthOf(m.eval_date) === itemMonth));
-  const selfList = scopeResidents().map(r => selfForMonth(r.id, itemMonth).rec).filter(Boolean);
+  const itemPeriod = fillMsPeriodSelect();
+  const itemMonths = itemStatsMonths();
+  const monthSet = new Set(itemMonths);
+  document.getElementById('itemMsNote').textContent = itemMonths.length
+    ? `採計期 ${msPeriodLabel(itemPeriod)}：同期內 ${compactMonthList(itemMonths)} 各月每位主治最新一筆${DASH.status === 'all' ? '（篩選含草稿）' : '已送出評核'}，合併計算眾數。不同期不混算。`
+    : `採計期 ${msPeriodLabel(itemPeriod) || '-'}：依目前篩選，沒有可採計的 Milestone 評核。`;
+  const msList = msLatestPerMonth(msFiltered(DASH.status).filter(m => msPeriodId(m.eval_date) === itemPeriod && monthSet.has(monthOf(m.eval_date))));
+  const selfList = scopeResidents().map(r => selfForPeriod(r.id, itemPeriod).rec).filter(Boolean);
   const rows = ALL_MS_ITEMS.filter(it => (!type || (type === 'proc') === !!it.is_proc) && (!q || it.id.toLowerCase().includes(q) || it.title.toLowerCase().includes(q) || it.section.toLowerCase().includes(q))).map(it => {
     const vals = msList.map(m => m.scores?.[it.id]).filter(v => typeof v === 'number');
     const sv = selfList.map(s => s.scores?.[it.id]).filter(v => typeof v === 'number');
@@ -3315,23 +3331,65 @@ const EPA_EXTRA_COLS = [
 ];
 const extraVal = v => (v === undefined || v === null || v === '') ? '' : (isEpaNa(v) ? EPA_NA : v);
 
-// ---------- 評核月份 ----------
+// ---------- 評核月份與採計期 ----------
 // 有「已送出」主治 Milestone 評核的月份（新到舊）
 function msMonths() {
   return [...new Set(msEvals.filter(m => m.status === 'submitted' && m.eval_date).map(m => monthOf(m.eval_date)))].sort().reverse();
 }
-function latestMsMonth() { return msMonths()[0] || ''; }
-let msMonthChoice = '';
-function fillMsMonthSelect() {
-  const sel = document.getElementById('sumMsMonth');
-  const months = msMonths();
-  if (sel.value && months.includes(sel.value)) msMonthChoice = sel.value;
-  if (msMonthChoice && !months.includes(msMonthChoice)) msMonthChoice = '';
-  const cur = msMonthChoice || months[0] || '';
-  sel.innerHTML = months.length ? months.map(m => `<option value="${m}">${m}</option>`).join('') : '<option value="">（尚無已送出評核）</option>';
-  sel.value = cur;
-  if (!sel.dataset.bound) { sel.dataset.bound = '1'; sel.addEventListener('change', () => { msMonthChoice = sel.value; }); }
+function msPeriodId(month) {
+  const m = monthOf(month);
+  if (!/^\d{4}-\d{2}$/.test(m)) return '';
+  return Number(m.slice(5, 7)) <= 7 ? `${m.slice(0, 4)}-H1` : `${m.slice(0, 4)}-H2`;
+}
+function msPeriodLabel(id) {
+  const [year, half] = String(id || '').split('-');
+  if (!year || (half !== 'H1' && half !== 'H2')) return '';
+  return half === 'H1' ? `${year} 上半年（1–7 月）` : `${year} 下半年（8–12 月）`;
+}
+function msPeriodFileTag(id) {
+  const [year, half] = String(id || '').split('-');
+  if (!year || (half !== 'H1' && half !== 'H2')) return '未選期';
+  return half === 'H1' ? `${year}上半年` : `${year}下半年`;
+}
+function currentMsPeriod() { return msPeriodId(thisMonthStr()); }
+function msPeriods() {
+  const set = new Set(msMonths().map(msPeriodId).filter(Boolean));
+  const cur = currentMsPeriod();
+  if (cur) set.add(cur);
+  return [...set].sort().reverse();
+}
+function msPeriodMonths(period) {
+  return msMonths().filter(m => msPeriodId(m) === period).sort();
+}
+let msPeriodChoice = '';
+function currentMsPeriodChoice() {
+  const periods = msPeriods();
+  if (msPeriodChoice && periods.includes(msPeriodChoice)) return msPeriodChoice;
+  return currentMsPeriod() || periods[0] || '';
+}
+function fillMsPeriodSelect() {
+  const periods = msPeriods();
+  const cur = currentMsPeriodChoice();
+  msPeriodChoice = cur;
+  ['sumMsPeriod', 'itemMsPeriod'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    sel.innerHTML = periods.length ? periods.map(p => `<option value="${p}">${esc(msPeriodLabel(p))}</option>`).join('') : '<option value="">（尚無採計期）</option>';
+    sel.value = cur;
+  });
+  const label = msPeriodLabel(cur);
+  const top = document.getElementById('btnExportMsModeTop');
+  const sum = document.getElementById('btnExportMsMode');
+  if (top) top.textContent = label ? `⬇ Milestone 眾數 CSV（${label}）` : '⬇ Milestone 眾數 CSV';
+  if (sum) sum.textContent = label ? `⬇ 眾數 CSV（${label}）` : '⬇ 眾數 CSV';
   return cur;
+}
+function onMsPeriodChange() {
+  const src = document.getElementById('sumMsPeriod')?.value || document.getElementById('itemMsPeriod')?.value || '';
+  msPeriodChoice = src;
+  fillMsPeriodSelect();
+  renderSecSummary();
+  renderItemStats();
 }
 
 // ---------- Milestone：每位主治醫師的個別分數欄位（依評核月份） ----------
@@ -3351,26 +3409,44 @@ function msAttendingValMonth(attId, resId, month, itemId) {
   return (v === undefined || v === null) ? '' : v;
 }
 function msAttendingDateMonth(attId, resId, month) { return msMonthText(msLatestSubmittedMonth(attId, resId, month)?.eval_date || ''); }
-// 自評：該月最新一筆已送出；該月沒有時，沿用「該月月底以前」最新一筆已送出（標示日期與「沿用前次」）
-function selfForMonth(resId, month) {
-  const subs = msSelfEvals.filter(s => s.resident_id === resId && s.status === 'submitted' && s.eval_date);
-  const inMonth = subs.filter(s => monthOf(s.eval_date) === month);
-  if (inMonth.length) return { rec: latestOf(inMonth), carried: false };
-  const before = subs.filter(s => monthOf(s.eval_date) < month);
-  if (before.length) return { rec: latestOf(before), carried: true };
-  return { rec: null, carried: false };
+function msPeriodCounted(resId, period) {
+  return msPeriodMonths(period).flatMap(month => msMonthRecords(resId, month).map(rec => ({ month, rec })));
+}
+function msAttendingColsPeriod(resId, period) {
+  return staffUsers.filter(u => u.role === 'vs').filter(v =>
+    msPeriodMonths(period).some(month => msLatestSubmittedMonth(v.id, resId, month)));
+}
+function msAttendingPeriodText(attId, resId, period, itemId) {
+  const parts = msPeriodMonths(period).map(month => {
+    const v = msAttendingValMonth(attId, resId, month, itemId);
+    return v === '' ? '' : `${month}:${v}`;
+  }).filter(Boolean);
+  if (!parts.length) return '';
+  if (parts.length === 1) return parts[0].split(':')[1];
+  return parts.join('、');
+}
+// 自評只採同一採計期內最新一筆已送出。不跨期沿用前次，避免上半年與下半年互相混用。
+function selfForPeriod(resId, period) {
+  const subs = msSelfEvals.filter(s => s.resident_id === resId && s.status === 'submitted' && msPeriodId(s.eval_date) === period);
+  return { rec: latestOf(subs), carried: false };
 }
 function msAttendingCell(v) {
-  if (v === '') return '<span class="muted">-</span>';
-  return typeof v === 'number' ? lvChip(v, '') : `<span class="lv lv-none">${esc(v)}</span>`;
+  if (v === '' || v === undefined || v === null) return '<span class="muted">-</span>';
+  if (typeof v === 'number' || /^\d+$/.test(String(v))) return lvChip(Number(v), '');
+  return `<span class="lv lv-none">${esc(v)}</span>`;
 }
 
 // ---------- Milestone 全部版本（以月份顯示；舊資料完整日期仍保留） ----------
 function msFilledCount(rec) { return ALL_MS_ITEMS.filter(it => rec.scores?.[it.id] !== undefined).length; }
-function renderMsVersionTable(resId, month = latestMsMonth()) {
+function renderMsVersionTable(resId, period = currentMsPeriodChoice()) {
   const latestIds = new Set();
-  staffUsers.filter(u => u.role === 'vs').forEach(v => { const m = msLatestSubmittedMonth(v.id, resId, month); if (m) latestIds.add('A' + m.id); });
-  const selfCur = selfForMonth(resId, month).rec;
+  staffUsers.filter(u => u.role === 'vs').forEach(v => {
+    msPeriodMonths(period).forEach(month => {
+      const m = msLatestSubmittedMonth(v.id, resId, month);
+      if (m) latestIds.add('A' + m.id);
+    });
+  });
+  const selfCur = selfForPeriod(resId, period).rec;
   const rows = [
     ...msEvals.filter(m => m.resident_id === resId && m.status !== 'empty').map(m => ({ kind: '主治評核', who: userName(m.attending_id), rec: m, cur: latestIds.has('A' + m.id) })),
     ...msSelfEvals.filter(m => m.resident_id === resId).map(m => ({ kind: '住院醫師自評', who: '住院醫師本人', rec: m, cur: selfCur === m }))
@@ -3382,7 +3458,7 @@ function renderMsVersionTable(resId, month = latestMsMonth()) {
     { key: 'w', label: '評核者', cls: 'nw', html: x => esc(x.who), sort: x => x.who, csv: x => x.who },
     { key: 's', label: '狀態', html: x => stBadge(x.rec.status), sort: x => x.rec.status, csv: x => x.rec.status === 'submitted' ? '已送出' : '草稿' },
     { key: 'n', label: '已填項數', num: true, html: x => `${msFilledCount(x.rec)} / ${ALL_MS_ITEMS.length}`, sort: x => msFilledCount(x.rec), csv: x => `${msFilledCount(x.rec)}／${ALL_MS_ITEMS.length}` },
-    { key: 'c', label: '採計於統計', html: x => x.cur ? `<span class="badge badge-primary">採計（${esc(month)}）</span>` : '<span class="muted">未採計</span>', sort: x => x.cur ? 1 : 0, csv: x => x.cur ? `採計（${month}）` : '未採計' },
+    { key: 'c', label: '採計於統計', html: x => x.cur ? `<span class="badge badge-primary">採計（${esc(msPeriodLabel(period))}）</span>` : '<span class="muted">未採計</span>', sort: x => x.cur ? 1 : 0, csv: x => x.cur ? `採計（${msPeriodLabel(period)}）` : '未採計' },
     { key: 'u', label: '最後更新', cls: 'nw', html: x => esc((x.rec.updated_at || '').slice(0, 16).replace('T', ' ') || '-'), sort: x => x.rec.updated_at || '', csv: x => (x.rec.updated_at || '').slice(0, 16).replace('T', ' ') }
   ], rows, { defKey: 'd', defDir: 'desc', empty: '此住院醫師尚無 Milestone 紀錄' });
 }
@@ -3460,42 +3536,30 @@ function compactMonthList(months) {
   const contiguous = list.every((m, i) => i === 0 || nextMonth(list[i - 1]) === m);
   return contiguous ? `${list[0]}～${list[list.length - 1]}（共 ${list.length} 個月）` : list.join('、');
 }
-function msAllMonthCounted(resId) {
-  return msMonths().slice().reverse().flatMap(month => msMonthRecords(resId, month).map(rec => ({ month, rec })));
-}
-function msAttendingAllMonthText(attId, resId, itemId) {
-  const parts = msMonths().slice().reverse().map(month => {
-    const v = msAttendingValMonth(attId, resId, month, itemId);
-    return v === '' ? '' : `${month}:${v}`;
-  }).filter(Boolean);
-  if (!parts.length) return '';
-  if (parts.length === 1) return parts[0].split(':')[1];
-  return parts.join('、');
-}
-
 function exportMilestoneModeCsv() {
   const resList = staffUsers.filter(u => u.role === 'res');
-  // 全部月份：每個採計月份各取「該月每位主治最新一筆已送出」，再合併計算眾數。不依月份拆列。
-  const attCols = staffUsers.filter(u => u.role === 'vs').filter(v => msEvals.some(m => m.attending_id === v.id && m.status === 'submitted'));
-  const headers = ['評核範圍', '住院醫師', '職級', '類別', '項目代碼', 'Milestone項目', '已評主治人數', '主治眾數(Mode)', ...attCols.map(v => v.name), '住院醫師自評', '採計月份'];
+  const period = fillMsPeriodSelect();
+  const periodLabel = msPeriodLabel(period) || '未選期';
+  // 只合併所選採計期內各月最新一筆已送出評核。不同期不混算。
+  const attCols = staffUsers.filter(u => u.role === 'vs').filter(v => msEvals.some(m => m.attending_id === v.id && m.status === 'submitted' && msPeriodId(m.eval_date) === period));
+  const headers = ['採計期', '住院醫師', '職級', '類別', '項目代碼', 'Milestone項目', '已評主治人數', '主治眾數(Mode)', ...attCols.map(v => v.name), '住院醫師自評', '採計月份'];
   const rows = [];
   resList.forEach(r => {
-    const counted = msAllMonthCounted(r.id);
+    const counted = msPeriodCounted(r.id, period);
     const months = [...new Set(counted.map(x => x.month))];
-    const self = selfLatest(r.id);
-    const selfRec = self?.status === 'submitted' ? self : null;
+    const selfRec = selfForPeriod(r.id, period).rec;
     const monthNote = compactMonthList(months);
     ALL_MS_ITEMS.forEach(it => {
       const vals = counted.map(x => x.rec.scores?.[it.id]).filter(v => typeof v === 'number');
       const attendings = new Set(counted.filter(x => typeof x.rec.scores?.[it.id] === 'number').map(x => x.rec.attending_id));
       const mode = calcMode(vals); // 並列時為「3、4」
       const selfV = selfRec?.scores?.[it.id] ?? '-';
-      const attVals = attCols.map(v => msAttendingAllMonthText(v.id, r.id, it.id));
-      rows.push(['全部月份', r.name, r.level || '', it.section, it.id, it.title, attendings.size, mode, ...attVals, selfV, monthNote].map(csvEscape).join(','));
+      const attVals = attCols.map(v => msAttendingPeriodText(v.id, r.id, period, it.id));
+      rows.push([periodLabel, r.name, r.level || '', it.section, it.id, it.title, attendings.size, mode, ...attVals, selfV, monthNote].map(csvEscape).join(','));
     });
   });
   const csv = '\uFEFF' + [headers.map(csvEscape).join(','), ...rows].join('\n');
-  downloadFile(`CGMH_NS_Milestone_Mode_全部月份_${todayStr()}.csv`, csv, 'text/csv;charset=utf-8;');
+  downloadFile(`CGMH_NS_Milestone_Mode_${msPeriodFileTag(period)}_${todayStr()}.csv`, csv, 'text/csv;charset=utf-8;');
 }
 
 // 全部版本（長表）：每個「評核者 × 評核月份 × 項目」一列，含主治評核與住院醫師自評

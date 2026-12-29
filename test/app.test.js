@@ -53,8 +53,8 @@ describe('EPA and Milestone app', { timeout: 180000 }, () => {
     const ms = page.locator('#tblVsMsHistWrap');
     await ms.waitFor();
     const visible = (name) => ms.locator('button:visible', { hasText: name });
-    assert.equal(await visible('刪除').count(), 4);
-    assert.equal(await visible('修改').count(), 3);
+    assert.equal(await visible('刪除').count(), 5);
+    assert.equal(await visible('修改').count(), 4);
     assert.equal(await visible('繼續填寫').count(), 1);
     assert.match(await page.locator('#vsMsHistCount').innerText(), /草稿 1/);
 
@@ -67,9 +67,9 @@ describe('EPA and Milestone app', { timeout: 180000 }, () => {
 
     await page.locator('#msHistRes').selectOption('');
     await page.locator('#msHistStatus').selectOption('submitted');
-    assert.equal(await visible('修改').count(), 3);
+    assert.equal(await visible('修改').count(), 4);
     assert.equal(await visible('繼續填寫').count(), 0);
-    assert.equal(await visible('刪除').count(), 3);
+    assert.equal(await visible('刪除').count(), 4);
 
     const epa = page.locator('#tblVsHistWrap');
     assert.ok(await epa.locator('button:visible', { hasText: '刪除' }).count() > 0);
@@ -92,8 +92,10 @@ describe('EPA and Milestone app', { timeout: 180000 }, () => {
     const countOf = async () => (await m01().locator('td').nth(3).innerText()).trim();
     const modeOf = async () => (await m01().locator('td').nth(4).innerText()).trim();
 
-    assert.equal(await countOf(), '1');
-    assert.match(await modeOf(), /5/);
+    assert.equal(await countOf(), '2');
+    assert.match(await modeOf(), /2、5|5、2/);
+    assert.match(await page.locator('#itemMsNote').innerText(), /2026 下半年/);
+    assert.doesNotMatch(await page.locator('#itemMsNote').innerText(), /2026-07/);
 
     await page.locator('#fFrom').fill('2026-11-01');
     await page.locator('#fTo').fill('2026-11-30');
@@ -445,8 +447,8 @@ describe('EPA and Milestone app', { timeout: 180000 }, () => {
     await login(sec.page, 'sec', '8888');
     await sec.page.locator('#secTabBtnItems').click();
     const m01 = sec.page.locator('#tblItemMsWrap tbody tr').filter({ has: sec.page.locator('td b', { hasText: /^M01$/ }) });
-    assert.equal((await m01.locator('td').nth(3).innerText()).trim(), '1');
-    assert.match(await m01.locator('td').nth(4).innerText(), /5/);
+    assert.equal((await m01.locator('td').nth(3).innerText()).trim(), '2');
+    assert.match(await m01.locator('td').nth(4).innerText(), /2、5|5、2/);
     await sec.page.locator('#secTabBtnSummary').click();
     await sec.page.locator('#secResSelect').selectOption('R01');
     const versions = await sec.page.locator('#tblMsVerWrap').innerText();
@@ -461,8 +463,8 @@ describe('EPA and Milestone app', { timeout: 180000 }, () => {
     const { page, context } = await session();
     await login(page, 'res', '1234');
     assert.equal(await page.locator('#resSelfDate').getAttribute('type'), 'month');
-    assert.equal(await page.locator('#resSelfDate').inputValue(), '2025-12');
-    assert.match(await page.locator('#resSelfBadge').innerText(), /2025-12/);
+    assert.equal(await page.locator('#resSelfDate').inputValue(), '2026-07');
+    assert.match(await page.locator('#resSelfBadge').innerText(), /2026-07/);
     await page.locator('#resSelfVersion').selectOption('__new__');
     await page.locator('#resSelfDate').fill('2026-08');
     await page.locator('#resView').getByRole('button', { name: '儲存自評草稿' }).click();
@@ -474,42 +476,64 @@ describe('EPA and Milestone app', { timeout: 180000 }, () => {
     await context.close();
   });
 
-  it('exports one all-month Milestone mode CSV with a compact counted-month field', async () => {
+  it('exports one Milestone mode CSV for the selected half-year and does not mix periods', async () => {
     const { page, context } = await session();
     await login(page, 'sec', '8888');
-    assert.equal(await page.getByRole('button', { name: '所選月份' }).count(), 0);
-    assert.equal(await page.getByRole('button', { name: 'Milestone 眾數 CSV（全部月份）' }).count(), 1);
+    assert.equal(await page.getByRole('button', { name: '全部月份' }).count(), 0);
+    assert.match(await page.locator('#btnExportMsModeTop').innerText(), /2026 下半年/);
 
     await page.locator('#secTabBtnSummary').click();
     await page.locator('#secResSelect').selectOption('R01');
-    await page.locator('#sumMsMonth').waitFor();
-    assert.equal(await page.getByRole('button', { name: '所選月份眾數 CSV' }).count(), 0);
-    assert.equal(await page.getByRole('button', { name: '全部月份眾數 CSV' }).count(), 1);
-    assert.match(await page.locator('#tblSumMsWrap').innerText(), /主治眾數/);
+    await page.locator('#sumMsPeriod').waitFor();
+    assert.equal(await page.locator('#sumMsPeriod').inputValue(), '2026-H2');
+    assert.match(await page.locator('#sumMsTitle').innerText(), /2026 下半年（8–12 月）/);
+    const h2 = await page.locator('#tblSumMsWrap tbody tr').filter({ hasText: 'M01' }).innerText();
+    assert.match(h2, /2、5|5、2/);
+    assert.doesNotMatch(h2, /Lv\.4/);
+    assert.match(await page.locator('#sumCards').innerText(), /本期尚無自評，不跨期沿用/);
 
-    const [download] = await Promise.all([
-      page.waitForEvent('download'),
-      page.getByRole('button', { name: '全部月份眾數 CSV' }).click()
-    ]);
-    const csv = await download.createReadStream().then(stream => new Promise((resolve, reject) => {
-      const chunks = [];
-      stream.on('data', c => chunks.push(c));
-      stream.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
-      stream.on('error', reject);
-    }));
-    const lines = csv.replace(/^\uFEFF/, '').trim().split(/\n/);
-    assert.match(lines[0], /評核範圍/);
-    assert.match(lines[0], /採計月份/);
-    assert.doesNotMatch(lines[0], /評核月份/);
-    assert.doesNotMatch(lines[0], /採計評核/);
-    const m01 = lines.filter(line => line.includes('"M01"') && line.includes('測試住院"') && !line.includes('測試住院乙'));
-    assert.equal(m01.length, 1);
-    assert.match(m01[0], /全部月份/);
-    assert.match(m01[0], /2、5|5、2/);
-    assert.match(m01[0], /2026-11～2026-12（共 2 個月）/);
-    assert.doesNotMatch(m01[0], /測試主治 2026/);
-    assert.doesNotMatch(csv, /"2026-11","測試住院"/);
-    assert.doesNotMatch(csv, /"2026-12","測試住院"/);
+    const readCsv = async () => {
+      const [download] = await Promise.all([
+        page.waitForEvent('download'),
+        page.locator('#btnExportMsMode').click()
+      ]);
+      assert.match(download.suggestedFilename(), /2026下半年|2026上半年/);
+      return download.createReadStream().then(stream => new Promise((resolve, reject) => {
+        const chunks = [];
+        stream.on('data', c => chunks.push(c));
+        stream.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+        stream.on('error', reject);
+      }));
+    };
+
+    const h2csv = await readCsv();
+    const h2lines = h2csv.replace(/^\uFEFF/, '').trim().split(/\n/);
+    assert.match(h2lines[0], /採計期/);
+    assert.match(h2lines[0], /採計月份/);
+    const h2m01 = h2lines.filter(line => line.includes('"M01"') && line.includes('測試住院"') && !line.includes('測試住院乙'));
+    assert.equal(h2m01.length, 1);
+    assert.match(h2m01[0], /2026 下半年（8–12 月）/);
+    assert.match(h2m01[0], /2、5|5、2/);
+    assert.match(h2m01[0], /2026-11～2026-12（共 2 個月）/);
+    assert.doesNotMatch(h2m01[0], /2026-07/);
+    assert.doesNotMatch(h2m01[0], /"4"/);
+
+    await page.locator('#sumMsPeriod').selectOption('2026-H1');
+    assert.match(await page.locator('#sumMsTitle').innerText(), /2026 上半年（1–7 月）/);
+    const h1 = await page.locator('#tblSumMsWrap tbody tr').filter({ hasText: 'M01' }).innerText();
+    assert.match(h1, /4/);
+    assert.doesNotMatch(h1, /2、5|5、2/);
+    assert.match(await page.locator('#tblSumMsWrap').innerText(), /2026-07/);
+
+    const h1csv = await readCsv();
+    const h1m01 = h1csv.replace(/^\uFEFF/, '').trim().split(/\n/).filter(line => line.includes('"M01"') && line.includes('測試住院"') && !line.includes('測試住院乙'));
+    assert.equal(h1m01.length, 1);
+    assert.match(h1m01[0], /2026 上半年（1–7 月）/);
+    assert.match(h1m01[0], /"4"/);
+    assert.match(h1m01[0], /2026-07/);
+    assert.doesNotMatch(h1m01[0], /2026-11/);
+    assert.doesNotMatch(h1m01[0], /2026-12/);
+    assert.match(h1m01[0], /"1"/);
     await context.close();
   });
 });
