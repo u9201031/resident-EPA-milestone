@@ -476,11 +476,11 @@ describe('EPA and Milestone app', { timeout: 180000 }, () => {
     await context.close();
   });
 
-  it('exports one Milestone mode CSV for the selected half-year and does not mix periods', async () => {
+  it('exports one yearly Milestone mode CSV with separate half-year columns', async () => {
     const { page, context } = await session();
     await login(page, 'sec', '8888');
     assert.equal(await page.getByRole('button', { name: '全部月份' }).count(), 0);
-    assert.match(await page.locator('#btnExportMsModeTop').innerText(), /2026 下半年/);
+    assert.match(await page.locator('#btnExportMsModeTop').innerText(), /2026 年/);
 
     await page.locator('#secTabBtnSummary').click();
     await page.locator('#secResSelect').selectOption('R01');
@@ -492,48 +492,47 @@ describe('EPA and Milestone app', { timeout: 180000 }, () => {
     assert.doesNotMatch(h2, /Lv\.4/);
     assert.match(await page.locator('#sumCards').innerText(), /本期尚無自評，不跨期沿用/);
 
-    const readCsv = async () => {
-      const [download] = await Promise.all([
-        page.waitForEvent('download'),
-        page.locator('#btnExportMsMode').click()
-      ]);
-      assert.match(download.suggestedFilename(), /2026下半年|2026上半年/);
-      return download.createReadStream().then(stream => new Promise((resolve, reject) => {
-        const chunks = [];
-        stream.on('data', c => chunks.push(c));
-        stream.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
-        stream.on('error', reject);
-      }));
-    };
-
-    const h2csv = await readCsv();
-    const h2lines = h2csv.replace(/^\uFEFF/, '').trim().split(/\n/);
-    assert.match(h2lines[0], /採計期/);
-    assert.match(h2lines[0], /採計月份/);
-    const h2m01 = h2lines.filter(line => line.includes('"M01"') && line.includes('測試住院"') && !line.includes('測試住院乙'));
-    assert.equal(h2m01.length, 1);
-    assert.match(h2m01[0], /2026 下半年（8–12 月）/);
-    assert.match(h2m01[0], /2、5|5、2/);
-    assert.match(h2m01[0], /2026-11～2026-12（共 2 個月）/);
-    assert.doesNotMatch(h2m01[0], /2026-07/);
-    assert.doesNotMatch(h2m01[0], /"4"/);
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.locator('#btnExportMsMode').click()
+    ]);
+    assert.match(download.suggestedFilename(), /Milestone_Mode_2026_/);
+    assert.doesNotMatch(download.suggestedFilename(), /上半年|下半年/);
+    const csv = await download.createReadStream().then(stream => new Promise((resolve, reject) => {
+      const chunks = [];
+      stream.on('data', c => chunks.push(c));
+      stream.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+      stream.on('error', reject);
+    }));
+    const parse = (line) => [...line.matchAll(/"([^"]*)"/g)].map(m => m[1]);
+    const lines = csv.replace(/^\uFEFF/, '').trim().split(/\n/);
+    const headers = parse(lines[0]);
+    const col = (name) => headers.indexOf(name);
+    assert.ok(col('上半年（1–7 月）眾數') >= 0);
+    assert.ok(col('下半年（8–12 月）眾數') >= 0);
+    assert.ok(col('上半年住院醫師自評') >= 0);
+    assert.ok(col('下半年住院醫師自評') >= 0);
+    assert.ok(col('上半年採計月份') >= 0);
+    assert.ok(col('下半年採計月份') >= 0);
+    const m01 = lines.slice(1).map(parse).filter(row => row[col('項目代碼')] === 'M01' && row[col('住院醫師')] === '測試住院');
+    assert.equal(m01.length, 1);
+    const row = m01[0];
+    assert.equal(row[col('年度')], '2026');
+    assert.equal(row[col('上半年（1–7 月）眾數')], '4');
+    assert.match(row[col('下半年（8–12 月）眾數')], /^(2、5|5、2)$/);
+    assert.equal(row[col('上半年採計月份')], '2026-07');
+    assert.equal(row[col('下半年採計月份')], '2026-11～2026-12（共 2 個月）');
+    assert.equal(row[col('上半年住院醫師自評')], '1');
+    assert.equal(row[col('上半年自評月份')], '2026-07');
+    assert.equal(row[col('下半年住院醫師自評')], '-');
+    assert.equal(row[col('下半年自評月份')], '');
 
     await page.locator('#sumMsPeriod').selectOption('2026-H1');
     assert.match(await page.locator('#sumMsTitle').innerText(), /2026 上半年（1–7 月）/);
     const h1 = await page.locator('#tblSumMsWrap tbody tr').filter({ hasText: 'M01' }).innerText();
     assert.match(h1, /4/);
     assert.doesNotMatch(h1, /2、5|5、2/);
-    assert.match(await page.locator('#tblSumMsWrap').innerText(), /2026-07/);
-
-    const h1csv = await readCsv();
-    const h1m01 = h1csv.replace(/^\uFEFF/, '').trim().split(/\n/).filter(line => line.includes('"M01"') && line.includes('測試住院"') && !line.includes('測試住院乙'));
-    assert.equal(h1m01.length, 1);
-    assert.match(h1m01[0], /2026 上半年（1–7 月）/);
-    assert.match(h1m01[0], /"4"/);
-    assert.match(h1m01[0], /2026-07/);
-    assert.doesNotMatch(h1m01[0], /2026-11/);
-    assert.doesNotMatch(h1m01[0], /2026-12/);
-    assert.match(h1m01[0], /"1"/);
+    assert.match(await page.locator('#btnExportMsMode').innerText(), /2026 年上下半年/);
     await context.close();
   });
 });
